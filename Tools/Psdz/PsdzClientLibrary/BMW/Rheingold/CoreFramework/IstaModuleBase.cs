@@ -17,6 +17,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Xml.Linq;
 
 #pragma warning disable CS0169, CS0649, CS0162, CS0618
 namespace BMW.Rheingold.CoreFramework
@@ -1657,9 +1658,7 @@ namespace BMW.Rheingold.CoreFramework
         {
             try
             {
-                //[-]return new ModuleXmlElement(XDocument.Parse(xml).Root);
-                //[+] return null;
-                return null;
+                return new ModuleXmlElement(XDocument.Parse(xml).Root);
             }
             catch (Exception ex)
             {
