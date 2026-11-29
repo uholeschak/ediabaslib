@@ -856,6 +856,10 @@ namespace BMW.Rheingold.CoreFramework
                     Log.Info("ISTAModule.__DiagnosticObject()", "found diag object with children title:{0}", diagnosticObject.GetXepDiagnosisObject().Title_dede);
                     //[-] ICollection<XEP_DIAGNOSISOBJECTSEX> childDiagObjects = DBProvider.GetChildDiagObjects(diagnosticObject.GetXepDiagnosisObject(), Vehicle, FFMResolver, getHidden: true);
                     //[-] return new DiagnosticObjectLocator(diagnosticObject, childDiagObjects);
+                    //[+] ICollection<XEP_DIAGNOSISOBJECTSEX> childDiagObjects = XepConverter.Convert(DBProvider.GetChildDiagObjects(diagnosticObject.GetXepDiagnosisObject(), Vehicle, FFMResolver, getHidden: true));
+                    ICollection<XEP_DIAGNOSISOBJECTSEX> childDiagObjects = XepConverter.Convert(DBProvider.GetChildDiagObjects(diagnosticObject.GetXepDiagnosisObject(), Vehicle, FFMResolver, getHidden: true));
+                    //[+] return new DiagnosticObjectLocator(diagnosticObject, childDiagObjects, ClientContext.GetClientContext(Vehicle));
+                    return new DiagnosticObjectLocator(diagnosticObject, childDiagObjects, ClientContext.GetClientContext(Vehicle));
                 }
             }
             catch (Exception exception)
