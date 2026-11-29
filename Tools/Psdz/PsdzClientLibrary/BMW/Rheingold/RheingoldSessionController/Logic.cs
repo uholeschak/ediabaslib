@@ -630,7 +630,6 @@ namespace BMW.Rheingold.RheingoldSessionController
             throw new NotImplementedException();
         }
 
-#if false
         public virtual void AddSuspiciousItem(IModule module, InfoObject infoObject, XEP_DIAGNOSISOBJECTSEX diagObj)
         {
         }
@@ -639,6 +638,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
         }
 
+#if false
         public virtual void AddToHitList(InfoObject infoObject, InfoBrowserTreeType browserTreeType)
         {
             throw new NotImplementedException();

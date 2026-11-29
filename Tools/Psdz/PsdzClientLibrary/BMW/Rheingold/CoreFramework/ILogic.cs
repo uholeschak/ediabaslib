@@ -257,6 +257,6 @@ namespace BMW.Rheingold.CoreFramework
 
         void SpecialTreatmentToyota();
 
-        //void AddSuspiciousItem(IModule module, InfoObject infoObject, XEP_DIAGNOSISOBJECTSEX diagObj);
+        void AddSuspiciousItem(IModule module, InfoObject infoObject, XEP_DIAGNOSISOBJECTSEX diagObj);
     }
 }

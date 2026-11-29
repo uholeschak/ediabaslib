@@ -849,14 +849,14 @@ namespace BMW.Rheingold.CoreFramework
         {
             try
             {
-            //[-] XEP_DIAGNOSISOBJECTSEX diagObjectById = DBProvider.GetDiagObjectById(id, Vehicle, FFMResolver, getHidden: true);
-            //[-] if (diagObjectById != null)
-            //[-] {
-            //[-] DiagnosticObject diagnosticObject = new DiagnosticObject(diagObjectById, Vehicle, FFMResolver);
-            //[-] Log.Info("ISTAModule.__DiagnosticObject()", "found diag object with children title:{0}", diagnosticObject.GetXepDiagnosisObject().Title_dede);
-            //[-] ICollection<XEP_DIAGNOSISOBJECTSEX> childDiagObjects = DBProvider.GetChildDiagObjects(diagnosticObject.GetXepDiagnosisObject(), Vehicle, FFMResolver, getHidden: true);
-            //[-] return new DiagnosticObjectLocator(diagnosticObject, childDiagObjects);
-            //[-] }
+                XEP_DIAGNOSISOBJECTSEX diagObjectById = DBProvider.GetDiagObjectById(id, Vehicle, FFMResolver, getHidden: true);
+                if (diagObjectById != null)
+                {
+                    DiagnosticObject diagnosticObject = new DiagnosticObject(diagObjectById, Vehicle, FFMResolver);
+                    Log.Info("ISTAModule.__DiagnosticObject()", "found diag object with children title:{0}", diagnosticObject.GetXepDiagnosisObject().Title_dede);
+                    //[-] ICollection<XEP_DIAGNOSISOBJECTSEX> childDiagObjects = DBProvider.GetChildDiagObjects(diagnosticObject.GetXepDiagnosisObject(), Vehicle, FFMResolver, getHidden: true);
+                    //[-] return new DiagnosticObjectLocator(diagnosticObject, childDiagObjects);
+                }
             }
             catch (Exception exception)
             {
@@ -1754,15 +1754,11 @@ namespace BMW.Rheingold.CoreFramework
                     {
                         Log.Info("ISTAModule.__handleOutParameter()", "set suspicious items: {0}", suspiciuosItem.Id, suspiciuosItem.GetDataValue("NAME"));
                         decimal diagObjectId = Convert.ToDecimal(suspiciuosItem.Id, CultureInfo.InvariantCulture);
-                        //[-] XEP_DIAGNOSISOBJECTSEX diagObjectById = DBProvider.GetDiagObjectById(diagObjectId, Vehicle, FFMResolver, getHidden: true);
-                        //[+] XEP_DIAGNOSISOBJECTSEX diagObjectById = XepConverter.Convert(DBProvider.GetDiagObjectById(diagObjectId.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true));
-                        XEP_DIAGNOSISOBJECTSEX diagObjectById = XepConverter.Convert(DBProvider.GetDiagObjectById(diagObjectId.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true));
+                        XEP_DIAGNOSISOBJECTSEX diagObjectById = DBProvider.GetDiagObjectById(diagObjectId, Vehicle, FFMResolver, getHidden: true);
                         if (suspiciuosItem.Parents != null && suspiciuosItem.Parents.Any())
                         {
                             decimal diagObjectId2 = Convert.ToDecimal(suspiciuosItem.Parents[0].Id, CultureInfo.InvariantCulture);
-                            //[-] DBProvider.GetDiagObjectById(diagObjectId2, Vehicle, FFMResolver, getHidden: true);
-                            //[+] DBProvider.GetDiagObjectById(diagObjectId2.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true);
-                            DBProvider.GetDiagObjectById(diagObjectId2.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true);
+                            DBProvider.GetDiagObjectById(diagObjectId2, Vehicle, FFMResolver, getHidden: true);
                         }
                         if (diagObjectById == null)
                         {
@@ -1792,14 +1788,16 @@ namespace BMW.Rheingold.CoreFramework
                     {
                         Log.Info("ISTAModule.__handleOutParameter()", "set notOK items: {0}", notOkItem.Id, notOkItem.GetDataValue("NAME"));
                         decimal diagObjectId3 = Convert.ToDecimal(notOkItem.Id, CultureInfo.InvariantCulture);
-                    //[-] DiagnosticObject diagnosticObject2 = new DiagnosticObject(DBProvider.GetDiagObjectById(diagObjectId3, Vehicle, FFMResolver, getHidden: true), Vehicle, FFMResolver);
-                    //[-] foreach (IXepInfoObject attachedInfoObject2 in diagnosticObject2.GetAttachedInfoObjects())
-                    //[-] {
-                    //[-] InfoObject infoObject2 = logic.Factory.CreateInfoObject(attachedInfoObject2);
-                    //[-] string name2 = (string.IsNullOrEmpty(attachedInfoObject2.Identifikator) ? attachedInfoObject2.Title : attachedInfoObject2.Identifikator);
-                    //[-] infoObject2.XepInfoObjectCasted.Name = name2;
-                    //[-] AddSuspicious(infoObject2, diagnosticObject2.GetXepDiagnosisObject());
-                    //[-] }
+                        DiagnosticObject diagnosticObject2 = new DiagnosticObject(DBProvider.GetDiagObjectById(diagObjectId3, Vehicle, FFMResolver, getHidden: true), Vehicle, FFMResolver);
+                        foreach (IXepInfoObject attachedInfoObject2 in diagnosticObject2.GetAttachedInfoObjects())
+                        {
+                            //[-] InfoObject infoObject2 = logic.Factory.CreateInfoObject(attachedInfoObject2);
+                            //[+] InfoObject infoObject2 = new InfoObject(attachedInfoObject2);
+                            InfoObject infoObject2 = new InfoObject(attachedInfoObject2);
+                            string name2 = (string.IsNullOrEmpty(attachedInfoObject2.Identifikator) ? attachedInfoObject2.Title : attachedInfoObject2.Identifikator);
+                            infoObject2.XepInfoObjectCasted.Name = name2;
+                            AddSuspicious(infoObject2, diagnosticObject2.GetXepDiagnosisObject());
+                        }
                     }
                 }
 
@@ -1823,7 +1821,7 @@ namespace BMW.Rheingold.CoreFramework
         [AuthorAPIHidden]
         public virtual void AddSuspicious(InfoObject infoObject, XEP_DIAGNOSISOBJECTSEX diagObj)
         {
-        //[-] logic?.AddSuspiciousItem(ModuleData, infoObject, diagObj);
+            logic?.AddSuspiciousItem(ModuleData, infoObject, diagObj);
         }
 
         public abstract int ShowQuestionPopup(ITextContent title, ITextContent question, int size = 0, params ITextContent[] buttonTexts);

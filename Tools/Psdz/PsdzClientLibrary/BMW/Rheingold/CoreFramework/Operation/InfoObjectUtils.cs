@@ -12,7 +12,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
     public static class InfoObjectUtils
     {
         [PreserveSource(Hint = "clientContext added", SignatureModified = true)]
-        public static string GetInfoTypeDescription(InfoObject doc, ClientContext clientContext)
+        public static string GetInfoTypeDescription(InfoObject doc, ClientContext clientContext = null)
         {
             //[-] return GetInfoTypeDescription(doc.XepInfoObject);
             //[+] return GetInfoTypeDescription(doc.XepInfoObject, clientContext);
@@ -20,7 +20,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
         }
 
         [PreserveSource(Hint = "clientContext added", SignatureModified = true)]
-        public static string GetInfoTypeDescription(IXepInfoObject xepInfoObject, ClientContext clientContext, bool isLoadedFromHotSpot = false)
+        public static string GetInfoTypeDescription(IXepInfoObject xepInfoObject, ClientContext clientContext = null, bool isLoadedFromHotSpot = false)
         {
             string text = string.Empty;
             if (xepInfoObject == null)
@@ -29,8 +29,8 @@ namespace BMW.Rheingold.CoreFramework.Operation
             }
 
             //[-] XEP_WSCONFIGFILTERS infoTypes = DatabaseProviderFactory.Instance.GetInfoTypes(xepInfoObject.InfoType);
-            //[+] XEP_WSCONFIGFILTERS infoTypes = clientContext.Database.GetInfoTypes(xepInfoObject.InfoType);
-            XEP_WSCONFIGFILTERS infoTypes = clientContext.Database.GetInfoTypes(xepInfoObject.InfoType);
+            //[+] XEP_WSCONFIGFILTERS infoTypes = clientContext?.Database.GetInfoTypes(xepInfoObject.InfoType);
+            XEP_WSCONFIGFILTERS infoTypes = clientContext?.Database.GetInfoTypes(xepInfoObject.InfoType);
             if (infoTypes != null && !string.IsNullOrEmpty(infoTypes.Title))
             {
                 text = infoTypes.Title;

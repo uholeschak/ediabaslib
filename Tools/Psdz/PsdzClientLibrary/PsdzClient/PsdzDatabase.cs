@@ -4874,6 +4874,11 @@ namespace PsdzClient
             return GetDiagObjectById(diagObjectId, vehicle, ffmDynamicResolver, getHidden, evaluateRule: true);
         }
 
+        public XEP_DIAGNOSISOBJECTSEX GetDiagObjectById(decimal diagObjectId, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
+        {
+            return XepConverter.Convert(GetDiagObjectById(diagObjectId.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver, getHidden, evaluateRule: true));
+        }
+
         public SwiDiagObj GetDiagObjectById(string diagObjectId, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden, bool evaluateRule)
         {
             if (string.IsNullOrEmpty(diagObjectId))
