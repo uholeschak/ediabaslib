@@ -1776,10 +1776,12 @@ namespace BMW.Rheingold.CoreFramework
                         foreach (IXepInfoObject attachedInfoObject in diagnosticObject.GetAttachedInfoObjects())
                         {
                             //[-] InfoObject infoObject = logic.Factory.CreateInfoObject(attachedInfoObject);
-                            //[-] string name = (string.IsNullOrEmpty(attachedInfoObject.Identifikator) ? attachedInfoObject.Title : attachedInfoObject.Identifikator);
-                            //[-] infoObject.XepInfoObjectCasted.Name = name;
-                            //[-] infoObject.State = typeDiagObjectState.Suspected;
-                            //[-] AddSuspicious(infoObject, diagObjectById);
+                            //[+] InfoObject infoObject = new InfoObject(attachedInfoObject);
+                            InfoObject infoObject = new InfoObject(attachedInfoObject);
+                            string name = (string.IsNullOrEmpty(attachedInfoObject.Identifikator) ? attachedInfoObject.Title : attachedInfoObject.Identifikator);
+                            infoObject.XepInfoObjectCasted.Name = name;
+                            infoObject.State = typeDiagObjectState.Suspected;
+                            AddSuspicious(infoObject, diagObjectById);
                         }
                     }
                 }
@@ -1819,8 +1821,7 @@ namespace BMW.Rheingold.CoreFramework
 
         [EditorBrowsable(EditorBrowsableState.Never)]
         [AuthorAPIHidden]
-        [PreserveSource(Hint = "diagObj replaced", SignatureModified = true)]
-        public virtual void AddSuspicious(InfoObject infoObject, PlaceholderType diagObj)
+        public virtual void AddSuspicious(InfoObject infoObject, XEP_DIAGNOSISOBJECTSEX diagObj)
         {
         //[-] logic?.AddSuspiciousItem(ModuleData, infoObject, diagObj);
         }
