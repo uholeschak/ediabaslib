@@ -6440,9 +6440,9 @@ namespace PsdzClient
         public XEP_VEHICLEPART GetXepVehiclePartById(decimal id)
         {
             log.InfoFormat("GetXepVehiclePartById called with id: '{0}'", id);
+            XEP_VEHICLEPART xEP_VEHICLEPART = null;
             try
             {
-                XEP_VEHICLEPART xEP_VEHICLEPART = null;
                 string sql = string.Format(CultureInfo.InvariantCulture, "SELECT ID, TITLEID, " + DatabaseFunctions.SqlTitleItems + " FROM XEP_VEHICLEPART WHERE ID = {0}", id);
                 using (SqliteCommand command = _mDbConnection.CreateCommand())
                 {
@@ -6460,13 +6460,53 @@ namespace PsdzClient
                         }
                     }
                 }
-                return xEP_VEHICLEPART;
             }
             catch (Exception e)
             {
                 log.ErrorFormat("GetEnvCondLabels Exception: '{0}'", e.Message);
                 return null;
             }
+            return xEP_VEHICLEPART;
+        }
+
+        public XEP_WSCONFIGFILTERS GetInfoTypes(string abbreviation)
+        {
+            log.InfoFormat("GetInfoTypes called with abbreviation: '{0}'", abbreviation);
+            XEP_WSCONFIGFILTERS xEP_WSCONFIGFILTERS = null;
+            try
+            {
+                string sql = string.Format(CultureInfo.InvariantCulture, "SELECT ID, NODECLASS, ENABLED, NAME, TITLEID, " + DatabaseFunctions.SqlTitleItems + ", ATTRIBUTEOPERATOR, DATATYPE, ACTUALVALUE, DEFAULTVALUE, ATTRIBUTENAME, CLASSNAME FROM XEP_WSCONFIGFILTERS WHERE TITLE_DEDE LIKE '%{0}%'", abbreviation);
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            xEP_WSCONFIGFILTERS = new XEP_WSCONFIGFILTERS();
+                            xEP_WSCONFIGFILTERS.ActualValue = GetReaderString(reader, "ACTUALVALUE");
+                            xEP_WSCONFIGFILTERS.AttributeName = GetReaderString(reader, "ATTRIBUTENAME");
+                            xEP_WSCONFIGFILTERS.AttributeOperator = GetReaderString(reader, "ATTRIBUTEOPERATOR");
+                            xEP_WSCONFIGFILTERS.ClassName = GetReaderString(reader, "CLASSNAME");
+                            xEP_WSCONFIGFILTERS.DataType = GetReaderString(reader, "DATATYPE");
+                            xEP_WSCONFIGFILTERS.DefaultValue = GetReaderString(reader, "DEFAULTVALUE");
+                            xEP_WSCONFIGFILTERS.Enabled = GetReaderString(reader, "ENABLED");
+                            xEP_WSCONFIGFILTERS.Id = GetReaderDecimal(reader, "ID") ?? 0;
+                            xEP_WSCONFIGFILTERS.Name = GetReaderString(reader, "NAME");
+                            xEP_WSCONFIGFILTERS.Nodeclass = GetReaderDecimal(reader, "NODECLASS");
+                            EcuTranslation translation = GetTranslation(reader);
+                            XepConverter.CopyEcuTranslation(translation, xEP_WSCONFIGFILTERS);
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetEnvCondLabels Exception: '{0}'", e.Message);
+                return null;
+            }
+            return xEP_WSCONFIGFILTERS;
         }
 
         public IDictionary<FaultCodeIdDtcFOrtEcuVariantKey, ICollection<decimal>> GetRefFaultLabelsLabelIdByFaultList(IEnumerable<Fault> faultList)
