@@ -1755,28 +1755,32 @@ namespace BMW.Rheingold.CoreFramework
                         Log.Info("ISTAModule.__handleOutParameter()", "set suspicious items: {0}", suspiciuosItem.Id, suspiciuosItem.GetDataValue("NAME"));
                         decimal diagObjectId = Convert.ToDecimal(suspiciuosItem.Id, CultureInfo.InvariantCulture);
                         //[-] XEP_DIAGNOSISOBJECTSEX diagObjectById = DBProvider.GetDiagObjectById(diagObjectId, Vehicle, FFMResolver, getHidden: true);
+                        //[+] XEP_DIAGNOSISOBJECTSEX diagObjectById = XepConverter.Convert(DBProvider.GetDiagObjectById(diagObjectId.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true));
+                        XEP_DIAGNOSISOBJECTSEX diagObjectById = XepConverter.Convert(DBProvider.GetDiagObjectById(diagObjectId.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true));
                         if (suspiciuosItem.Parents != null && suspiciuosItem.Parents.Any())
                         {
                             decimal diagObjectId2 = Convert.ToDecimal(suspiciuosItem.Parents[0].Id, CultureInfo.InvariantCulture);
-                        //[-] DBProvider.GetDiagObjectById(diagObjectId2, Vehicle, FFMResolver, getHidden: true);
+                            //[-] DBProvider.GetDiagObjectById(diagObjectId2, Vehicle, FFMResolver, getHidden: true);
+                            //[+] DBProvider.GetDiagObjectById(diagObjectId2.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true);
+                            DBProvider.GetDiagObjectById(diagObjectId2.ToString(CultureInfo.InvariantCulture), Vehicle, FFMResolver, getHidden: true);
                         }
-                    //[-] if (diagObjectById == null)
-                    //[-] {
-                    //[-] continue;
-                    //[-] }
-                    //[-] DiagnosticObject diagnosticObject = new DiagnosticObject(diagObjectById, Vehicle, FFMResolver);
-                    //[-] if (diagnosticObject == null)
-                    //[-] {
-                    //[-] continue;
-                    //[-] }
-                    //[-] foreach (IXepInfoObject attachedInfoObject in diagnosticObject.GetAttachedInfoObjects())
-                    //[-] {
-                    //[-] InfoObject infoObject = logic.Factory.CreateInfoObject(attachedInfoObject);
-                    //[-] string name = (string.IsNullOrEmpty(attachedInfoObject.Identifikator) ? attachedInfoObject.Title : attachedInfoObject.Identifikator);
-                    //[-] infoObject.XepInfoObjectCasted.Name = name;
-                    //[-] infoObject.State = typeDiagObjectState.Suspected;
-                    //[-] AddSuspicious(infoObject, diagObjectById);
-                    //[-] }
+                        if (diagObjectById == null)
+                        {
+                            continue;
+                        }
+                        DiagnosticObject diagnosticObject = new DiagnosticObject(diagObjectById, Vehicle, FFMResolver);
+                        if (diagnosticObject == null)
+                        {
+                            continue;
+                        }
+                        foreach (IXepInfoObject attachedInfoObject in diagnosticObject.GetAttachedInfoObjects())
+                        {
+                            //[-] InfoObject infoObject = logic.Factory.CreateInfoObject(attachedInfoObject);
+                            //[-] string name = (string.IsNullOrEmpty(attachedInfoObject.Identifikator) ? attachedInfoObject.Title : attachedInfoObject.Identifikator);
+                            //[-] infoObject.XepInfoObjectCasted.Name = name;
+                            //[-] infoObject.State = typeDiagObjectState.Suspected;
+                            //[-] AddSuspicious(infoObject, diagObjectById);
+                        }
                     }
                 }
 

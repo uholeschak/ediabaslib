@@ -4866,19 +4866,39 @@ namespace PsdzClient
 
         public SwiDiagObj GetDiagObjectById(string diagObjectId)
         {
+            return GetDiagObjectById(diagObjectId, null, null, true, false);
+        }
+
+        public SwiDiagObj GetDiagObjectById(string diagObjectId, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
+        {
+            return GetDiagObjectById(diagObjectId, vehicle, ffmDynamicResolver, getHidden, evaluateRule: true);
+        }
+
+        public SwiDiagObj GetDiagObjectById(string diagObjectId, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden, bool evaluateRule)
+        {
             if (string.IsNullOrEmpty(diagObjectId))
             {
                 return null;
             }
 
-            log.InfoFormat("GetDiagObjectById Id: {0}", diagObjectId);
+            log.InfoFormat("GetDiagObjectById Id: {0}, Hidden: {1}, Evaluate Rule: {2}", diagObjectId, getHidden, evaluateRule);
             SwiDiagObj swiDiagObj = null;
             try
             {
+                if (vehicle != null && evaluateRule && !IsDiagObjectValid(diagObjectId, vehicle, ffmDynamicResolver))
+                {
+                    log.ErrorFormat("GetDiagObjectById: Diag object with ID '{0}' is not valid for vehicle", diagObjectId);
+                    return null;
+                }
+
                 string sql = string.Format(CultureInfo.InvariantCulture,
                     @"SELECT " + DiagObjectItems +
                     @" FROM XEP_DIAGNOSISOBJECTS WHERE (ID = {0})",
                     diagObjectId);
+                if (!getHidden)
+                {
+                    sql += " AND (VERSTECKT = 0)";
+                }
                 using (SqliteCommand command = _mDbConnection.CreateCommand())
                 {
                     command.CommandText = sql;
