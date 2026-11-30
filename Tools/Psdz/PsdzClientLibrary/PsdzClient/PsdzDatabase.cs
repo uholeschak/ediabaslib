@@ -6330,18 +6330,7 @@ namespace PsdzClient
                     {
                         while (reader.Read())
                         {
-                            XEP_COMBINEDFAULTS xEP_COMBINEDFAULTS = new XEP_COMBINEDFAULTS();
-                            xEP_COMBINEDFAULTS.ID = GetReaderDecimal(reader, "ID") ?? 0;
-                            xEP_COMBINEDFAULTS.CODE = GetReaderString(reader, "CODE");
-                            xEP_COMBINEDFAULTS.FAULTCODETYPE = GetReaderString(reader, "FAULTCODETYPE");
-                            xEP_COMBINEDFAULTS.KMBEREICH = GetReaderDecimal(reader, "KMBEREICH");
-                            xEP_COMBINEDFAULTS.ZEITBEREICH = GetReaderDecimal(reader, "ZEITBEREICH");
-                            xEP_COMBINEDFAULTS.RULE = GetReaderString(reader, "RULE");
-                            xEP_COMBINEDFAULTS.ZEITBEREICHEINHEIT = GetReaderString(reader, "ZEITBEREICHEINHEIT");
-                            xEP_COMBINEDFAULTS.WEIGHTING = GetReaderDecimal(reader, "WEIGHTING");
-                            xEP_COMBINEDFAULTS.SICHERHEITSRELEVANT = GetReaderDecimal(reader, "SICHERHEITSRELEVANT");
-                            xEP_COMBINEDFAULTS.VALIDTO = GetReaderDateTime(reader, "VALIDTO");
-                            xEP_COMBINEDFAULTS.VALIDFROM = GetReaderDateTime(reader, "VALIDFROM");
+                            XEP_COMBINEDFAULTS xEP_COMBINEDFAULTS = ReadXepCombinedFaults(reader);
                             if (vehicle != null)
                             {
                                 if (EvaluateXepRulesById(xEP_COMBINEDFAULTS.ID.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver))
@@ -7433,6 +7422,23 @@ namespace PsdzClient
             EcuTranslation translation = GetTranslation(reader);
             XepConverter.CopyEcuTranslation(translation, xEP_COMBIFAULTLABELS);
             return xEP_COMBIFAULTLABELS;
+        }
+
+        private static XEP_COMBINEDFAULTS ReadXepCombinedFaults(SqliteDataReader reader)
+        {
+            XEP_COMBINEDFAULTS xEP_COMBINEDFAULTS = new XEP_COMBINEDFAULTS();
+            xEP_COMBINEDFAULTS.ID = GetReaderDecimal(reader, "ID") ?? 0;
+            xEP_COMBINEDFAULTS.CODE = GetReaderString(reader, "CODE");
+            xEP_COMBINEDFAULTS.FAULTCODETYPE = GetReaderString(reader, "FAULTCODETYPE");
+            xEP_COMBINEDFAULTS.KMBEREICH = GetReaderDecimal(reader, "KMBEREICH");
+            xEP_COMBINEDFAULTS.ZEITBEREICH = GetReaderDecimal(reader, "ZEITBEREICH");
+            xEP_COMBINEDFAULTS.RULE = GetReaderString(reader, "RULE");
+            xEP_COMBINEDFAULTS.ZEITBEREICHEINHEIT = GetReaderString(reader, "ZEITBEREICHEINHEIT");
+            xEP_COMBINEDFAULTS.WEIGHTING = GetReaderDecimal(reader, "WEIGHTING");
+            xEP_COMBINEDFAULTS.SICHERHEITSRELEVANT = GetReaderDecimal(reader, "SICHERHEITSRELEVANT");
+            xEP_COMBINEDFAULTS.VALIDTO = GetReaderDateTime(reader, "VALIDTO");
+            xEP_COMBINEDFAULTS.VALIDFROM = GetReaderDateTime(reader, "VALIDFROM");
+            return xEP_COMBINEDFAULTS;
         }
 
         private static XEP_VIRTUALFAULTCODES ReadXepVirtualFaultCodes(SqliteDataReader reader)
