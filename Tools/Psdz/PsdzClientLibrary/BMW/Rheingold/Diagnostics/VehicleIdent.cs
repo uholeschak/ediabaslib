@@ -558,5 +558,49 @@ namespace BMW.Rheingold.Diagnostics
                 Log.Info("VehicleIdent.HandleVirtualErrorCodes()", "No virtual fault codes found; faultList was null or empty");
             }
         }
+
+        public static string CreateSaeTitle(string saeCode, string saeText)
+        {
+            string result = null;
+            bool flag = false;
+            bool flag2 = false;
+            bool flag3 = false;
+            if (string.IsNullOrEmpty(saeCode) && string.IsNullOrEmpty(saeText))
+            {
+                Log.Error(Log.CurrentMethod(), "No SAE Code and no SAE Text could be retrieved");
+                return null;
+            }
+            if (string.IsNullOrEmpty(saeCode))
+            {
+                Log.Warning(Log.CurrentMethod(), "No SAE Code retrieved for SAE Text: {0}", saeText);
+                flag2 = true;
+            }
+            if (string.IsNullOrEmpty(saeText))
+            {
+                Log.Warning(Log.CurrentMethod(), "No SAE Text retrieved for SAE Code: {0}", saeCode);
+                flag3 = true;
+            }
+            if (!flag3 && (saeText.StartsWith("P") || saeText.StartsWith("U") || saeText.StartsWith("C") || saeText.StartsWith("B")) && int.TryParse(saeText.Substring(0, 5).Substring(1, 1), out var _))
+            {
+                result = saeText;
+                flag = true;
+            }
+            if (!flag3 && !flag2 && !flag)
+            {
+                result = saeCode + " " + saeText;
+                flag = true;
+            }
+            if (flag3 && !flag2 && !flag)
+            {
+                result = saeCode;
+                flag = true;
+            }
+            if (!flag3 && flag2 && !flag)
+            {
+                result = saeText;
+                flag = true;
+            }
+            return result;
+        }
     }
 }
