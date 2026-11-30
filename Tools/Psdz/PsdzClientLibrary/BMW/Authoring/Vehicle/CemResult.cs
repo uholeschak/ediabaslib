@@ -1,4 +1,6 @@
-﻿namespace BMW.Authoring.Vehicle
+﻿using System;
+
+namespace BMW.Authoring.Vehicle
 {
     public class CemResult : ICemResult, IHideObjectMembers
     {
