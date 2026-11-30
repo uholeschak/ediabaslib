@@ -4,13 +4,12 @@ using System.Collections.Generic;
 
 namespace BMW.Authoring.Vehicle
 {
-    public class LcSwitchList : BMW.Authoring.Vehicle.ILcSwitchList, IHideObjectMembers
+    public class LcSwitchList : ILcSwitchList, IHideObjectMembers
     {
-        private readonly List<BMW.Authoring.Vehicle.ILcSwitch> lcSwitches = new List<BMW.Authoring.Vehicle.ILcSwitch>();
-
+        private readonly List<ILcSwitch> lcSwitches = new List<ILcSwitch>();
         public int Count => lcSwitches.Count;
 
-        public IEnumerator<BMW.Authoring.Vehicle.ILcSwitch> GetEnumerator()
+        public IEnumerator<ILcSwitch> GetEnumerator()
         {
             return lcSwitches.GetEnumerator();
         }
@@ -21,6 +20,7 @@ namespace BMW.Authoring.Vehicle
             {
                 return;
             }
+
             foreach (BMW.Rheingold.CoreFramework.Contracts.Vehicle.ILcSwitch rheindgoldLcSwitch in rheindgoldLcSwitches)
             {
                 lcSwitches.Add(new LcSwitch(rheindgoldLcSwitch));

@@ -11,54 +11,31 @@ namespace BMW.Authoring.Vehicle
     public class Ecu : IEcu, IHideObjectMembers
     {
         private readonly string ecuGroup;
-
         private readonly string sgVariant;
-
         private readonly string pveName;
-
         private readonly string textTitle;
-
         private readonly string ecuTreeName;
-
         private readonly long address;
-
         private readonly long lieferantennummer;
-
         private readonly DateTime herstelldatum;
-
         private readonly ECU rheingoldEcu;
-
         private readonly string seriennummer;
-
         private readonly Svk svk;
-
         private readonly ILcSwitchList lcSwitches;
-
         public string Gruppe => ecuGroup;
-
         public string Variante => sgVariant;
-
         public string PVEName => pveName;
-
         public ITextContent Titel => new TextContent(textTitle, toStringAsPlainText: true);
-
         public string Kurzname => ecuTreeName;
-
         public long Adresse => address;
 
         [EditorBrowsable(EditorBrowsableState.Never)]
         public ECU RheingoldEcu => rheingoldEcu;
-
         public long Lieferantennummer => lieferantennummer;
-
         public DateTime Herstelldatum => herstelldatum;
-
         public string Seriennummer => seriennummer;
-
         public ISvk Svk => svk;
-
         public ILcSwitchList LcSwitchList => lcSwitches;
-
         public EcuGeneration Generation => ConvertEnumGenerationTypeToEcuGeneration(rheingoldEcu.Generation);
 
         private EcuGeneration ConvertEnumGenerationTypeToEcuGeneration(GenerationType type)
@@ -88,13 +65,15 @@ namespace BMW.Authoring.Vehicle
             {
                 lieferantennummer = Convert.ToInt64(ecu.ID_LIEF_NR);
             }
+
             herstelldatum = Utils.CreateDateTimeWithFallback(ecu.ID_DATUM_JAHR, ecu.ID_DATUM_MONAT, ecu.ID_DATUM_TAG);
             seriennummer = ecu.SERIENNUMMER;
             if (ecu.SVK != null && ecu.SVK.XWE_SGBMID.Count > 0)
             {
                 svk = new Svk(ecu.SVK);
             }
-            lcSwitches = new BMW.Authoring.Vehicle.LcSwitchList(ecu.LCSwitchList);
+
+            lcSwitches = new LcSwitchList(ecu.LCSwitchList);
             rheingoldEcu = ecu;
         }
 
