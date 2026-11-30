@@ -10,6 +10,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 
+#pragma warning disable CS0618
 namespace BMW.Rheingold.Diagnostics.Common
 {
     public static class ProgrammingErrorDetection
