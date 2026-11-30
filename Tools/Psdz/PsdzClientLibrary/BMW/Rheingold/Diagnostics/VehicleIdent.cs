@@ -17,7 +17,8 @@ using System.Globalization;
 using System.Linq;
 using BMW.Rheingold.Diagnostics.Common;
 
-namespace BmwFileReader.BMW.Rheingold.Diagnostics
+#pragma warning disable CS0649, CS0618
+namespace BMW.Rheingold.Diagnostics
 {
     [PreserveSource(Hint = "No update")]
     public class VehicleIdent
