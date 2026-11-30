@@ -1,9 +1,10 @@
-using BMW.Authoring.API;
+﻿using BMW.Authoring.API;
 using BMW.Authoring.Vehicle.Interface;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using System;
 using BMW.Authoring.Programming.API.Implementation;
 using BMW.Authoring.Programming.API.Interface;
+using BMW.Authoring.Vehicle.Implementation;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 
@@ -39,7 +40,7 @@ namespace BMW.Authoring.Vehicle
                 //[-] CCMList = new CCMList(istaModule.Vehicle, FaultList);
                 //[-] Details = new Details(this, istaModule.Vehicle, ((Logic)istaModule.IstaOperationLogic).ProgrammingSessionDataContext);
                 F2Date = istaModule.Vehicle.F2Date;
-                //[-] CentralErrorMemory = new CentralErrorMemory();
+                CentralErrorMemory = new CentralErrorMemory();
                 CombinedEcuHousing = new CombinedEcuHousing(istaModule);
                 MapCentralErrorMemoryResults(istaModule);
             }
