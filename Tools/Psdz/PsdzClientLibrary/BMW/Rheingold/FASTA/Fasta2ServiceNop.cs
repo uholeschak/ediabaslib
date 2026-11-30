@@ -145,6 +145,24 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.Connect()", "Not operation executed.");
         }
 
+        public IAction<IEcuCommunication> CreateAndAddEcuCommunication(string ecuName, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateAndAddEcuCommunication()", "Not operation executed.");
+            return new ActionNop<IEcuCommunication>
+            {
+                SpecialAction = new EcuCommunicationNop()
+            };
+        }
+
+        public IAction<IEcuCommunication> CreateAndAddEcuCommunication(IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateAndAddEcuCommunication()", "Not operation executed.");
+            return new ActionNop<IEcuCommunication>
+            {
+                SpecialAction = new EcuCommunicationNop()
+            };
+        }
+
         public void CreateAndAddEcuCommunications(IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
         {
             Log.Debug("Fasta2ServiceNop.CreateAndAddEcuCommunications()", "Not implemented.");
