@@ -35,7 +35,7 @@ namespace BMW.Authoring.Vehicle
             FFMResolver = istaModule.FFMDynamicResolver;
             if (istaModule.Vehicle != null)
             {
-                //[-] EcuList = new EcuList(istaModule.Vehicle);
+                EcuList = new EcuList(istaModule.Vehicle);
                 //[-] FaultList = new FaultList(istaModule, istaModule.DBProvider, this, istaModule.Vehicle);
                 //[-] CCMList = new CCMList(istaModule.Vehicle, FaultList);
                 //[-] Details = new Details(this, istaModule.Vehicle, ((Logic)istaModule.IstaOperationLogic).ProgrammingSessionDataContext);
