@@ -6091,6 +6091,12 @@ namespace PsdzClient
             return list;
         }
 
+        public ICollection<CODEASSIGNMENT> GetErrorCodesForPKode(string pKode)
+        {
+            //return GetErrorCodesForKode(null, pKode);
+            return null;
+        }
+
         public XEP_FAULTLABELS GetEcuFaultLabelByFaultCodeAndEcuVariant(string faultCode, string ecuVariant, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
         {
             ICollection<decimal> ecuFaultIdsForFaultCodeAndEuVariant = GetEcuFaultIdsForFaultCodeAndEuVariant(faultCode, ecuVariant, vehicle, ffmDynamicResolver);
