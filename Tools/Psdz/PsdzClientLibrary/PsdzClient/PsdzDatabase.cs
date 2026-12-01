@@ -6048,6 +6048,49 @@ namespace PsdzClient
             return null;
         }
 
+        public ICollection<XEP_VIRTUALFAULTCODES> GetXepVirtualFaultCodesByAnswerStateAndEcuGroup(decimal ecuNoAnswer, string ecuGroupList, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
+        {
+            log.InfoFormat("GetXepVirtualFaultCodesByAnswerStateAndEcuGroup EcuNoAnswer: {0}, EcuGroupList: {1}", ecuNoAnswer, ecuGroupList);
+            if (string.IsNullOrEmpty(ecuGroupList))
+            {
+                log.ErrorFormat("GetXepVirtualFaultCodesByAnswerStateAndEcuGroup ecuGroupList was null or empty");
+                return null;
+            }
+
+            List<XEP_VIRTUALFAULTCODES> list = new List<XEP_VIRTUALFAULTCODES>();
+            try
+            {
+                string[] array = ecuGroupList.Split('|');
+                foreach (string arg in array)
+                {
+                    string sql = string.Format(CultureInfo.InvariantCulture, "SELECT ID, CODE, ECUNOANSWER, VALIDFROM, VALIDTO, SICHERHEITSRELEVANT, WEIGHTING, PARENTID FROM XEP_VIRTUALFAULTCODES WHERE (ECUNOANSWER = {0}) AND PARENTID IN (SELECT ID FROM XEP_ECUGROUPS WHERE (NAME == '{1}' COLLATE UTF8CI))", ecuNoAnswer, arg);
+                    using (SqliteCommand command = _mDbConnection.CreateCommand())
+                    {
+                        command.CommandText = sql;
+                        using (SqliteDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                XEP_VIRTUALFAULTCODES virtualFaultCode = ReadXepVirtualFaultCodes(reader);
+                                if (EvaluateXepRulesById(virtualFaultCode.ID.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver))
+                                {
+                                    list.Add(virtualFaultCode);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetXepVirtualFaultCodesByAnswerStateAndEcuGroup Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            log.InfoFormat("GetXepVirtualFaultCodesByAnswerStateAndEcuGroup completed successfully. Count: {0}", list.Count);
+            return list;
+        }
+
         public XEP_FAULTLABELS GetEcuFaultLabelByFaultCodeAndEcuVariant(string faultCode, string ecuVariant, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
         {
             ICollection<decimal> ecuFaultIdsForFaultCodeAndEuVariant = GetEcuFaultIdsForFaultCodeAndEuVariant(faultCode, ecuVariant, vehicle, ffmDynamicResolver);
