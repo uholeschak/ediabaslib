@@ -1483,6 +1483,7 @@ namespace PsdzClient
         private List<SwiDiagObj> _diagObjRootNodes;
         private HashSet<string> _diagObjRootNodeIdSet;
         private ObservableCollection<FaultCodeRelevance> _faultCodeRelevanceCache = new ObservableCollection<FaultCodeRelevance>();
+        private ICollection<XEP_COMBINEDFAULTS> cacheXepCombinedFaults;
 
         public string DatabasePath => _databasePath;
         public string DatabaseExtractPath => _databaseExtractPath;
@@ -6315,6 +6316,41 @@ namespace PsdzClient
                 log.ErrorFormat("GetXepVirtualFaultLabelsByVirtualFaultCodeId Exception: '{0}'", e.Message);
                 return null;
             }
+        }
+
+        public ICollection<XEP_COMBINEDFAULTS> GetXepCombinedFaults()
+        {
+            log.InfoFormat("GetXepCombinedFaults called");
+            if (cacheXepCombinedFaults != null && cacheXepCombinedFaults.Count > 0)
+            {
+                return cacheXepCombinedFaults;
+            }
+
+            HashSet<XEP_COMBINEDFAULTS> hashSet = new HashSet<XEP_COMBINEDFAULTS>();
+            try
+            {
+                string sql = "SELECT ID, CODE, FAULTCODETYPE, KMBEREICH, ZEITBEREICH, RULE, ZEITBEREICHEINHEIT, WEIGHTING, SICHERHEITSRELEVANT, VALIDTO, VALIDFROM FROM XEP_COMBINEDFAULTS";
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            XEP_COMBINEDFAULTS xEP_COMBINEDFAULTS = ReadXepCombinedFaults(reader);
+                            hashSet.Add(xEP_COMBINEDFAULTS);
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetXepCombiFaultLabelById Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            cacheXepCombinedFaults = hashSet;
+            return hashSet;
         }
 
         public XEP_COMBINEDFAULTS GetXepCombinedFaultById(decimal combinedFaultId, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)

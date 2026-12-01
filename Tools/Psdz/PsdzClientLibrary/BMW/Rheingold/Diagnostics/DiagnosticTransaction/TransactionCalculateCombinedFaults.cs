@@ -22,6 +22,8 @@ namespace BMW.Rheingold.Diagnostics.DiagnosticTransaction
             if (listCombinedFaults == null)
             {
                 //[-] listCombinedFaults = new List<XEP_COMBINEDFAULTS>(DatabaseProviderFactory.Instance.GetXepCombinedFaults());
+                //[+] listCombinedFaults = ClientContext.GetClientContext(vecInfo)?.Database?.GetXepCombinedFaults()?.ToList();
+                listCombinedFaults = ClientContext.GetClientContext(vecInfo)?.Database?.GetXepCombinedFaults()?.ToList();
             }
         }
 
