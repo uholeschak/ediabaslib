@@ -45,6 +45,13 @@ namespace EdiabasLib
             Rejected
         }
 
+        protected enum SendEnetResult
+        {
+            None,
+            SendError,
+            GatewayError,
+        }
+
         public delegate List<X509CertificateStructure> GenS29CertDelegate(EdiabasNet ediabas, AsymmetricKeyParameter machinePublicKey, List<X509CertificateStructure> trustedCaCerts, string trustedKeyPath, string certPath, string vin, out AsymmetricCipherKeyPair externalKeyPair);
 
         public delegate void VehicleConnectedDelegate(bool connected, bool reconnect, string vin, bool isDoIp);
@@ -4924,6 +4931,22 @@ namespace EdiabasLib
                             case 0x01:  // diag data
                             case 0x02:  // ack
                             case 0xFF:  // nack
+                            case 0x40:  // incorrect tester address
+                            case 0x41:  // incorrect control word
+                            case 0x42:  // incorrect format
+                            case 0x43:  // incorrect destination address
+                            case 0x44:  // message too large
+                            case 0x45:  // diagnostic application not ready
+                            case 0x46:  // unknown error
+                            case 0x47:  // unknown error
+                            case 0x48:  // unknown error
+                            case 0x49:  // unknown error
+                            case 0x4A:  // unknown error
+                            case 0x4B:  // unknown error
+                            case 0x4C:  // unknown error
+                            case 0x4D:  // unknown error
+                            case 0x4E:  // unknown error
+                            case 0x4F:  // unknown error
                                 lock (SharedDataActive.TcpDiagStreamRecLock)
                                 {
                                     if (SharedDataActive.TcpDiagRecQueue.Count > 256)
@@ -5252,7 +5275,7 @@ namespace EdiabasLib
             return nextReadLength;
         }
 
-        protected bool SendEnetData(byte[] sendData, int length, bool enableLogging)
+        protected SendEnetResult SendEnetData(byte[] sendData, int length, bool enableLogging)
         {
             for (int retries = 0; retries < 3; retries++)
             {
@@ -5260,7 +5283,7 @@ namespace EdiabasLib
                 {
                     if (SharedDataActive.TcpDiagStream == null)
                     {
-                        return false;
+                        return SendEnetResult.SendError;
                     }
 
                     lock (SharedDataActive.TcpDiagStreamRecLock)
@@ -5317,7 +5340,7 @@ namespace EdiabasLib
                         {
                             if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** Reconnect failed");
                             SharedDataActive.ReconnectRequired = true;
-                            return false;
+                            return SendEnetResult.SendError;
                         }
 
                         if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "Reconnected: resending");
@@ -5329,8 +5352,14 @@ namespace EdiabasLib
                         if (recLen < 0)
                         {
                             if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** No resend ack received");
-                            return false;
+                            return SendEnetResult.SendError;
                         }
+                    }
+
+                    if (recLen == 0)
+                    {
+                        if (enableLogging) EdiabasProtected?.LogData(EdiabasNet.EdLogLevel.Ifh, AckBuffer, 0, recLen, "*** Gateway error received");
+                        return SendEnetResult.GatewayError;
                     }
 
                     if ((recLen == 6) && (AckBuffer[5] == 0xFF))
@@ -5344,14 +5373,14 @@ namespace EdiabasLib
                         if (recLen < 0)
                         {
                             if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** No resend ack received");
-                            return false;
+                            return SendEnetResult.SendError;
                         }
                     }
 
                     if ((recLen < 6) || (recLen > sendLength) || (recLen > MaxAckLength) || (AckBuffer[5] != 0x02))
                     {
                         if (enableLogging) EdiabasProtected?.LogData(EdiabasNet.EdLogLevel.Ifh, AckBuffer, 0, recLen, "*** Ack frame invalid");
-                        return false;
+                        return SendEnetResult.SendError;
                     }
 
                     AckBuffer[4] = DataBuffer[4];
@@ -5361,11 +5390,11 @@ namespace EdiabasLib
                         if (AckBuffer[i] != DataBuffer[i])
                         {
                             if (enableLogging) EdiabasProtected?.LogData(EdiabasNet.EdLogLevel.Ifh, AckBuffer, 0, recLen, "*** Ack data not matching");
-                            return false;
+                            return SendEnetResult.SendError;
                         }
                     }
 
-                    return true;
+                    return SendEnetResult.None;
                 }
                 catch (Exception ex)
                 {
@@ -5375,14 +5404,14 @@ namespace EdiabasLib
                     {
                         if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** Reconnect failed");
                         SharedDataActive.ReconnectRequired = true;
-                        return false;
+                        return SendEnetResult.SendError;
                     }
 
                     if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "Reconnected: retrying");
                 }
             }
 
-            return false;
+            return SendEnetResult.SendError;
         }
 
         protected bool SendDoIpData(byte[] sendData, int length, bool enableLogging)
@@ -5861,11 +5890,23 @@ namespace EdiabasLib
                 {
                     return recLen;
                 }
-                if ((recLen >= 6) &&
-                    ((receiveData[5] == 0x02) || (receiveData[5] == 0xFF)))
-                {   // ACK or NACK received
-                    return recLen;
+
+                if (recLen >= 6)
+                {
+                    byte telType = receiveData[5];
+                    if ((telType == 0x02) || (telType == 0xFF))
+                    {   // ACK or NACK received
+                        return recLen;
+                    }
+
+                    if ((telType & 0xF0) == 0x40)
+                    {
+                        // gateway error telegram received
+                        if (enableLogging) EdiabasProtected?.LogData(EdiabasNet.EdLogLevel.Ifh, receiveData, 0, recLen, "*** Gateway error");
+                        return 0;
+                    }
                 }
+
                 if (enableLogging) EdiabasProtected?.LogData(EdiabasNet.EdLogLevel.Ifh, receiveData, 0, recLen, "*** Ack or nack expected");
                 if ((Stopwatch.GetTimestamp() - startTick) > timeout * TickResolMs)
                 {
@@ -7714,10 +7755,23 @@ namespace EdiabasLib
                 }
                 else
                 {
-                    if (!SendEnetData(sendData, sendLength, enableLogging))
+                    SendEnetResult sendEnetResult = SendEnetData(sendData, sendLength, enableLogging);
+                    switch (sendEnetResult)
                     {
-                        if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** Sending failed");
-                        return EdiabasNet.ErrorCodes.EDIABAS_IFH_0003;
+                        case SendEnetResult.None:
+                            break;
+
+                        case SendEnetResult.SendError:
+                            if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** Sending failed");
+                            return EdiabasNet.ErrorCodes.EDIABAS_IFH_0003;
+
+                        case SendEnetResult.GatewayError:
+                            if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** Gateway error");
+                            return EdiabasNet.ErrorCodes.EDIABAS_IFH_0009;
+
+                        default:
+                            if (enableLogging) EdiabasProtected?.LogString(EdiabasNet.EdLogLevel.Ifh, "*** Unknown error");
+                            return EdiabasNet.ErrorCodes.EDIABAS_IFH_0003;
                     }
                 }
             }
