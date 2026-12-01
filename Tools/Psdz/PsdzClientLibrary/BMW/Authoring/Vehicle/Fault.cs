@@ -10,31 +10,22 @@ namespace BMW.Authoring.Vehicle
     {
         [PreserveSource(Hint = "IDatabaseProvider changed", Placeholder = true)]
         private PsdzDatabase databaseProvider;
-
-        private readonly BMW.Authoring.Vehicle.Vehicle authoringVehicle;
-
+        private readonly Vehicle authoringVehicle;
         private readonly BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle rheingoldVehicle;
-
         private readonly decimal isarID;
-
         private FaultType faultType;
-
         private IDtc dtc;
-
         private IDtcVirtuell dtcVirtuell;
-
         private readonly DtcSammel dtcSammel;
-
         private readonly ECU rheingoldEcu;
-
         private readonly DTC rheingoldDtc;
-
         public FaultType FaultType
         {
             get
             {
                 return faultType;
             }
+
             set
             {
                 faultType = value;
@@ -47,6 +38,7 @@ namespace BMW.Authoring.Vehicle
             {
                 return dtc;
             }
+
             private set
             {
                 dtc = value;
@@ -59,6 +51,7 @@ namespace BMW.Authoring.Vehicle
             {
                 return dtcVirtuell;
             }
+
             private set
             {
                 dtcVirtuell = value;
@@ -66,7 +59,6 @@ namespace BMW.Authoring.Vehicle
         }
 
         public IDtcSammel DtcSammel => dtcSammel;
-
         public decimal IsarID => isarID;
 
         [PreserveSource(Hint = "IDatabaseProvider changed", SignatureModified = true)]
@@ -85,6 +77,7 @@ namespace BMW.Authoring.Vehicle
             {
                 isarID = -1m;
             }
+
             if (!rheingoldDtc.IsVirtual)
             {
                 faultType = FaultType.Dtc;
@@ -111,6 +104,7 @@ namespace BMW.Authoring.Vehicle
             {
                 isarID = -1m;
             }
+
             if (!fault.DTC.IsVirtual)
             {
                 faultType = FaultType.Dtc;
@@ -137,6 +131,7 @@ namespace BMW.Authoring.Vehicle
             {
                 isarID = -1m;
             }
+
             faultType = FaultType.DtcSammel;
             dtcSammel = new DtcSammel(databaseProvider, rheingoldVehicle, null, dtc, relatedDtcs);
         }
@@ -153,10 +148,12 @@ namespace BMW.Authoring.Vehicle
             {
                 return false;
             }
+
             if (this == other)
             {
                 return true;
             }
+
             if (FaultType == other.FaultType)
             {
                 switch (FaultType)
@@ -171,6 +168,7 @@ namespace BMW.Authoring.Vehicle
                         return false;
                 }
             }
+
             return false;
         }
 
@@ -180,6 +178,7 @@ namespace BMW.Authoring.Vehicle
             {
                 return Equals(other);
             }
+
             return false;
         }
 
@@ -188,12 +187,12 @@ namespace BMW.Authoring.Vehicle
             return (int)isarID;
         }
 
-        public static bool operator ==(BMW.Authoring.Vehicle.Fault left, BMW.Authoring.Vehicle.Fault right)
+        public static bool operator ==(Fault left, Fault right)
         {
             return left.Equals(right);
         }
 
-        public static bool operator !=(BMW.Authoring.Vehicle.Fault left, BMW.Authoring.Vehicle.Fault right)
+        public static bool operator !=(Fault left, Fault right)
         {
             return !(left == right);
         }

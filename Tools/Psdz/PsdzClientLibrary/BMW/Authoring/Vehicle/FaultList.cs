@@ -16,18 +16,12 @@ namespace BMW.Authoring.Vehicle
     public class FaultList : IFaultList, IHideObjectMembers
     {
         private IAuthoringModule authoringModule;
-
         [PreserveSource(Hint = "IDatabaseProvider changed", Placeholder = true)]
         private PsdzDatabase databaseProvider;
-
-        private readonly BMW.Authoring.Vehicle.Vehicle authoringVehicle;
-
+        private readonly Vehicle authoringVehicle;
         private readonly BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle rheingoldVehicle;
-
         private readonly List<IFault> listOfFaults = new List<IFault>();
-
         private bool isAvailable;
-
         public IFault this[int index]
         {
             get
@@ -36,6 +30,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return listOfFaults[index];
                 }
+
                 return null;
             }
         }
@@ -50,21 +45,23 @@ namespace BMW.Authoring.Vehicle
                     {
                         return listOfFault;
                     }
+
                     if (listOfFault.FaultType == FaultType.DtcVirtuell && listOfFault.DtcVirtuell.CodeAsString == CodeAsHexString)
                     {
                         return listOfFault;
                     }
+
                     if (listOfFault.FaultType == FaultType.DtcSammel && listOfFault.DtcSammel.CodeAsString == CodeAsHexString)
                     {
                         return listOfFault;
                     }
                 }
+
                 return null;
             }
         }
 
         bool IFaultList.IsAvailable => isAvailable;
-
         public int Count => listOfFaults.Count;
 
         [PreserveSource(Hint = "IDatabaseProvider changed", SignatureModified = true)]
@@ -78,24 +75,27 @@ namespace BMW.Authoring.Vehicle
             {
                 foreach (DTC item2 in item.FEHLER)
                 {
-                    listOfFaults.Add(new BMW.Authoring.Vehicle.Fault(databaseProvider, authoringVehicle, rheingoldVehicle, item, item2));
+                    listOfFaults.Add(new Fault(databaseProvider, authoringVehicle, rheingoldVehicle, item, item2));
                 }
             }
+
             foreach (DTC combinedFault in rheingoldVehicle.CombinedFaults)
             {
                 List<IDtc> list = new List<IDtc>();
                 foreach (DTC faultesRelatedDtc in combinedFault.CombinedFaultRelatedDtcs)
                 {
-                    list.AddRange(from x in listOfFaults.Where(delegate (IFault x)
-                    {
-                        decimal isarID = x.IsarID;
-                        decimal? id = faultesRelatedDtc.Id;
-                        return (isarID == id.GetValueOrDefault()) & id.HasValue;
-                    })
-                                  select x.Dtc);
+                    list.AddRange(
+                        from x in listOfFaults.Where((IFault x) =>
+                        {
+                            decimal isarID = x.IsarID;
+                            decimal? id = faultesRelatedDtc.Id;
+                            return (decimal? )isarID == id;
+                        })select x.Dtc);
                 }
-                listOfFaults.Add(new BMW.Authoring.Vehicle.Fault(databaseProvider, authoringVehicle, rheingoldVehicle, combinedFault, list));
+
+                listOfFaults.Add(new Fault(databaseProvider, authoringVehicle, rheingoldVehicle, combinedFault, list));
             }
+
             //[-] isAvailable = SessionInfoAccessor.SessionInfo.FaultCodeSum.HasValue;
             //[+] isAvailable = ClientContext.GetClientContext(rheingoldVehicle)?.SessionInfo?.FaultCodeSum.HasValue == true;
             isAvailable = ClientContext.GetClientContext(rheingoldVehicle)?.SessionInfo?.FaultCodeSum.HasValue == true;
@@ -121,7 +121,10 @@ namespace BMW.Authoring.Vehicle
 
         public bool Dtc_IsSet(long Code, string Variante, params string[] Variante_)
         {
-            List<string> list = new List<string> { Variante };
+            List<string> list = new List<string>
+            {
+                Variante
+            };
             list.AddRange(Variante_);
             return Dtc_IsSet(Code, list.ToArray());
         }
@@ -135,12 +138,16 @@ namespace BMW.Authoring.Vehicle
                     return true;
                 }
             }
+
             return false;
         }
 
         public bool Dtc_IsRelevant(long Code, string Variante, params string[] Variante_)
         {
-            List<string> list = new List<string> { Variante };
+            List<string> list = new List<string>
+            {
+                Variante
+            };
             list.AddRange(Variante_);
             return Dtc_IsRelevant(Code, list.ToArray());
         }
@@ -154,6 +161,7 @@ namespace BMW.Authoring.Vehicle
                     return true;
                 }
             }
+
             return false;
         }
 
@@ -166,6 +174,7 @@ namespace BMW.Authoring.Vehicle
                     return true;
                 }
             }
+
             return false;
         }
 
@@ -178,6 +187,7 @@ namespace BMW.Authoring.Vehicle
                     return true;
                 }
             }
+
             return false;
         }
 
@@ -198,6 +208,7 @@ namespace BMW.Authoring.Vehicle
                     return fault.Dtc;
                 }
             }
+
             return null;
         }
 
@@ -210,6 +221,7 @@ namespace BMW.Authoring.Vehicle
                     return listOfFault.DtcVirtuell;
                 }
             }
+
             return null;
         }
 
@@ -222,6 +234,7 @@ namespace BMW.Authoring.Vehicle
                     return listOfFault.DtcSammel;
                 }
             }
+
             return null;
         }
 
@@ -235,6 +248,7 @@ namespace BMW.Authoring.Vehicle
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -248,6 +262,7 @@ namespace BMW.Authoring.Vehicle
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -269,6 +284,7 @@ namespace BMW.Authoring.Vehicle
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -290,6 +306,7 @@ namespace BMW.Authoring.Vehicle
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -303,6 +320,7 @@ namespace BMW.Authoring.Vehicle
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -324,6 +342,7 @@ namespace BMW.Authoring.Vehicle
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -336,6 +355,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 bool flag = false;
                 foreach (IUwSaetze item in listOfFault.Dtc.UW_SAETZE)
                 {
@@ -344,16 +364,19 @@ namespace BMW.Authoring.Vehicle
                         list.Add(listOfFault);
                         break;
                     }
+
                     if (ohneKMberücksichtigen && (item.UW_KM == -1.0 || item.UW_KM == 0.0))
                     {
                         flag = true;
                     }
                 }
+
                 if (flag)
                 {
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -366,6 +389,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 foreach (IUwSaetze item in listOfFault.Dtc.UW_SAETZE)
                 {
                     if (item.UW_KM >= Km - Minus && item.UW_KM <= Km + Plus)
@@ -375,6 +399,7 @@ namespace BMW.Authoring.Vehicle
                     }
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -397,6 +422,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 bool flag = false;
                 foreach (IUwSaetze item in listOfFault.Dtc.UW_SAETZE)
                 {
@@ -405,16 +431,19 @@ namespace BMW.Authoring.Vehicle
                         list.Add(listOfFault);
                         break;
                     }
+
                     if (ohneZeitberücksichtigen && item.UW_ZEIT == -1.0)
                     {
                         flag = true;
                     }
                 }
+
                 if (flag)
                 {
                     list.Add(listOfFault);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -427,6 +456,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 foreach (IUwSaetze item in listOfFault.Dtc.UW_SAETZE)
                 {
                     if (item.UW_ZEIT >= Zeit - Minus && item.UW_ZEIT <= Zeit + Plus)
@@ -436,6 +466,7 @@ namespace BMW.Authoring.Vehicle
                     }
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, rheingoldVehicle, list);
         }
 
@@ -467,11 +498,13 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 ECU eCU = vehicle.ECU.FirstOrDefault((ECU ecu) => string.Equals(ecu.ECU_GRUPPE, authoringEcu.Gruppe, StringComparison.InvariantCultureIgnoreCase));
                 if (eCU == null)
                 {
                     continue;
                 }
+
                 eCU.FEHLER = new ObservableCollection<DTC>();
                 eCU.F_ANZ = 0;
                 foreach (DTC item in rheingoldVehicle.ECU.FirstOrDefault((ECU ecu) => string.Equals(ecu.ECU_GRUPPE, authoringEcu.Gruppe, StringComparison.InvariantCultureIgnoreCase)).FEHLER)
@@ -485,6 +518,7 @@ namespace BMW.Authoring.Vehicle
                         }
                     }
                 }
+
                 DTC dTC = new DTC();
                 dTC.F_ORT = Code;
                 FaultCode faultCodeByCodeAndVariantName = databaseProvider.GetFaultCodeByCodeAndVariantName(dTC.F_ORT.Value, text, "F", rheingoldVehicle, authoringVehicle.FFMResolver);
@@ -498,6 +532,7 @@ namespace BMW.Authoring.Vehicle
                     dTC.Id = -1;
                     dTC.Relevance = null;
                 }
+
                 List<IEcuJob> list = new List<IEcuJob>();
                 VehicleIdent.SetDTCDetailValues(vehicle, eCU, authoringVehicle.EcuKom, 3, list, dTC);
                 if (dTC.FS_LESEN_DETAIL_SUCCESSFULLY && dTC.F_HFK.HasValue && dTC.F_HFK > 0)
@@ -506,17 +541,33 @@ namespace BMW.Authoring.Vehicle
                     {
                         eCU.F_ANZ++;
                     }
+
                     eCU.FEHLER.Add(dTC);
                 }
+
                 if (list != null && list.Count > 0)
                 {
                     IEcuJob ecuJob = list[0];
-                    string[] relevantJobResults = new string[8] { "JOB_STATUS", "F_HFK", "F_HEX_CODE", "F_ORT_NR", "F_ORT_TEXT", "F_VORHANDEN_NR", "F_UW_KM", "F_UW_ZEIT" };
+                    string[] relevantJobResults = new string[8]
+                    {
+                        "JOB_STATUS",
+                        "F_HFK",
+                        "F_HEX_CODE",
+                        "F_ORT_NR",
+                        "F_ORT_TEXT",
+                        "F_VORHANDEN_NR",
+                        "F_UW_KM",
+                        "F_UW_ZEIT"
+                    };
                     ecuJob.JobResult.RemoveAll((IEcuResult j) => !relevantJobResults.Contains(j.Name, StringComparer.OrdinalIgnoreCase));
-                    List<IEcuJob> ecuJobs = new List<IEcuJob> { ecuJob };
+                    List<IEcuJob> ecuJobs = new List<IEcuJob>
+                    {
+                        ecuJob
+                    };
                     authoringVehicle.FastaProtocoler.CreateAndAddEcuCommunication(eCU, ecuJobs, doFastaRelevantFiltering: false, LayoutGroup.D);
                 }
             }
+
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, vehicle)
             {
                 isAvailable = true
@@ -541,6 +592,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 ECU eCU = vehicle.ECU.FirstOrDefault((ECU ecu) => string.Equals(ecu.ECU_GRUPPE, authoringEcu.Gruppe, StringComparison.InvariantCultureIgnoreCase));
                 if (eCU != null)
                 {
@@ -549,7 +601,10 @@ namespace BMW.Authoring.Vehicle
                     IEcuJob ecuJob = authoringVehicle.EcuKom.ApiJob(text, "IDENT", "", 0, 0);
                     ecuJob.JobResult.RemoveAll((IEcuResult j) => j.Name != "JOB_STATUS");
                     ecuJob.FASTARelevant = true;
-                    List<IEcuJob> list = new List<IEcuJob> { ecuJob };
+                    List<IEcuJob> list = new List<IEcuJob>
+                    {
+                        ecuJob
+                    };
                     string stringResult = ecuJob.getStringResult(1, "JOB_STATUS");
                     if (string.IsNullOrEmpty(stringResult) || !stringResult.Equals("OKAY"))
                     {
@@ -559,9 +614,11 @@ namespace BMW.Authoring.Vehicle
                     {
                         HandleFSLesen(text, eCU, list);
                     }
+
                     authoringVehicle.FastaProtocoler.CreateAndAddEcuCommunication(eCU, list, doFastaRelevantFiltering: false, LayoutGroup.D);
                 }
             }
+
             vehicle.CombinedFaults = new ObservableCollection<DTC>();
             vehicle.FaultList = new List<BMW.Rheingold.CoreFramework.DatabaseProvider.Fault>();
             new TransactionCalculateCombinedFaults(vehicle, authoringVehicle.FFMResolver).Execute(null);
@@ -586,7 +643,14 @@ namespace BMW.Authoring.Vehicle
 
         private void ProcessFSLesenResult(string variant, ECU clonedIstaVehicleEcu, List<IEcuJob> ecuJobsToProtocol, IEcuJob fsLesenJob)
         {
-            string[] relevantJobResults = new string[5] { "JOB_STATUS", "F_HEX_CODE", "F_ORT_NR", "F_ORT_TEXT", "F_VORHANDEN_NR" };
+            string[] relevantJobResults = new string[5]
+            {
+                "JOB_STATUS",
+                "F_HEX_CODE",
+                "F_ORT_NR",
+                "F_ORT_TEXT",
+                "F_VORHANDEN_NR"
+            };
             fsLesenJob.JobResult.RemoveAll((IEcuResult j) => !relevantJobResults.Contains(j.Name, StringComparer.OrdinalIgnoreCase));
             for (int num = 1; num <= fsLesenJob.JobResultSets - 1; num++)
             {
@@ -605,16 +669,25 @@ namespace BMW.Authoring.Vehicle
                         dTC.Id = -1;
                         dTC.Relevance = null;
                     }
+
                     List<IEcuJob> fsDetailJobs = new List<IEcuJob>();
                     VehicleIdent.SetDTCDetailValues(rheingoldVehicle, clonedIstaVehicleEcu, authoringVehicle.EcuKom, 3, fsDetailJobs, dTC);
                     if (dTC.Relevance == true)
                     {
                         clonedIstaVehicleEcu.F_ANZ++;
                     }
+
                     clonedIstaVehicleEcu.FEHLER.Add(dTC);
                 }
             }
-            string[] protocolRelevantJobResults = new string[4] { "JOB_STATUS", "F_HEX_CODE", "F_ORT_TEXT", "F_VORHANDEN_NR" };
+
+            string[] protocolRelevantJobResults = new string[4]
+            {
+                "JOB_STATUS",
+                "F_HEX_CODE",
+                "F_ORT_TEXT",
+                "F_VORHANDEN_NR"
+            };
             fsLesenJob.JobResult.RemoveAll((IEcuResult j) => !protocolRelevantJobResults.Contains(j.Name, StringComparer.OrdinalIgnoreCase));
             ecuJobsToProtocol.Add(fsLesenJob);
         }
@@ -627,13 +700,22 @@ namespace BMW.Authoring.Vehicle
             {
                 item.FEHLER = new ObservableCollection<DTC>();
             }
+
             VehicleIdent vehicleIdent = new VehicleIdent(vehicle, 1, databaseProvider);
             vehicleIdent.EcuKom = authoringVehicle.EcuKom;
             vehicleIdent.DoVehicleTest(null);
             IEcuJob ecuJob = vehicleIdent.EcuKom.JobList.LastOrDefault((IEcuJob job) => string.Equals(job.JobName, "FS_LESEN_FUNKTIONAL", StringComparison.InvariantCultureIgnoreCase));
-            string[] relevantJobResults = new string[3] { "JOB_STATUS", "ECUGROBNAME", "F_ANZ" };
+            string[] relevantJobResults = new string[3]
+            {
+                "JOB_STATUS",
+                "ECUGROBNAME",
+                "F_ANZ"
+            };
             ecuJob.JobResult.RemoveAll((IEcuResult j) => !relevantJobResults.Contains(j.Name, StringComparer.OrdinalIgnoreCase) && !j.Name.Contains("F_ORT"));
-            List<IEcuJob> ecuJobs = new List<IEcuJob> { ecuJob };
+            List<IEcuJob> ecuJobs = new List<IEcuJob>
+            {
+                ecuJob
+            };
             authoringVehicle.FastaProtocoler.CreateAndAddEcuCommunication(ecuJob.EcuName, ecuJobs, doFastaRelevantFiltering: false, LayoutGroup.D);
             return new FaultList(authoringModule, databaseProvider, authoringVehicle, vehicle);
         }
@@ -653,15 +735,18 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 List<IDtc> list = new List<IDtc>();
                 foreach (DTC combinedFaultRelatedDtc in combinedFault.CombinedFaultRelatedDtcs)
                 {
                     Dtc item = new Dtc(databaseProvider, authoringVehicle, clonedVehicle, eCUbyDTC, combinedFaultRelatedDtc, null);
                     list.Add(item);
                 }
-                BMW.Authoring.Vehicle.Fault item2 = new BMW.Authoring.Vehicle.Fault(databaseProvider, authoringVehicle, clonedVehicle, combinedFault, list);
+
+                Fault item2 = new Fault(databaseProvider, authoringVehicle, clonedVehicle, combinedFault, list);
                 updatedFaultList.Add(item2);
             }
+
             return updatedFaultList;
         }
 
@@ -674,6 +759,7 @@ namespace BMW.Authoring.Vehicle
             {
                 return Ecu.FEHLER.FirstOrDefault();
             }
+
             return null;
         }
 

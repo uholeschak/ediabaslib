@@ -15,27 +15,16 @@ namespace BMW.Authoring.Vehicle
     {
         [PreserveSource(Hint = "IDatabaseProvider changed", Placeholder = true)]
         private PsdzDatabase databaseProvider;
-
-        private readonly BMW.Authoring.Vehicle.Vehicle authoringVehicle;
-
+        private readonly Vehicle authoringVehicle;
         private readonly BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle rheingoldVehicle;
-
         private readonly DTC rheingoldDtc;
-
         private string titel;
-
         private string vorhandenText;
-
         private bool sammelfehlerSet;
-
         private decimal sammelfehlerId = -1m;
-
         private FehlerklasseWert fehlerklasse;
-
         private FehlergruppeWert fehlergruppe;
-
         public IEcu Ecu { get; private set; }
-
         public long Code { get; private set; }
 
         public ITextContent Titel
@@ -46,20 +35,16 @@ namespace BMW.Authoring.Vehicle
                 {
                     titel = GetFaultTitel(Code.ToString(), Ecu.Variante, rheingoldVehicle, rheingoldVehicle.FaultList.FirstOrDefault((BMW.Rheingold.CoreFramework.DatabaseProvider.Fault w) => w.DTC.Id == rheingoldDtc.Id));
                 }
+
                 return new TextContent(titel, toStringAsPlainText: true);
             }
         }
 
         public string CodeAsString { get; private set; }
-
         public bool Relevanz { get; private set; }
-
         public long HFK { get; private set; }
-
         public long HLZ { get; private set; }
-
         public int ReadyNr { get; private set; }
-
         public int VorhandenNr { get; private set; }
 
         public ITextContent VorhandenText
@@ -70,12 +55,12 @@ namespace BMW.Authoring.Vehicle
                 {
                     vorhandenText = GetVorhandenText(Code.ToString(), Ecu.Variante, rheingoldVehicle, rheingoldVehicle.FaultList.FirstOrDefault((BMW.Rheingold.CoreFramework.DatabaseProvider.Fault w) => w.DTC.Id == rheingoldDtc.Id));
                 }
+
                 return new TextContent(vorhandenText, toStringAsPlainText: true);
             }
         }
 
         public int WarnungNr { get; private set; }
-
         public List<ISaeContext> SaeContext { get; private set; }
 
         public string SaeCodeString
@@ -86,6 +71,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return SaeContext[0].SaeCodeString;
                 }
+
                 return "";
             }
         }
@@ -98,6 +84,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return SaeContext[0].SaeCodeTitel;
                 }
+
                 return new TextContent(string.Empty, toStringAsPlainText: true);
             }
         }
@@ -112,6 +99,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return UW_SAETZE[UW_SAETZE.Count - 1].UWs;
                 }
+
                 return null;
             }
         }
@@ -124,6 +112,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return UW_SAETZE[UW_SAETZE.Count - 1].UW_ANZ;
                 }
+
                 return -1;
             }
         }
@@ -136,6 +125,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return UW_SAETZE[UW_SAETZE.Count - 1].UW_KM;
                 }
+
                 return -1.0;
             }
         }
@@ -148,6 +138,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return UW_SAETZE[UW_SAETZE.Count - 1].UW_ZEIT;
                 }
+
                 return -1.0;
             }
         }
@@ -160,12 +151,12 @@ namespace BMW.Authoring.Vehicle
                 {
                     return UW_SAETZE[UW_SAETZE.Count - 1].UW_ZEITasDateTime;
                 }
+
                 return DateTime.MinValue;
             }
         }
 
         public List<IZfsContext> ZfsContext { get; private set; }
-
         public bool SammelfehlerSet => sammelfehlerSet;
 
         public IDtcSammel SammelfehlerRef
@@ -179,14 +170,13 @@ namespace BMW.Authoring.Vehicle
                         return fault.DtcSammel;
                     }
                 }
+
                 return null;
             }
         }
 
         public WarnlampenStatus WarnlampenStatus { get; private set; }
-
         public FehlerklasseWert Fehlerklasse => fehlerklasse;
-
         public FehlergruppeWert Fehlergruppe => fehlergruppe;
 
         public SaeCodeStatus SaeCodeStatus
@@ -197,6 +187,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     return SaeContext[0].SaeCodeStatus;
                 }
+
                 return SaeCodeStatus.Unknown;
             }
         }
@@ -223,6 +214,7 @@ namespace BMW.Authoring.Vehicle
                         rheingoldDtc.SAEContext.RemoveAt(num);
                         rheingoldDtc.SAEContext.Insert(0, item);
                     }
+
                     break;
                 }
             }
@@ -247,6 +239,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     Ecu = null;
                 }
+
                 Code = rheingoldDtc.F_ORT ?? (-1);
                 CodeAsString = rheingoldDtc.FortAsHexString;
                 Relevanz = rheingoldDtc.Relevance == true;
@@ -274,6 +267,7 @@ namespace BMW.Authoring.Vehicle
                     }
                 }
             }
+
             return false;
         }
 
@@ -289,19 +283,21 @@ namespace BMW.Authoring.Vehicle
                     }
                 }
             }
+
             Type typeFromHandle = typeof(T);
             if (new List<Type>
-        {
-            typeof(short),
-            typeof(int),
-            typeof(long),
-            typeof(double)
-        }.Contains(typeFromHandle))
+            {
+                typeof(short),
+                typeof(int),
+                typeof(long),
+                typeof(double)
+            }.Contains(typeFromHandle))
             {
                 return (T)Convert.ChangeType(-1, typeof(T));
             }
+
             _ = typeFromHandle == typeof(byte[]);
-            return default(T);
+            return default;
         }
 
         public T UW_getWertByName<T>(string UW_NAME_Regelement)
@@ -317,19 +313,21 @@ namespace BMW.Authoring.Vehicle
                     }
                 }
             }
+
             Type typeFromHandle = typeof(T);
             if (new List<Type>
-        {
-            typeof(short),
-            typeof(int),
-            typeof(long),
-            typeof(double)
-        }.Contains(typeFromHandle))
+            {
+                typeof(short),
+                typeof(int),
+                typeof(long),
+                typeof(double)
+            }.Contains(typeFromHandle))
             {
                 return (T)Convert.ChangeType(-1, typeof(T));
             }
+
             _ = typeFromHandle == typeof(byte[]);
-            return default(T);
+            return default;
         }
 
         public List<T> UW_getWerteByName<T>(string UW_NAME_Regelement)
@@ -342,12 +340,16 @@ namespace BMW.Authoring.Vehicle
                     list.Add(item.UW_getWertByName<T>(UW_NAME_Regelement));
                 }
             }
+
             return list;
         }
 
         public bool VorhandenNr_IsValue(int nr, params int[] nr_)
         {
-            List<int> list = new List<int> { nr };
+            List<int> list = new List<int>
+            {
+                nr
+            };
             list.AddRange(nr_);
             return VorhandenNr_IsValue(list.ToArray());
         }
@@ -363,6 +365,7 @@ namespace BMW.Authoring.Vehicle
             {
                 return dtcFault.FaultLabel;
             }
+
             return databaseProvider.GetEcuFaultLabelByFaultCodeAndEcuVariant(fort, (variante != null) ? variante.ToLowerInvariant() : string.Empty, vehicle, null)?.Title;
         }
 
@@ -381,10 +384,11 @@ namespace BMW.Authoring.Vehicle
                     //[+] if (databaseProvider.EvaluateXepRulesById(item.ID.ToString(CultureInfo.InvariantCulture), vehicle, null) && !string.IsNullOrEmpty(item.Code) && Convert.ToInt64(item.Code, CultureInfo.InvariantCulture) == VorhandenNr)
                     if (databaseProvider.EvaluateXepRulesById(item.ID.ToString(CultureInfo.InvariantCulture), vehicle, null) && !string.IsNullOrEmpty(item.Code) && Convert.ToInt64(item.Code, CultureInfo.InvariantCulture) == VorhandenNr)
                     {
-                            result = item.Title;
+                        result = item.Title;
                     }
                 }
             }
+
             return result;
         }
 
@@ -396,6 +400,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     continue;
                 }
+
                 foreach (DTC combinedFaultRelatedDtc in fault.DTC.CombinedFaultRelatedDtcs)
                 {
                     if (combinedFaultRelatedDtc.Id == rheingoldDtc.Id)
@@ -406,6 +411,7 @@ namespace BMW.Authoring.Vehicle
                     }
                 }
             }
+
             sammelfehlerSet = false;
         }
 
@@ -436,6 +442,7 @@ namespace BMW.Authoring.Vehicle
             {
                 return;
             }
+
             foreach (ZFSResult zF in rheingoldVehicle.ZFS)
             {
                 if (zF.STAT_DM_MELDUNG_NR == Code)

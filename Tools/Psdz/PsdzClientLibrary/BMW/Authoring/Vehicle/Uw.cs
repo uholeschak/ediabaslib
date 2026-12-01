@@ -11,19 +11,12 @@ namespace BMW.Authoring.Vehicle
     public class Uw : IUw, IHideObjectMembers
     {
         private readonly object UW_WERT;
-
         private readonly object UW_RAW;
-
         private readonly byte[] UW_DATA;
-
         public string UW_EINH { get; private set; }
-
         public long UW_NR { get; private set; }
-
         public string UW_NAME { get; private set; }
-
         public UwTyp UW_TYP { get; private set; }
-
         public string UW_TEXT { get; private set; }
 
         public Uw(F_UW uw)
@@ -58,27 +51,28 @@ namespace BMW.Authoring.Vehicle
             {
                 Type typeFromHandle = typeof(T);
                 if (new List<Type>
-            {
-                typeof(decimal),
-                typeof(short),
-                typeof(ushort),
-                typeof(int),
-                typeof(uint),
-                typeof(long),
-                typeof(ulong),
-                typeof(double),
-                typeof(string),
-                typeof(byte[])
-            }.Contains(typeFromHandle))
+                {
+                    typeof(decimal),
+                    typeof(short),
+                    typeof(ushort),
+                    typeof(int),
+                    typeof(uint),
+                    typeof(long),
+                    typeof(ulong),
+                    typeof(double),
+                    typeof(string),
+                    typeof(byte[])
+                }.Contains(typeFromHandle))
                 {
                     return (T)Convert.ChangeType(PrepareValueForConversion(typeof(T)), typeof(T), CultureInfo.InvariantCulture);
                 }
-                return default(T);
+
+                return default;
             }
             catch (Exception arg)
             {
                 Log.Error(Log.CurrentMethod(), $"Error while converting: '{UW_WERT}' to type: '{typeof(T)}'. {arg}");
-                return default(T);
+                return default;
             }
         }
 
@@ -90,20 +84,25 @@ namespace BMW.Authoring.Vehicle
                 {
                     return null;
                 }
+
                 return UW_DATA;
             }
+
             if (type == typeof(int) || type == typeof(uint) || type == typeof(long) || type == typeof(ulong) || type == typeof(double))
             {
                 if (UW_TYP == UwTyp.Discrete)
                 {
                     return UW_RAW;
                 }
+
                 if (UW_EINH == "HEX")
                 {
                     return ulong.Parse(UW_WERT.ToString().Replace("0x", string.Empty), NumberStyles.HexNumber);
                 }
+
                 return UW_WERT;
             }
+
             if (type == typeof(string))
             {
                 switch (UW_TYP)
@@ -118,10 +117,12 @@ namespace BMW.Authoring.Vehicle
                         return UW_WERT;
                 }
             }
+
             if (UW_EINH == "HEX" && type != typeof(string))
             {
                 return ulong.Parse(UW_WERT.ToString().Replace("0x", string.Empty), NumberStyles.HexNumber);
             }
+
             return UW_WERT;
         }
 
@@ -153,5 +154,4 @@ namespace BMW.Authoring.Vehicle
             return GetType();
         }
     }
-
 }

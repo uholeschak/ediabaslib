@@ -5,21 +5,17 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class CODEASSIGNMENT : INotifyPropertyChanged
     {
         private string pCodeField;
-
         private decimal? fCodeField;
-
         private string controlDeviceField;
-
         private string title_dedeField;
-
         private string title_engbField;
-
         public string PCode
         {
             get
             {
                 return pCodeField;
             }
+
             set
             {
                 if (pCodeField != null)
@@ -44,6 +40,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return fCodeField;
             }
+
             set
             {
                 if (fCodeField.HasValue)
@@ -68,6 +65,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return controlDeviceField;
             }
+
             set
             {
                 if (controlDeviceField != null)
@@ -92,6 +90,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return title_dedeField;
             }
+
             set
             {
                 if (title_dedeField != null)
@@ -116,6 +115,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return title_engbField;
             }
+
             set
             {
                 if (title_engbField != null)
@@ -156,19 +156,20 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
                 {
                     text = Title_dede;
                 }
+
                 if (string.IsNullOrEmpty(text))
                 {
                     return Title_engb;
                 }
+
                 return text;
             }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public override bool Equals(object obj)
@@ -177,22 +178,27 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return false;
             }
+
             if (!(obj is CODEASSIGNMENT cODEASSIGNMENT))
             {
                 return false;
             }
+
             if (string.CompareOrdinal(PCode, cODEASSIGNMENT.PCode) != 0)
             {
                 return false;
             }
+
             if (!(FCode == cODEASSIGNMENT.FCode))
             {
                 return false;
             }
+
             if (string.CompareOrdinal(ControlDevice, cODEASSIGNMENT.ControlDevice) != 0)
             {
                 return false;
             }
+
             return true;
         }
 

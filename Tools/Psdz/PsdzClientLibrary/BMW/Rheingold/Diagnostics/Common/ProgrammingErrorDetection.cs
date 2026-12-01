@@ -16,9 +16,7 @@ namespace BMW.Rheingold.Diagnostics.Common
     public static class ProgrammingErrorDetection
     {
         private const string PrefixOfIPB = "IPB_";
-
         private static readonly ImmutableList<string> DefinedListOfEcus = ImmutableList.Create<string>("BCP-01-BCP", "BDC-03-GATEWAY", "BDC-CT02-GATEWAY", "BDC-LR01-GATEWAY", "FEM-LR01-GATEWAY", "ZGW-01-ZGW", "ZGW-02-ZGW");
-
         public static IEnumerable<int> GetZgwEcusToProgram(IVehicle vehicle, ISvt svt = null, bool specialCaseOfGatewayIssue = false)
         {
             string method = Log.CurrentMethod();
@@ -28,6 +26,7 @@ namespace BMW.Rheingold.Diagnostics.Common
             {
                 return Enumerable.Empty<int>();
             }
+
             List<int> result = new List<int>();
             IDiagnosticsBusinessData service = ServiceLocator.Current.GetService<IDiagnosticsBusinessData>();
             HashSet<int> zgwDiagAddressesToCheck = new HashSet<int>(service.GetGatewayEcuAdresses(vehicle));
@@ -48,18 +47,20 @@ namespace BMW.Rheingold.Diagnostics.Common
                         IEnumerable<int> enumerable3 = zgwDiagAddressesToCheck;
                         enumerable2 = enumerable3;
                     }
+
                     source = enumerable2;
                     Log.Info(method, "Check of ecus list returned {0} ecus", source.Count());
                 }
+
                 if (svt != null && !source.Any())
                 {
                     Log.Info(method, "Checking using the psdz svt");
                     List<long> ipbSwfkIdsOnDelivery = new List<long>
-                {
-                    Convert.ToInt64("0000CED0", 16),
-                    Convert.ToInt64("0000CFBC", 16)
-                };
-                    source = (from s in svt.Ecus?.Where(delegate (IEcuObj a)
+                    {
+                        Convert.ToInt64("0000CED0", 16),
+                        Convert.ToInt64("0000CFBC", 16)
+                    };
+                    source = svt.Ecus?.Where((IEcuObj a) =>
                     {
                         if (a?.EcuIdentifier != null && zgwDiagAddressesToCheck.Contains(a.EcuIdentifier.DiagAddrAsInt))
                         {
@@ -74,43 +75,52 @@ namespace BMW.Rheingold.Diagnostics.Common
                                         {
                                             return a.StandardSvk.SgbmIds.Any((ISgbmId b) => b?.ProcessClass == "SWFK" && ipbSwfkIdsOnDelivery.Contains(b.Id));
                                         }
+
                                         return false;
                                     }
+
                                     return true;
                                 }
+
                                 return false;
                             }
+
                             return true;
                         }
+
                         return false;
-                    })
-                              select s.EcuIdentifier.DiagAddrAsInt);
+                    }).Select((IEcuObj s) => s.EcuIdentifier.DiagAddrAsInt);
                     Log.Info(method, "Check of psdz svt returned {0} ecus", source.Count());
                 }
-                if (source.Any() || specialCaseOfGatewayIssue)
+
+                if (source.Any() | specialCaseOfGatewayIssue)
                 {
                     result.AddRange(zgwDiagAddressesToCheck);
                     Log.Info(method, "A programming error was detecte on following ECUs: {0}", string.Join(", ", result));
                 }
             }
+
             if (VehicleLogistics.CasNeedsZgmRepair(vehicle as Vehicle) && enumerable.Any((IEcu ecu) => ecu.ID_SG_ADR == 64 && HasEcuProgrammingError(ecu, svt)))
             {
                 result.AddIfNotContains(64);
                 Log.Info(Log.CurrentMethod(), "0x40 was added to the list of the ecus with programming error");
             }
+
             IEnumerable<IEcuObj> enumerable4 = svt?.Ecus?.Where((IEcuObj a) => zgwDiagAddressesToCheck.Contains(a.EcuIdentifier.DiagAddrAsInt) && (a.StandardSvk?.ProgDepChecked == 2 || (a.StandardSvk?.SgbmIds != null && a.StandardSvk.SgbmIds.Any((ISgbmId b) => b.ProcessClass == "UNKN"))));
             if (enumerable4 != null && enumerable4.Any() && !result.Any())
             {
-                enumerable4.Select((IEcuObj s) => s.EcuIdentifier.DiagAddrAsInt).ForEach(delegate (int d)
+                enumerable4.Select((IEcuObj s) => s.EcuIdentifier.DiagAddrAsInt).ForEach((int d) =>
                 {
                     result.AddIfNotContains(d);
                 });
             }
+
             if (vehicle.BrandName != BrandName.BMWMOTORRAD && !result.Any() && HasInvalidCAFD(zgwDiagAddressesToCheck, svt, checkOnlyZgw: true))
             {
                 result.AddRangeIfNotContains(zgwDiagAddressesToCheck);
                 Log.Info(Log.CurrentMethod(), "Invalid CAFDs detected.");
             }
+
             Log.Info(Log.CurrentMethod(), "Final result: A programming error was detected on following ECUs: {0}", string.Join(", ", result));
             return result;
         }
@@ -121,6 +131,7 @@ namespace BMW.Rheingold.Diagnostics.Common
             {
                 return false;
             }
+
             IEnumerable<IEcuObj> source = new List<IEcuObj>();
             try
             {
@@ -137,6 +148,7 @@ namespace BMW.Rheingold.Diagnostics.Common
             {
                 Log.WarningException(Log.CurrentMethod(), exception);
             }
+
             return source.Any();
         }
 
@@ -146,6 +158,7 @@ namespace BMW.Rheingold.Diagnostics.Common
             {
                 return false;
             }
+
             return !svt.Ecus.Any((IEcuObj e) => DefinedListOfEcus.Contains(e.BnTnName));
         }
 
@@ -157,21 +170,34 @@ namespace BMW.Rheingold.Diagnostics.Common
             {
                 return result;
             }
+
             if (flag)
             {
                 return true;
             }
-            result = ((ecu.DiagProtocoll != typeDiagProtocoll.UDS) ? (ecu.FLASH_STATE != -1 && ecu.FLASH_STATE != 0 && ecu.FLASH_STATE != 1 && (ecu.FLASH_STATE <= 127 || ecu.FLASH_STATE >= 256)) : ((ecu.SVK?.XWE_PROZESSKLASSE_WERT)?.Any((int prozessklasseWert) => prozessklasseWert == 0 || prozessklasseWert == 255) ?? false));
-            if (svt == null || result)
+
+            if (ecu.DiagProtocoll == typeDiagProtocoll.UDS)
+            {
+                IEnumerable<int> enumerable = ecu.SVK?.XWE_PROZESSKLASSE_WERT;
+                result = enumerable != null && enumerable.Any((int prozessklasseWert) => prozessklasseWert == 0 || prozessklasseWert == 255);
+            }
+            else
+            {
+                result = ecu.FLASH_STATE != -1 && ecu.FLASH_STATE != 0 && ecu.FLASH_STATE != 1 && (ecu.FLASH_STATE <= 127 || ecu.FLASH_STATE >= 256);
+            }
+
+            if ((svt == null) | result)
             {
                 return result;
             }
+
             result = svt.Ecus.Where((IEcuObj x) => x.EcuIdentifier.DiagAddrAsInt == ecu.ID_SG_ADR).Any((IEcuObj x) => x.StandardSvk.ProgDepChecked == 2);
             if (!result)
             {
                 int item = Convert.ToInt32(ecu.ID_SG_ADR);
                 result = HasInvalidCAFD(new HashSet<int> { item }, svt, checkOnlyZgw: false);
             }
+
             return result;
         }
     }

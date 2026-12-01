@@ -11,29 +11,17 @@ namespace BMW.Authoring.Vehicle
     {
         [PreserveSource(Hint = "IDatabaseProvider changed", Placeholder = true)]
         private PsdzDatabase databaseProvider;
-
-        private readonly BMW.Authoring.Vehicle.Vehicle authoringVehicle;
-
+        private readonly Vehicle authoringVehicle;
         private readonly BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle rheingoldVehicle;
-
         private readonly ECU rheingoldEcu;
-
         private readonly DTC rheingoldDtc;
-
         private XEP_VIRTUALFAULTLABELS faultLabel;
-
         private string titel = "";
-
         private readonly string codeAsString;
-
         private readonly bool relevanz;
-
         private string deFaultLabel = "";
-
         private FehlerklasseWert fehlerklasse;
-
         private FehlergruppeWert fehlergruppe;
-
         public ITextContent Titel
         {
             get
@@ -42,6 +30,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     GetVirtuelFaultTitel(rheingoldDtc.Id ?? (-1m));
                 }
+
                 return new TextContent(titel, toStringAsPlainText: true);
             }
         }
@@ -55,20 +44,16 @@ namespace BMW.Authoring.Vehicle
                 {
                     GetVirtuelFaultTitel(rheingoldDtc.Id ?? (-1m));
                 }
+
                 return deFaultLabel;
             }
         }
 
         public string CodeAsString => codeAsString;
-
         public bool Relevanz => relevanz;
-
         public WarnlampenStatus WarnlampenStatus { get; private set; }
-
         public FehlerklasseWert Fehlerklasse => fehlerklasse;
-
         public FehlergruppeWert Fehlergruppe => fehlergruppe;
-
         public IEcu Ecu { get; private set; }
 
         [PreserveSource(Hint = "IDatabaseProvider changed", SignatureModified = true)]
@@ -91,6 +76,7 @@ namespace BMW.Authoring.Vehicle
                 {
                     Ecu = null;
                 }
+
                 FillFehlerklasseFehlergruppe(dtc.FaultClass, dtc.FaultGroup);
                 WarnlampenStatus = (WarnlampenStatus)rheingoldDtc.StateWarningLight;
             }

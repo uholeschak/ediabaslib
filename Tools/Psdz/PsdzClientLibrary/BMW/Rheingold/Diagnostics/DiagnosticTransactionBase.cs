@@ -12,19 +12,12 @@ namespace BMW.Rheingold.Diagnostics
     public abstract class DiagnosticTransactionBase : IDiagnosticTransaction
     {
         private bool finishedExecution;
-
         private static List<string> trace = new List<string>();
-
         private Thread threadDoExecute;
-
         private bool traceEnabled;
-
         protected IEcuKom ecuKom;
-
         protected Vehicle vecInfo;
-
         protected IList<IEcuJob> fastaJobs;
-
         public IList<IEcuJob> FastaJobs => fastaJobs;
 
         protected bool FinishedExecution
@@ -33,6 +26,7 @@ namespace BMW.Rheingold.Diagnostics
             {
                 return finishedExecution;
             }
+
             set
             {
                 finishedExecution = value;
@@ -44,14 +38,12 @@ namespace BMW.Rheingold.Diagnostics
             fastaJobs = new List<IEcuJob>();
         }
 
-        protected DiagnosticTransactionBase(Vehicle vecInfo)
-            : this()
+        protected DiagnosticTransactionBase(Vehicle vecInfo) : this()
         {
             this.vecInfo = vecInfo;
         }
 
-        protected DiagnosticTransactionBase(Vehicle vecInfo, IEcuKom ecuKom)
-            : this(vecInfo)
+        protected DiagnosticTransactionBase(Vehicle vecInfo, IEcuKom ecuKom) : this(vecInfo)
         {
             this.ecuKom = ecuKom;
         }
@@ -59,9 +51,7 @@ namespace BMW.Rheingold.Diagnostics
         public static string BuildTrace(string cmd, string method, bool start)
         {
             StringBuilder stringBuilder = new StringBuilder();
-            stringBuilder.Append("[").Append(cmd).Append("-")
-                .Append(method)
-                .Append("]");
+            stringBuilder.Append("[").Append(cmd).Append("-").Append(method).Append("]");
             if (start)
             {
                 stringBuilder.Append("->");
@@ -70,6 +60,7 @@ namespace BMW.Rheingold.Diagnostics
             {
                 stringBuilder.Append("<-");
             }
+
             return stringBuilder.ToString();
         }
 
@@ -109,14 +100,16 @@ namespace BMW.Rheingold.Diagnostics
                 Log.Info("DiagnosticTransactionBase.Execute()", "no execution due to CanExecute()");
                 return;
             }
+
             LogStart("Pre");
-            bool num = PreExecute(parameter);
+            bool flag = PreExecute(parameter);
             LogEnd("Pre");
-            if (num)
+            if (flag)
             {
                 finishedExecution = true;
                 return;
             }
+
             DoExecute(parameter);
             PostExecute(parameter);
         }
@@ -131,6 +124,7 @@ namespace BMW.Rheingold.Diagnostics
                     Log.Warning("CommandBase.Abort()", "called for non abortable command: {0}", GetType().Name);
                     return;
                 }
+
                 Log.Info("CommandBase.Abort()", "called for abortable command: {0}", GetType().Name);
                 if (threadDoExecute == null || FinishedExecution)
                 {

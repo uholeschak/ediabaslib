@@ -20,7 +20,7 @@ using BMW.Rheingold.Diagnostics.Common;
 #pragma warning disable CS0649, CS0618
 namespace BMW.Rheingold.Diagnostics
 {
-    [PreserveSource(Hint = "No update")]
+    [PreserveSource(Hint = "No update", SuppressWarning = true)]
     public class VehicleIdent
     {
         private IEcuKom ecuKom;
