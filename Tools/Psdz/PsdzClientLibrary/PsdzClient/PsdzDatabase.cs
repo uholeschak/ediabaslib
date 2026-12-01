@@ -6093,8 +6093,45 @@ namespace PsdzClient
 
         public ICollection<CODEASSIGNMENT> GetErrorCodesForPKode(string pKode)
         {
-            //return GetErrorCodesForKode(null, pKode);
-            return null;
+            return GetErrorCodesForKode(null, pKode);
+        }
+
+        public ICollection<CODEASSIGNMENT> GetErrorCodesForKode(string fKode, string pKode)
+        {
+            log.InfoFormat("GetErrorCodesForKode fKode: {0}, pKode: {1}", fKode, pKode);
+
+            List<CODEASSIGNMENT> list = new List<CODEASSIGNMENT>();
+            try
+            {
+                string codeName = (string.IsNullOrEmpty(fKode) ? "PCODE" : "FCODE");
+                string codeValue = (string.IsNullOrEmpty(fKode) ? pKode : fKode);
+                string sql = string.Format(CultureInfo.InvariantCulture, "SELECT PCODE, FCODE, CONTROLDEVICE, TITLE_DEDE, TITLE_ENGB FROM CODEASSIGNMENT WHERE({0} = {1})", codeName, codeValue);
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            CODEASSIGNMENT cODEASSIGNMENT = new CODEASSIGNMENT();
+                            cODEASSIGNMENT.ControlDevice = GetReaderString(reader, "CONTROLDEVICE");
+                            cODEASSIGNMENT.FCode = GetReaderDecimal(reader, "FCODE");
+                            cODEASSIGNMENT.PCode = GetReaderString(reader, "PCODE");
+                            cODEASSIGNMENT.Title_dede = GetReaderString(reader, "TITLE_DEDE");
+                            cODEASSIGNMENT.Title_engb = GetReaderString(reader, "TITLE_ENGB");
+                            list.Add(cODEASSIGNMENT);
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetXepVirtualFaultCodesByAnswerStateAndEcuGroup Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            log.InfoFormat("GetXepVirtualFaultCodesByAnswerStateAndEcuGroup Result Count: {0}", list.Count);
+            return list;
         }
 
         public XEP_FAULTLABELS GetEcuFaultLabelByFaultCodeAndEcuVariant(string faultCode, string ecuVariant, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
