@@ -3156,17 +3156,10 @@ namespace CarSimulator
                     }
 #endif
 
-                    int ackLen = recLen;
-                    if (ackLen > EdInterfaceEnet.MaxAckLength)
-                    {
-                        ackLen = EdInterfaceEnet.MaxAckLength;
-                        Debug.WriteLine("Ack length limited");
-                    }
-
                     byte sourceAddr = dataBuffer[6];
                     byte targetAddr = dataBuffer[7];
 #if false
-                    if (targetAddr == 0x13)
+                    if (targetAddr == 0x29)
                     {
                         int gatewayErrorLen = 8;
                         byte[] destInvalid = new byte[gatewayErrorLen];
@@ -3178,8 +3171,18 @@ namespace CarSimulator
                         destInvalid[5] = 0x43;
                         destInvalid[6] = TcpTesterAddr;
                         destInvalid[7] = targetAddr;
+                        DebugLogData("Send Dest Invalid: ", destInvalid, destInvalid.Length);
+                        WriteNetworkStream(bmwTcpClientData, destInvalid, 0, destInvalid.Length);
+                        return true;
                     }
 #endif
+                    int ackLen = recLen;
+                    if (ackLen > EdInterfaceEnet.MaxAckLength)
+                    {
+                        ackLen = EdInterfaceEnet.MaxAckLength;
+                        Debug.WriteLine("Ack length limited");
+                    }
+
                     byte[] ack = new byte[ackLen];
                     Array.Copy(dataBuffer, ack, ack.Length);
 
