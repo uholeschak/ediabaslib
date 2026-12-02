@@ -3163,6 +3163,23 @@ namespace CarSimulator
                         Debug.WriteLine("Ack length limited");
                     }
 
+                    byte sourceAddr = dataBuffer[6];
+                    byte targetAddr = dataBuffer[7];
+#if false
+                    if (targetAddr == 0x13)
+                    {
+                        int gatewayErrorLen = 8;
+                        byte[] destInvalid = new byte[gatewayErrorLen];
+                        destInvalid[0] = (byte)((gatewayErrorLen >> 24) & 0xFF);
+                        destInvalid[1] = (byte)((gatewayErrorLen >> 16) & 0xFF);
+                        destInvalid[2] = (byte)((gatewayErrorLen >> 8) & 0xFF);
+                        destInvalid[3] = (byte)(gatewayErrorLen & 0xFF);
+                        destInvalid[4] = 0x00;
+                        destInvalid[5] = 0x43;
+                        destInvalid[6] = TcpTesterAddr;
+                        destInvalid[7] = targetAddr;
+                    }
+#endif
                     byte[] ack = new byte[ackLen];
                     Array.Copy(dataBuffer, ack, ack.Length);
 
@@ -3179,8 +3196,6 @@ namespace CarSimulator
                     WriteNetworkStream(bmwTcpClientData, ack, 0, ackLen);
 
                     // create BMW-FAST telegram
-                    byte sourceAddr = dataBuffer[6];
-                    byte targetAddr = dataBuffer[7];
                     int len;
                     if (sourceAddr == TcpTesterAddr) sourceAddr = 0xF1;
                     if (dataLen > 0x3F)
