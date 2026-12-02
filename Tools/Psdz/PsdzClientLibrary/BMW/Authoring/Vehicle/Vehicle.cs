@@ -37,7 +37,7 @@ namespace BMW.Authoring.Vehicle
             {
                 EcuList = new EcuList(istaModule.Vehicle);
                 FaultList = new FaultList(istaModule, istaModule.DBProvider, this, istaModule.Vehicle);
-                //[-] CCMList = new CCMList(istaModule.Vehicle, FaultList);
+                CCMList = new CCMList(istaModule.Vehicle, FaultList);
                 //[-] Details = new Details(this, istaModule.Vehicle, ((Logic)istaModule.IstaOperationLogic).ProgrammingSessionDataContext);
                 F2Date = istaModule.Vehicle.F2Date;
                 CentralErrorMemory = new CentralErrorMemory();

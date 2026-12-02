@@ -48,8 +48,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         private string targetILevel;
         private readonly ObservableCollection<string> diagCodesProgramming;
         private IList<Fault> faultList;
-        [PreserveSource(Hint = "ObservableCollection<CheckControlMessage>", Placeholder = true)]
-        private PlaceholderType checkControlMessages;
+        private ObservableCollection<CheckControlMessage> checkControlMessages;
         private string salesDesignationBadgeUIText;
         private string eBezeichnungUIText;
         private BlockingCollection<VirtualFaultInfo> virtualFaultInfoList;
@@ -2575,8 +2574,22 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             }
         }
 
-        [PreserveSource(Hint = "ObservableCollection<CheckControlMessage>", Placeholder = true)]
-        public PlaceholderType CheckControlMessages;
+        public ObservableCollection<CheckControlMessage> CheckControlMessages
+        {
+            get
+            {
+                return checkControlMessages;
+            }
+            set
+            {
+                if (checkControlMessages != value)
+                {
+                    checkControlMessages = value;
+                    OnPropertyChanged("CheckControlMessages");
+                }
+            }
+        }
+
         [XmlIgnore]
         public IList<Fault> FaultList
         {
