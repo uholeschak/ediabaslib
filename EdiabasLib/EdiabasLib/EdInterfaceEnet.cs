@@ -4960,6 +4960,16 @@ namespace EdiabasLib
                                 }
                                 break;
 
+                            case 0x10:  // terminal 15
+                                EdiabasProtected?.LogData(EdiabasNet.EdLogLevel.Ifh, SharedDataActive.TcpDiagBuffer, 0, SharedDataActive.TcpDiagRecLen,
+                                    "Ignoring terminal 15 message");
+                                break;
+
+                            case 0x11:  // vehicle ident data
+                                EdiabasProtected?.LogData(EdiabasNet.EdLogLevel.Ifh, SharedDataActive.TcpDiagBuffer, 0, SharedDataActive.TcpDiagRecLen,
+                                    "Ignoring vehicle ident data message");
+                                break;
+
                             case 0x12:  // alive check
                                 SharedDataActive.TcpDiagBuffer[0] = 0x00;
                                 SharedDataActive.TcpDiagBuffer[1] = 0x00;
