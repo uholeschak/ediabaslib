@@ -44,7 +44,7 @@ namespace BMW.Authoring.Vehicle
                 CombinedEcuHousing = new CombinedEcuHousing(istaModule);
                 MapCentralErrorMemoryResults(istaModule);
             }
-        //[-] VerbraucherList = new VerbraucherList(istaModule.Vehicle, FFMResolver, istaModule.DBProvider);
+            VerbraucherList = new VerbraucherList(istaModule.Vehicle, FFMResolver, istaModule.DBProvider);
         }
 
         private void MapCentralErrorMemoryResults(IAuthoringModule istaModule)
