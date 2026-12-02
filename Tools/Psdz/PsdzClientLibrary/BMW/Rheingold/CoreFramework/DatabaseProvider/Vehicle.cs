@@ -122,8 +122,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         private PlaceholderType testPlanCache;
         private VCIDevice vCIField;
         private VCIDevice mIBField;
-        [PreserveSource(Hint = "ObservableCollection<technicalCampaignType>", Placeholder = true)]
-        private PlaceholderType technicalCampaignsField;
+        private ObservableCollection<technicalCampaignType> technicalCampaignsField;
         private string leistungsklasseField;
         private string kraftstoffartField;
         private string eCTypeApprovalField;
@@ -1306,8 +1305,30 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             }
         }
 
-        [PreserveSource(Hint = "public ObservableCollection<technicalCampaignType>", Placeholder = true)]
-        public PlaceholderType TechnicalCampaigns;
+        public ObservableCollection<technicalCampaignType> TechnicalCampaigns
+        {
+            get
+            {
+                return technicalCampaignsField;
+            }
+            set
+            {
+                if (technicalCampaignsField != null)
+                {
+                    if (!technicalCampaignsField.Equals(value))
+                    {
+                        technicalCampaignsField = value;
+                        OnPropertyChanged("TechnicalCampaigns");
+                    }
+                }
+                else
+                {
+                    technicalCampaignsField = value;
+                    OnPropertyChanged("TechnicalCampaigns");
+                }
+            }
+        }
+
         public string Leistungsklasse
         {
             get
@@ -2731,9 +2752,8 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         [XmlIgnore]
         PlaceholderType IVehicle.ServiceHistory => ServiceHistory;
 
-        [PreserveSource(Hint = "IEnumerable<ITechnicalCampaign>", Placeholder = true)]
         [XmlIgnore]
-        PlaceholderType IVehicle.TechnicalCampaigns => TechnicalCampaigns;
+        IEnumerable<ITechnicalCampaign> IVehicle.TechnicalCampaigns => TechnicalCampaigns;
 
         [XmlIgnore]
         IVciDevice IVehicle.VCI => VCI;

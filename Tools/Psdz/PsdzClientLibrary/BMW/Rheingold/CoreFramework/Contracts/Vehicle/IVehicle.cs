@@ -174,8 +174,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.Vehicle
         [Obsolete("Use SessionInfoAccessor.SessionInfo.TecCampaignsRequestFailed")]
         bool TecCampaignsRequestFailed { get; }
 
-        [PreserveSource(Hint = "IEnumerable<ITechnicalCampaign>", Placeholder = true)]
-        PlaceholderType TechnicalCampaigns { get; }
+        IEnumerable<ITechnicalCampaign> TechnicalCampaigns { get; }
 
         string Typ { get; set; }
         new IVciDevice VCI { get; }
