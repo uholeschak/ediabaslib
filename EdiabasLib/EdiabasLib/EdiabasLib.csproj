@@ -30,6 +30,12 @@
       <PackageReference Include="InTheHand.BluetoothLE" Version="4.0.45" GeneratePathProperty="true" />
       <PackageReference Include="System.IO.Ports" Version="10.0.14" GeneratePathProperty="true" />
   </ItemGroup>
+  <!-- Cross-platform (Linux) target: serial-port OBD only -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+      <PackageReference Include="System.IO.Ports" Version="10.0.14" GeneratePathProperty="true" />
+      <!-- BLE GATT support needs the Windows-only InTheHand.BluetoothLE package -->
+      <Compile Remove="BtLeGattSpp.cs" />
+  </ItemGroup>
   <ItemGroup Condition="$(TargetFramework.Contains('android'))">
      <PackageReference Include="SharpZipLib" Version="1.4.2" />
   </ItemGroup>
