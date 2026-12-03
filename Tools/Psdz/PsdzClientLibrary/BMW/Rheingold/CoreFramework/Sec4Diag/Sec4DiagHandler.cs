@@ -43,7 +43,9 @@ namespace BMW.Rheingold.CoreFramework.Sec4Diag
         public ISec4DiagCertificates Sec4DiagCertificatesForPSdZInAos { get; set; }
         public AsymmetricKeyParameter EdiabasPublicKey { get; set; }
         public string CertificateFilePathWithoutEnding { get; set; }
-        public int RoleMaskAsInt => BitConverter.ToInt32(_roleMask.Reverse().ToArray(), 0);
+        //[-] public int RoleMaskAsInt => BitConverter.ToInt32(_roleMask.Reverse().ToArray(), 0);
+        //[+] public int RoleMaskAsInt => BitConverter.ToInt32(Enumerable.Reverse(_roleMask).ToArray(), 0);
+        public int RoleMaskAsInt => BitConverter.ToInt32(Enumerable.Reverse(_roleMask).ToArray(), 0);
         private string ediabaasS29Path { get; } = string.Empty;
         private string istaKeyPairPath { get; } = ConfigSettings.getConfigString("BMW.Rheingold.CoreFramework.Ista.KeyPair.Path", "..\\..\\..\\TesterGui\\keyContainer.pfx");
         private string certificateFileNameWithoutEnding { get; } = $"certificates_{Process.GetCurrentProcess().Id}";

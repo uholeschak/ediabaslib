@@ -393,22 +393,16 @@ namespace BMW.Rheingold.CoreFramework
         {
             Log.Info("VehicleContext.SetClamp15GuardianTrigger()", "set clamp15 to min voltage: {0}", voltage);
             //[-] SessionInfoAccessor.SessionInfo.Clamp15MinValue = voltage;
-            //[+] SessionInfo sessionInfo = ClientContext.GetClientContext(vehicle)?.SessionInfo;
-            SessionInfo sessionInfo = ClientContext.GetClientContext(vehicle)?.SessionInfo;
-            //[+] if (sessionInfo != null) sessionInfo.Clamp15MinValue = voltage;
-            if (sessionInfo != null)
-                sessionInfo.Clamp15MinValue = voltage;
+            //[+] ClientContext.GetClientContext(vehicle)?.SessionInfo?.Clamp15MinValue = voltage;
+            ClientContext.GetClientContext(vehicle)?.SessionInfo?.Clamp15MinValue = voltage;
         }
 
         public void SetClamp30GuardianTrigger(double voltage)
         {
             Log.Info("VehicleContext.SetClamp30GuardianTrigger()", "set clamp30 to min voltage: {0}", voltage);
             //[-] SessionInfoAccessor.SessionInfo.Clamp30MinValue = voltage;
-            //[+] SessionInfo sessionInfo = ClientContext.GetClientContext(vehicle)?.SessionInfo;
-            SessionInfo sessionInfo = ClientContext.GetClientContext(vehicle)?.SessionInfo;
-            //[+] if (sessionInfo != null) sessionInfo.Clamp30MinValue = voltage;
-            if (sessionInfo != null)
-                sessionInfo.Clamp30MinValue = voltage;
+            //[+] ClientContext.GetClientContext(vehicle)?.SessionInfo?.Clamp30MinValue = voltage;
+            ClientContext.GetClientContext(vehicle)?.SessionInfo?.Clamp30MinValue = voltage;
         }
 
         [Obsolete("Please request alternative implementation inside Authoring namespace if still needed.", false)]
@@ -424,11 +418,8 @@ namespace BMW.Rheingold.CoreFramework
                 }
 
                 //[-] SessionInfoAccessor.SessionInfo.ValidPWFStates = hashSet;
-                //[+] SessionInfo sessionInfo = ClientContext.GetClientContext(vehicle)?.SessionInfo;
-                SessionInfo sessionInfo = ClientContext.GetClientContext(vehicle)?.SessionInfo;
-                //[+] if (sessionInfo != null) sessionInfo.ValidPWFStates = hashSet;
-                if (sessionInfo != null)
-                    sessionInfo.ValidPWFStates = hashSet;
+                //[+] ClientContext.GetClientContext(vehicle)?.SessionInfo?.ValidPWFStates = hashSet;
+                ClientContext.GetClientContext(vehicle)?.SessionInfo?.ValidPWFStates = hashSet;
             }
             else
             {

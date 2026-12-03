@@ -1,4 +1,4 @@
-using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
+﻿using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using Org.BouncyCastle.Asn1.Pkcs;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Pkcs;
@@ -307,11 +307,17 @@ namespace BMW.Rheingold.Programming
         private byte[] calculateAuthService29Certificate(X509Certificate2 s29Certificate, X509Certificate2 subCaCertificate, X509Certificate2 caCertificate)
         {
             Log.Info(Log.CurrentMethod(), "Calculating S29 certificate chain");
-            byte[] array = BitConverter.GetBytes((short)s29Certificate.RawData.Length).Reverse().ToArray();
+            //[-] byte[] array = BitConverter.GetBytes((short)s29Certificate.RawData.Length).Reverse().ToArray();
+            //[+] byte[] array = Enumerable.Reverse(BitConverter.GetBytes((short)s29Certificate.RawData.Length)).ToArray();
+            byte[] array = Enumerable.Reverse(BitConverter.GetBytes((short)s29Certificate.RawData.Length)).ToArray();
             byte[] rawCertData = s29Certificate.GetRawCertData();
-            byte[] array2 = BitConverter.GetBytes((short)subCaCertificate.RawData.Length).Reverse().ToArray();
+            //[-] byte[] array2 = BitConverter.GetBytes((short)subCaCertificate.RawData.Length).Reverse().ToArray();
+            //[+] byte[] array2 = Enumerable.Reverse(BitConverter.GetBytes((short)subCaCertificate.RawData.Length)).ToArray();
+            byte[] array2 = Enumerable.Reverse(BitConverter.GetBytes((short)subCaCertificate.RawData.Length)).ToArray();
             byte[] rawCertData2 = subCaCertificate.GetRawCertData();
-            byte[] array3 = BitConverter.GetBytes((short)caCertificate.RawData.Length).Reverse().ToArray();
+            //[-] byte[] array3 = BitConverter.GetBytes((short)caCertificate.RawData.Length).Reverse().ToArray();
+            //[+] byte[] array3 = Enumerable.Reverse(BitConverter.GetBytes((short)caCertificate.RawData.Length)).ToArray();
+            byte[] array3 = Enumerable.Reverse(BitConverter.GetBytes((short)caCertificate.RawData.Length)).ToArray();
             byte[] rawCertData3 = caCertificate.GetRawCertData();
             Log.Debug(Log.CurrentMethod(), "Lenght of S29 Certificte in bytes array: " + BitConverter.ToString(array));
             Log.Debug(Log.CurrentMethod(), "S29 Certificte in bytes array: " + BitConverter.ToString(rawCertData));
