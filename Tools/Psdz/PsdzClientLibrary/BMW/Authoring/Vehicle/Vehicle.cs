@@ -1,13 +1,16 @@
 ﻿using BMW.Authoring.API;
-using BMW.Authoring.Vehicle.Interface;
-using BMW.Rheingold.CoreFramework.Contracts.FASTA;
-using System;
 using BMW.Authoring.Programming.API.Implementation;
 using BMW.Authoring.Programming.API.Interface;
-using BMW.Rheingold.RheingoldSessionController;
 using BMW.Authoring.Vehicle.Implementation;
+using BMW.Authoring.Vehicle.Interface;
+using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
+using BMW.Rheingold.RheingoldSessionController;
+using PsdzClient;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 #pragma warning disable CS0618
 namespace BMW.Authoring.Vehicle
@@ -50,18 +53,22 @@ namespace BMW.Authoring.Vehicle
 
         private void MapCentralErrorMemoryResults(IAuthoringModule istaModule)
         {
-        //[-] if (SessionInfoAccessor.SessionInfo.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.ZFS))
-        //[-] {
-        //[-] List<ZfsResult> collection = VehicleUtilities.MapZfsResults(istaModule.Vehicle.ZFS.ToList());
-        //[-] CentralErrorMemory.ZfsResult = new List<IZfsResult>(collection);
-        //[-] CentralErrorMemory.CentralErrorMemoryStatus = BMW.Authoring.Vehicle.Enums.CentralErrorMemoryStatus.ZFS;
-        //[-] }
-        //[-] else if (SessionInfoAccessor.SessionInfo.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.CEM))
-        //[-] {
-        //[-] List<CemResult> collection2 = VehicleUtilities.MapCemResults(istaModule.Vehicle.CEM);
-        //[-] CentralErrorMemory.CemResult = new List<ICemResult>(collection2);
-        //[-] CentralErrorMemory.CentralErrorMemoryStatus = BMW.Authoring.Vehicle.Enums.CentralErrorMemoryStatus.CEM;
-        //[-] }
+            //[-] if (SessionInfoAccessor.SessionInfo.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.ZFS))
+            //[+] if (ClientContext.GetClientContext(istaModule.Vehicle)?.SessionInfo?.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.ZFS) == true)
+            if (ClientContext.GetClientContext(istaModule.Vehicle)?.SessionInfo?.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.ZFS) == true)
+            {
+                List<ZfsResult> collection = VehicleUtilities.MapZfsResults(istaModule.Vehicle.ZFS.ToList());
+                CentralErrorMemory.ZfsResult = new List<IZfsResult>(collection);
+                CentralErrorMemory.CentralErrorMemoryStatus = BMW.Authoring.Vehicle.Enums.CentralErrorMemoryStatus.ZFS;
+            }
+            //[-] else if (SessionInfoAccessor.SessionInfo.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.CEM))
+            //[+] else if (ClientContext.GetClientContext(istaModule.Vehicle)?.SessionInfo?.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.CEM) == true)
+            else if (ClientContext.GetClientContext(istaModule.Vehicle)?.SessionInfo?.CentralErrorMemoryStatus.Equals(BMW.ISPI.TRIC.ISTA.Contracts.Enums.CentralErrorMemoryStatus.CEM) == true)
+            {
+                List<CemResult> collection2 = VehicleUtilities.MapCemResults(istaModule.Vehicle.CEM);
+                CentralErrorMemory.CemResult = new List<ICemResult>(collection2);
+                CentralErrorMemory.CentralErrorMemoryStatus = BMW.Authoring.Vehicle.Enums.CentralErrorMemoryStatus.CEM;
+            }
         }
 
         Type IHideObjectMembers.GetType()
