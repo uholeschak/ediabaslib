@@ -2946,11 +2946,11 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             //[+] _clientContext = clientContext;
             _clientContext = clientContext;
             perceivedSymptomsField = new ObservableCollection<XEP_PERCEIVEDSYMPTOMSEX>();
-            //[-] installedAdaptersField = new ObservableCollection<decimal>();
+            installedAdaptersField = new ObservableCollection<decimal>();
             combinedFaultsField = new ObservableCollection<DTC>();
-            //[-] diagCodesField = new ObservableCollection<typeDiagCode>();
+            diagCodesField = new ObservableCollection<typeDiagCode>();
             //[-] serviceHistoryField = new ObservableCollection<typeServiceHistoryEntry>();
-            //[-] technicalCampaignsField = new ObservableCollection<technicalCampaignType>();
+            technicalCampaignsField = new ObservableCollection<technicalCampaignType>();
             //[-] mIBField = new VCIDevice();
             //[-] vCIField = new VCIDevice();
             //[+] mIBField = new VCIDevice(clientContext);
@@ -2967,7 +2967,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             genericMotorField = new GenericMotor();
             cBSField = new ObservableCollection<typeCBSInfo>();
             selectedECUField = new ECU();
-            //[-] zFSField = new ObservableCollection<ZFSResult>();
+            zFSField = new ObservableCollection<ZFSResult>();
             eCUField = new ObservableCollection<ECU>();
             prodartField = "P";
             bNTypeField = BNType.UNKNOWN;
