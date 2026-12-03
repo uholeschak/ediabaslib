@@ -9,41 +9,27 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class technicalCampaignType : INotifyPropertyChanged, ITechnicalCampaign
     {
         private string specialDefectCodeField;
-
         private string descriptionField;
-
         private technicalCampaignTypeState stateField;
-
         private uint minFlatRateField;
-
         private bool minFlatRateFieldSpecified;
-
         private uint maxFlatRateField;
-
         private bool maxFlatRateFieldSpecified;
-
         private string serviceInformationNumberField;
-
         private string labelCodeField;
-
         private string localCampaignNumberField;
-
         private bool ctordoneField;
-
         private typeTechnicalCampaignRecallType recallTypeField;
-
         private bool isSalesStop;
-
         private bool isSoftwareCampaign;
-
         private ObservableCollection<string> _softwareVersions;
-
         public string specialDefectCode
         {
             get
             {
                 return specialDefectCodeField;
             }
+
             set
             {
                 if (specialDefectCodeField != null)
@@ -68,6 +54,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return descriptionField;
             }
+
             set
             {
                 if (descriptionField != null)
@@ -92,6 +79,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return stateField;
             }
+
             set
             {
                 if (!stateField.Equals(value))
@@ -108,6 +96,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return recallTypeField;
             }
+
             set
             {
                 if (!recallTypeField.Equals(value))
@@ -124,6 +113,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return isSalesStop;
             }
+
             set
             {
                 if (isSalesStop != value)
@@ -140,6 +130,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return isSoftwareCampaign;
             }
+
             set
             {
                 if (isSoftwareCampaign != value)
@@ -156,6 +147,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return _softwareVersions;
             }
+
             set
             {
                 if (_softwareVersions != null)
@@ -180,6 +172,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return minFlatRateField;
             }
+
             set
             {
                 _ = minFlatRateField;
@@ -198,6 +191,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return minFlatRateFieldSpecified;
             }
+
             set
             {
                 if (!minFlatRateFieldSpecified.Equals(value))
@@ -214,6 +208,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return maxFlatRateField;
             }
+
             set
             {
                 _ = maxFlatRateField;
@@ -232,6 +227,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return maxFlatRateFieldSpecified;
             }
+
             set
             {
                 if (!maxFlatRateFieldSpecified.Equals(value))
@@ -248,6 +244,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return serviceInformationNumberField;
             }
+
             set
             {
                 if (serviceInformationNumberField != null)
@@ -272,6 +269,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return labelCodeField;
             }
+
             set
             {
                 if (labelCodeField != null)
@@ -296,6 +294,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return localCampaignNumberField;
             }
+
             set
             {
                 if (localCampaignNumberField != null)
@@ -321,6 +320,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return ctordoneField;
             }
+
             set
             {
                 if (!ctordoneField.Equals(value))
@@ -335,7 +335,6 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         IEnumerable<string> ITechnicalCampaign.SoftwareVersions => SoftwareVersions;
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public technicalCampaignType()
         {
             ctordoneField = true;
@@ -344,7 +343,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

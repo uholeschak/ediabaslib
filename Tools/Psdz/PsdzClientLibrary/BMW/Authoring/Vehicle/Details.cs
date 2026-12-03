@@ -13,9 +13,7 @@ namespace BMW.Authoring.Vehicle
         public class MerkmalHeat_Matching : IMerkmalHeat_Matching, IHideObjectMembers
         {
             private readonly List<IMerkmaleHeat> matchingHeats;
-
             private readonly bool result;
-
             [EditorBrowsable(EditorBrowsableState.Always)]
             public bool Result => result;
 
@@ -31,7 +29,10 @@ namespace BMW.Authoring.Vehicle
             [EditorBrowsable(EditorBrowsableState.Always)]
             public IMerkmalHeat_Matching And(MerkmalHeat merkmal, string wert, params string[] wert_)
             {
-                List<string> list = new List<string> { wert };
+                List<string> list = new List<string>
+                {
+                    wert
+                };
                 list.AddRange(wert_);
                 return And(merkmal, list.ToArray());
             }
@@ -50,55 +51,65 @@ namespace BMW.Authoring.Vehicle
                             {
                                 flag = true;
                             }
+
                             break;
                         case MerkmalHeat.Kraftstoffart:
                             if (wert.Contains(matchingHeat.Kraftstoffart))
                             {
                                 flag = true;
                             }
+
                             break;
                         case MerkmalHeat.Lebenszyklus:
                             if (wert.Contains(matchingHeat.Lebenszyklus))
                             {
                                 flag = true;
                             }
+
                             break;
                         case MerkmalHeat.Leistungsklasse:
                             if (wert.Contains(matchingHeat.Leistungsklasse))
                             {
                                 flag = true;
                             }
+
                             break;
                         case MerkmalHeat.Nr3stellig:
                             if (wert.Contains(matchingHeat.Nr3stellig))
                             {
                                 flag = true;
                             }
+
                             break;
                         case MerkmalHeat.Nr8stellig:
                             if (wert.Contains(matchingHeat.Nr8stellig))
                             {
                                 flag = true;
                             }
+
                             break;
                         case MerkmalHeat.Platzhalter1:
                             if (wert.Contains(matchingHeat.Platzhalter1))
                             {
                                 flag = true;
                             }
+
                             break;
                         case MerkmalHeat.Platzhalter2:
                             if (wert.Contains(matchingHeat.Platzhalter2))
                             {
                                 flag = true;
                             }
+
                             break;
                     }
+
                     if (flag)
                     {
                         list.Add(matchingHeat);
                     }
                 }
+
                 return new MerkmalHeat_Matching(list);
             }
 
@@ -109,72 +120,41 @@ namespace BMW.Authoring.Vehicle
         }
 
         private readonly IFA fA;
-
         private readonly IIStufe iStufe;
-
         private readonly IFscList fscList;
-
         private readonly IFscRepList repfscList;
-
         private readonly IMerkmaleFahrzeug merkmaleFahrzeug;
-
         private readonly IMerkmaleAntriebseinheit merkmaleAntriebseinheit;
-
         private readonly IMerkmaleEMaschine merkmaleEMaschine;
-
         private readonly IMerkmaleMotor merkmaleMotor;
-
         private readonly List<IMerkmaleHeat> merkmaleHeats;
-
         public DateTime Baustand { get; private set; }
-
         public double Gwsz { get; private set; }
-
         public string HmiVersion { get; private set; }
-
         public DateTime Produktionsdatum { get; private set; }
-
         public string VIN7 { get; private set; }
-
         public string VIN17 { get; private set; }
-
         public string TestGroup { get; private set; } = "DEFAULT.ISTA";
-
         public string SoftwareId { get; private set; }
-
         public string F2Date { get; private set; }
-
         public IFA FA => fA;
-
         public IIStufe IStufe => iStufe;
-
         public IFscList FscList => fscList;
-
         public IFscRepList FscRepList => repfscList;
-
         public IMerkmaleFahrzeug Fahrzeug => merkmaleFahrzeug;
-
         public IMerkmaleAntriebseinheit Antriebseinheit => merkmaleAntriebseinheit;
-
         public IMerkmaleEMaschine EMaschine => merkmaleEMaschine;
-
         public IMerkmaleMotor Motor => merkmaleMotor;
-
         public List<IMerkmaleHeat> Heats => merkmaleHeats;
-
         public ITechCampaignList TechCampaignList { get; set; }
-
         public DateTime Systemzeit { get; private set; }
-
         public double SysTimeVehicle { get; private set; }
-
         public DateTime Erstzulassung { get; private set; }
-
         public string Typgenehmigungsnummer { get; private set; }
 
-        public Details(BMW.Authoring.Vehicle.Vehicle v, BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle vehicle, IProgrammingSessionData programmingSessionData)
+        public Details(Vehicle v, BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle vehicle, IProgrammingSessionData programmingSessionData)
         {
-            fA = new BMW.Authoring.Vehicle.FA(vehicle);
+            fA = new FA(vehicle);
             iStufe = new IStufe(vehicle);
             fscList = new FscList(v, programmingSessionData);
             repfscList = new FscRepList(v, programmingSessionData);
@@ -187,6 +167,7 @@ namespace BMW.Authoring.Vehicle
             {
                 merkmaleHeats.Add(new MerkmaleHeat(heatMotor));
             }
+
             Baustand = ((!vehicle.C_DATETIME.HasValue) ? DateTime.MinValue : vehicle.C_DATETIME.Value);
             Gwsz = ((!vehicle.Gwsz.HasValue) ? (-1.0) : decimal.ToDouble(vehicle.Gwsz.Value));
             HmiVersion = vehicle.HmiVersion ?? string.Empty;
@@ -199,20 +180,23 @@ namespace BMW.Authoring.Vehicle
             Typgenehmigungsnummer = vehicle.ECTypeApproval;
             TechCampaignList = new TechCampaignList(vehicle);
             F2Date = vehicle.F2Date;
-            //[-] if (ServiceLocator.Current.TryGetService<INewVehicleIdent>(out var service))
-            //[-] {
-            //[-] string text = service.OrderDataDto?.TestGroup;
-            //[-] if (!string.IsNullOrWhiteSpace(text))
-            //[-] {
-            //[-] TestGroup = text;
-            //[-] }
-            //[-] SoftwareId = ((!string.IsNullOrEmpty(service.OrderDataDto?.SoftwareId)) ? service.OrderDataDto.SoftwareId : "-");
-            //[-] }
+        //[-] if (ServiceLocator.Current.TryGetService<INewVehicleIdent>(out var service))
+        //[-] {
+        //[-] string text = service.OrderDataDto?.TestGroup;
+        //[-] if (!string.IsNullOrWhiteSpace(text))
+        //[-] {
+        //[-] TestGroup = text;
+        //[-] }
+        //[-] SoftwareId = ((!string.IsNullOrEmpty(service.OrderDataDto?.SoftwareId)) ? service.OrderDataDto.SoftwareId : "-");
+        //[-] }
         }
 
         public bool MerkmalFahrzeug_IsValue(MerkmalFahrzeug merkmal, string wert, params string[] wert_)
         {
-            List<string> list = new List<string> { wert };
+            List<string> list = new List<string>
+            {
+                wert
+            };
             list.AddRange(wert_);
             return MerkmalFahrzeug_IsValue(merkmal, list.ToArray());
         }
@@ -276,25 +260,26 @@ namespace BMW.Authoring.Vehicle
                 MerkmalFahrzeug num = merkmal - 99999999850L;
                 if ((ulong)num <= 8uL)
                 {
-                    switch (num)
+                    switch ((int)num)
                     {
-                        case (MerkmalFahrzeug)0L:
+                        case 0:
                             return wert.Contains(merkmaleFahrzeug.Basisausführung);
-                        case (MerkmalFahrzeug)8L:
+                        case 8:
                             return wert.Contains(merkmaleFahrzeug.ELebenszyklus);
-                        case (MerkmalFahrzeug)4L:
+                        case 4:
                             return wert.Contains(merkmaleFahrzeug.ElektrischeReichweite);
-                        case (MerkmalFahrzeug)6L:
+                        case 6:
                             return wert.Contains(merkmaleFahrzeug.Lebenszyklus);
-                        case (MerkmalFahrzeug)1L:
+                        case 1:
                             return wert.Contains(merkmaleFahrzeug.Montageland);
-                        case (MerkmalFahrzeug)2L:
-                        case (MerkmalFahrzeug)3L:
-                        case (MerkmalFahrzeug)5L:
-                        case (MerkmalFahrzeug)7L:
+                        case 2:
+                        case 3:
+                        case 5:
+                        case 7:
                             goto IL_034d;
                     }
                 }
+
                 switch (merkmal)
                 {
                     case MerkmalFahrzeug.Baureihenverbund:
@@ -303,14 +288,18 @@ namespace BMW.Authoring.Vehicle
                         return wert.Contains(merkmaleFahrzeug.Leittyp);
                 }
             }
+
             goto IL_034d;
             IL_034d:
-            return false;
+                return false;
         }
 
         public bool MerkmalAntriebseinheit_IsValue(MerkmalAntriebseinheit merkmal, string wert, params string[] wert_)
         {
-            List<string> list = new List<string> { wert };
+            List<string> list = new List<string>
+            {
+                wert
+            };
             list.AddRange(wert_);
             return MerkmalAntriebseinheit_IsValue(merkmal, list.ToArray());
         }
@@ -334,7 +323,10 @@ namespace BMW.Authoring.Vehicle
 
         public bool MerkmalEMaschine_IsValue(MerkmalEMaschine merkmal, string wert, params string[] wert_)
         {
-            List<string> list = new List<string> { wert };
+            List<string> list = new List<string>
+            {
+                wert
+            };
             list.AddRange(wert_);
             return MerkmalEMaschine_IsValue(merkmal, list.ToArray());
         }
@@ -344,32 +336,36 @@ namespace BMW.Authoring.Vehicle
             MerkmalEMaschine num = merkmal - 20000143363271L;
             if ((ulong)num <= 7uL)
             {
-                switch (num)
+                switch ((int)num)
                 {
-                    case (MerkmalEMaschine)5L:
+                    case 5:
                         return wert.Contains(merkmaleEMaschine.Nr8stellig);
-                    case (MerkmalEMaschine)0L:
+                    case 0:
                         return wert.Contains(merkmaleEMaschine.Nr3stellig);
-                    case (MerkmalEMaschine)2L:
+                    case 2:
                         return wert.Contains(merkmaleEMaschine.Drehmoment);
-                    case (MerkmalEMaschine)7L:
+                    case 7:
                         return wert.Contains(merkmaleEMaschine.Einbaulage);
-                    case (MerkmalEMaschine)6L:
+                    case 6:
                         return wert.Contains(merkmaleEMaschine.Kraftstoffart);
-                    case (MerkmalEMaschine)3L:
+                    case 3:
                         return wert.Contains(merkmaleEMaschine.Leistungsklasse);
-                    case (MerkmalEMaschine)1L:
+                    case 1:
                         return wert.Contains(merkmaleEMaschine.Motorarbeitsverfahren);
-                    case (MerkmalEMaschine)4L:
+                    case 4:
                         return wert.Contains(merkmaleEMaschine.Überarbeitung);
                 }
             }
+
             return false;
         }
 
         public bool MerkmalMotor_IsValue(MerkmalMotor merkmal, string wert, params string[] wert_)
         {
-            List<string> list = new List<string> { wert };
+            List<string> list = new List<string>
+            {
+                wert
+            };
             list.AddRange(wert_);
             return MerkmalMotor_IsValue(merkmal, list.ToArray());
         }
@@ -401,7 +397,10 @@ namespace BMW.Authoring.Vehicle
 
         public IMerkmalHeat_Matching MerkmalHeat_IsValue(MerkmalHeat merkmal, string wert, params string[] wert_)
         {
-            List<string> list = new List<string> { wert };
+            List<string> list = new List<string>
+            {
+                wert
+            };
             list.AddRange(wert_);
             return MerkmalHeat_IsValue(merkmal, list.ToArray());
         }

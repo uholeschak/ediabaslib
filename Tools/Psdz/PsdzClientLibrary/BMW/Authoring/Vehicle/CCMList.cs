@@ -29,6 +29,7 @@ namespace BMW.Authoring.Vehicle
             }
         }
 
+        [PreserveSource(Hint = "No change", SignatureModified = true)]
         public CCMList(BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle vehicle, IFaultList faultList)
         {
             //[-] IsAvailable = SessionInfoAccessor.SessionInfo.IsCcmReadoutDone;
@@ -40,6 +41,7 @@ namespace BMW.Authoring.Vehicle
             }
         }
 
+        [PreserveSource(Hint = "No change", SignatureModified = true)]
         private CCMList(List<ICCM> listOfCcms)
         {
             IsAvailable = true;
