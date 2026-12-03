@@ -8,4 +8,9 @@
 
     <Import Project="$(_ParentBuildProps)"
             Condition="('$(SolutionDir)' == '' Or !Exists('$(SolutionDir)Directory.Build.props')) And '$(_ParentBuildProps)' != ''" />
+
+    <!-- Shared project: fixed language version independent of the importing solution -->
+    <PropertyGroup>
+        <LangVersion>15.0</LangVersion>
+    </PropertyGroup>
 </Project>

@@ -3,5 +3,6 @@
     <RpcCertificates>$(MSBuildThisFileDirectory)RpcCertificates</RpcCertificates>
     <RpcCertificatesLink>Certificates</RpcCertificatesLink>
     <EnableAndroidTargets>false</EnableAndroidTargets>
+    <LangVersion>15.0</LangVersion>
   </PropertyGroup>
 </Project>

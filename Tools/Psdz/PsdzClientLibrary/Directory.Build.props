@@ -1,5 +1,11 @@
 ﻿<Project>
    <PropertyGroup>
+       <_ParentBuildProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))</_ParentBuildProps>
+   </PropertyGroup>
+
+   <Import Project="$(_ParentBuildProps)" Condition="'$(_ParentBuildProps)' != ''" />
+
+   <PropertyGroup>
        <!-- Activate these swithes for old Psdz hosts -->
        <DefineConstants>$(DefineConstants);_OLD_PSDZ_BUS;_OLD_PSDZ_FA;_OLD_TSTMOD_DATA</DefineConstants>
    </PropertyGroup>

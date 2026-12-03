@@ -7,7 +7,6 @@
     <Product>PsdzClientLibrary</Product>
     <Copyright>Copyright ©  2021</Copyright>
     <WarningLevel>4</WarningLevel>
-    <LangVersion>14.0</LangVersion>
   </PropertyGroup>
   <PropertyGroup>
     <!-- SYSLIB0011 nicht als Fehler behandeln -->

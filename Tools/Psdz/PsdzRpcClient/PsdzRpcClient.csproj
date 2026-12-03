@@ -6,7 +6,6 @@
     <Nullable>disable</Nullable>
     <Platforms>AnyCPU</Platforms>
     <PlatformTarget>AnyCPU</PlatformTarget>
-    <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(RpcCertificates)\PsdzRpcClient.pfx" Link="$(RpcCertificatesLink)\PsdzRpcClient.pfx" Condition="Exists('$(RpcCertificates)\PsdzRpcClient.pfx')" />
