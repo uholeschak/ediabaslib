@@ -1,4 +1,4 @@
-using BMW.Rheingold.CoreFramework;
+﻿using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using BMW.Rheingold.Measurement.Common;
@@ -233,13 +233,11 @@ namespace BMW.Rheingold.Module.ISTA
                 }
                 WriteFasta(outParam, moduleStep);
             }
-            //[-]catch (ServiceDialogMethodIgnoredException)
-            //[-]{
-            //[-]Log.Info("ServiceDialogCmdBase.Invoke()", "Method {0} of service dialog {1} will be ignored.", method, DialogName);
-            //[-]}
-            //[-]catch (ServiceDialogMethodUnsupportedException ex2)
-            //[+] catch (Exception ex2)
-            catch (Exception ex2)
+            catch (ServiceDialogMethodIgnoredException)
+            {
+                Log.Info("ServiceDialogCmdBase.Invoke()", "Method {0} of service dialog {1} will be ignored.", method, DialogName);
+            }
+            catch (ServiceDialogMethodUnsupportedException ex2)
             {
                 Log.Error("ServiceDialogCmdBase.Invoke()", "Method {0} of service dialog {1} is not supported. {2}", method, DialogName, ex2.ToString());
             }
