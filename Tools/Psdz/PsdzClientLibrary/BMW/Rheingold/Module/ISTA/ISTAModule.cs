@@ -1,18 +1,31 @@
 ﻿using BMW.Authoring;
 using BMW.Authoring.API;
+using BMW.Authoring.API.Implementation;
 using BMW.Authoring.API.Interface.Rita;
+using BMW.Authoring.API.Interface.Sfa;
+using BMW.ISPI.TRIC.ISTA.Common.Session;
+using BMW.ISPI.TRIC.ISTA.Configuration.Constants;
+using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
+using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
+using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
 using BMW.Rheingold.CoreFramework.EnergySettings;
 using BMW.Rheingold.CoreFramework.Feedback;
+using BMW.Rheingold.CoreFramework.Interaction.Models;
+using BMW.Rheingold.CoreFramework.Localization;
 using BMW.Rheingold.CoreFramework.Module;
+using BMW.Rheingold.FASTA;
 using BMW.Rheingold.ISTA.CoreFramework;
+using BMW.Rheingold.ISTA.CoreFramework.Module;
 using BMW.Rheingold.ISTA.CoreFramework.SOCAccessor;
 using BMW.Rheingold.Measurement.Common;
+using BMW.Rheingold.Programming.Helpers;
+using BMW.Rheingold.RheingoldSessionController;
 using PsdzClient;
 using System;
 using System.Collections.Generic;
@@ -28,17 +41,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Serialization;
-using BMW.Authoring.API.Interface.Sfa;
-using BMW.ISPI.TRIC.ISTA.Common.Session;
-using BMW.ISPI.TRIC.ISTA.Configuration.Constants;
-using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
-using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
-using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
-using BMW.Rheingold.CoreFramework.Interaction.Models;
-using BMW.Rheingold.CoreFramework.Localization;
-using BMW.Rheingold.FASTA;
-using BMW.Rheingold.ISTA.CoreFramework.Module;
-using BMW.Rheingold.RheingoldSessionController;
 
 #pragma warning disable CS0649, CS0219, CS0809, CS0618, CS0169, CS0162
 namespace BMW.Rheingold.Module.ISTA
@@ -195,8 +197,10 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 if (sfaHandler == null)
                 {
-                    //[-] NugetLogger nugetLogger = new NugetLogger();
+                    NugetLogger nugetLogger = new NugetLogger();
                     //[-] sfaHandler = new SfaHandler(Vehicle, CommonServiceHelper.GetIdentificationStringOfClient(), CommonServiceHelper.GetIdentificationStringOfSystem(), new SfaService(logic.BackendCallWatchDog, new ErrorManager(FastaProtocoler), nugetLogger), EcuKomStatement, FastaProtocoler, nugetLogger);
+                    //[+] sfaHandler = new SfaHandler(Vehicle, CommonServiceHelper.GetIdentificationStringOfClient(), CommonServiceHelper.GetIdentificationStringOfSystem(), null, EcuKomStatement, FastaProtocoler, nugetLogger);
+                    sfaHandler = new SfaHandler(Vehicle, CommonServiceHelper.GetIdentificationStringOfClient(), CommonServiceHelper.GetIdentificationStringOfSystem(), null, EcuKomStatement, FastaProtocoler, nugetLogger);
                 }
 
                 return sfaHandler;
