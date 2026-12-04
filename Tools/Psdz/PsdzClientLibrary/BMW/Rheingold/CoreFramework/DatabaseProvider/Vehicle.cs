@@ -3014,7 +3014,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             //[+] _clientContext.SessionInfo.Clamp30MinValue = new VoltageThreshold(BatteryEnum.Pb).MinError;
             _clientContext.SessionInfo.Clamp30MinValue = new VoltageThreshold(BatteryEnum.Pb).MinError;
             RxSwin = new RxSwinData();
-            //[-] checkControlMessages = new ObservableCollection<CheckControlMessage>();
+            checkControlMessages = new ObservableCollection<CheckControlMessage>();
             Classification = new VehicleClassification(this);
             //[+] Reactor = new Reactor(this, new NugetLogger(), new DataHolder());
             Reactor = new Reactor(this, new NugetLogger(), new DataHolder());
