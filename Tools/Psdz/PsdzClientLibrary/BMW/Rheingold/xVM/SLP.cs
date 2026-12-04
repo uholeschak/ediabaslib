@@ -186,7 +186,7 @@ namespace BMW.Rheingold.xVM
 
         public static Dictionary<string, string> ParseAttrList(SLPString attrlist)
         {
-            //[-] Log.Debug(xVM.DebugLevel, 6, "SLP.ParseAttrList()", "called.");
+            Log.Debug(xVM.DebugLevel, 6, "SLP.ParseAttrList()", "called.");
             Dictionary<string, string> dictionary = new Dictionary<string, string>();
             try
             {
@@ -210,7 +210,7 @@ namespace BMW.Rheingold.xVM
             {
                 Log.WarningException("SLP.ParseAttrList()", exception);
             }
-            //[-] Log.Debug(xVM.DebugLevel, 6, "SLP.ParseAttrList()", "ended.");
+            Log.Debug(xVM.DebugLevel, 6, "SLP.ParseAttrList()", "ended.");
             return dictionary;
         }
 

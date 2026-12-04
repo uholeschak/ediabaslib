@@ -34,9 +34,9 @@ namespace BMW.Rheingold.xVM.ENET
                 }
                 ushort num = SLP.AsUINT16(array, 4);
                 string text = SLP.AsSTRING(array, 6, (ushort)(array.Length - 6));
-                //[-] Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "IP : '{0}'", remoteEP.Address.ToString());
-                //[-] Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "Array as string : '{0}'", text);
-                //[-] Log.Debug(xVM.DebugLevel, 6, Log.CurrentMethod(), "Received byte Array with length {0} : {1}", array.Length, string.Join("-", array));
+                Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "IP : '{0}'", remoteEP.Address.ToString());
+                Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "Array as string : '{0}'", text);
+                Log.Debug(xVM.DebugLevel, 6, Log.CurrentMethod(), "Received byte Array with length {0} : {1}", array.Length, string.Join("-", array));
                 if (num == 17 && !string.IsNullOrEmpty(text))
                 {
                     string[] array2 = text.Split(new string[1] { "BMW" }, StringSplitOptions.None);

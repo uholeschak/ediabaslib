@@ -153,10 +153,10 @@ namespace BMW.Rheingold.xVM.ENET
 
         private void Open()
         {
-            //[-] if (!xVM.validLicense)
-            //[-] {
-            //[-] throw new InvalidLicenseException();
-            //[-] }
+            if (!xVM.validLicense)
+            {
+                throw new InvalidLicenseException();
+            }
             broadCastDictionary = new Dictionary<IPAddress, UdpState>();
             try
             {
@@ -202,11 +202,11 @@ namespace BMW.Rheingold.xVM.ENET
 
         internal void StartReceivingProcesses()
         {
-            //[-] Log.Debug(xVM.DebugLevel, 3, Log.CurrentMethod(), "called.");
-            //[-] if (!xVM.validLicense)
-            //[-] {
-            //[-] throw new InvalidLicenseException();
-            //[-] }
+            Log.Debug(xVM.DebugLevel, 3, Log.CurrentMethod(), "called.");
+            if (!xVM.validLicense)
+            {
+                throw new InvalidLicenseException();
+            }
             foreach (KeyValuePair<IPAddress, UdpState> item in broadCastDictionary)
             {
                 StartReceiving(item.Value);
@@ -215,7 +215,7 @@ namespace BMW.Rheingold.xVM.ENET
 
         internal void StartReceiving(UdpState udpState)
         {
-            //[-] Log.Debug(xVM.DebugLevel, 3, Log.CurrentMethod(), "called.");
+            Log.Debug(xVM.DebugLevel, 3, Log.CurrentMethod(), "called.");
             try
             {
                 udpState.UdpClient.BeginReceive(ReceiveCallback, udpState);
@@ -287,10 +287,10 @@ namespace BMW.Rheingold.xVM.ENET
 
         public void SendZgwBroadcasts()
         {
-            //[-] if (!xVM.validLicense)
-            //[-] {
-            //[-]     throw new InvalidLicenseException();
-            //[-] }
+            if (!xVM.validLicense)
+            {
+                throw new InvalidLicenseException();
+            }
             foreach (KeyValuePair<IPAddress, UdpState> item in broadCastDictionary)
             {
                 try
@@ -298,7 +298,7 @@ namespace BMW.Rheingold.xVM.ENET
                     UdpClient udpClient = item.Value.UdpClient;
                     IPAddress key = item.Key;
                     udpClient.Send(ZgwBuffer, ZgwBuffer.Length, new IPEndPoint(key, ZgwReservedPort));
-                //[-] Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "Broadcast has been sent from port '{0}' to IP '{1}:{2}'", ((IPEndPoint)item.Value.UdpClient.Client.LocalEndPoint).Port.ToString(), key.ToString(), ZgwReservedPort);
+                    Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "Broadcast has been sent from port '{0}' to IP '{1}:{2}'", ((IPEndPoint)item.Value.UdpClient.Client.LocalEndPoint).Port.ToString(), key.ToString(), ZgwReservedPort);
                 }
                 catch (Exception exception)
                 {

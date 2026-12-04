@@ -66,9 +66,9 @@ namespace BMW.Rheingold.xVM.ENET
                 }
                 ushort num = SLP.AsUINT16(array, 25);
                 string text = SLP.AsSTRING(array, 8, 17);
-                //[-] Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "IP : '{0}'", remoteEP.Address.ToString());
-                //[-] Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "VIN17 : '{0}' and decimal DiagAddress: '{1}'.", text, num);
-                //[-] Log.Debug(xVM.DebugLevel, 6, Log.CurrentMethod(), "Received byte Array with length {0} : {1}", array.Length, string.Join("-", array));
+                Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "IP : '{0}'", remoteEP.Address.ToString());
+                Log.Debug(xVM.DebugLevel, 5, Log.CurrentMethod(), "VIN17 : '{0}' and decimal DiagAddress: '{1}'.", text, num);
+                Log.Debug(xVM.DebugLevel, 6, Log.CurrentMethod(), "Received byte Array with length {0} : {1}", array.Length, string.Join("-", array));
                 if (num == 16)
                 {
                     Log.Info(Log.CurrentMethod(), "IP : '{0}'", remoteEP.Address.ToString());
