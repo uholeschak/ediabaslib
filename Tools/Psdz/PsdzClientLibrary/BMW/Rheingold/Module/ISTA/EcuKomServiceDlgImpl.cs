@@ -13,10 +13,13 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
+using BMW.Rheingold.CoreFramework.Contracts.ConnectionManagement;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
+using BMW.Rheingold.CoreFramework.Interaction.Responses;
 using BMW.Rheingold.CoreFramework.Localization;
 using BMW.Rheingold.CoreFramework.Module;
 using BMW.Rheingold.ISTA.CoreFramework;
+using BMW.Rheingold.xVM;
 
 namespace BMW.Rheingold.Module.ISTA
 {
@@ -85,27 +88,23 @@ namespace BMW.Rheingold.Module.ISTA
 
             if (ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.Module.ISTA.ECUKOMServiceDlg.ShowVMDialog", defaultValue: true))
             {
-            //[-] if (!flag)
-            //[-] {
-            //[-] if (logic.VecInfo.VCI == null || logic.VecInfo.VCI.VCIType == VCIDeviceType.INFOSESSION || logic.EcuKom == null)
-            //[-] {
-            //[-] Log.Warning("EcuKomServiceDlgImpl.Invoke()", "InitializeDialog: no ecuKom available due to infosession. Show up connection manager");
-            //[-] InteractionConnectionManagerResponse interactionConnectionManagerResponse = ConnectionManagerHandler.ShowConnectionManager(null, logic, logic.Services.InteractionService, logic.VecInfo?.VCI, null, ConnectionTargetTypes.VCI);
-            //[-] ConnectionManagerResponseAction? connectionManagerResponseAction = interactionConnectionManagerResponse?.Action;
-            //[-] if (connectionManagerResponseAction.HasValue && connectionManagerResponseAction.GetValueOrDefault() == ConnectionManagerResponseAction.Connect)
-            //[-] {
-            //[-] logic.CheckVinAndConnectOverConnectionManager(new ProgressMonitor(), interactionConnectionManagerResponse.VciDevice);
-            //[-] }
-            //[-] else
-            //[-] {
-            //[-] Log.Warning("EcuKomServiceDlgImpl.Invoke()", "Response action '{0}' is not allowed.", interactionConnectionManagerResponse?.Action);
-            //[-] }
-            //[-] }
-            //[-] }
-            //[-] else
-            //[-] {
-            //[-] Log.Info("EcuKomServiceDlgImpl.Invoke()", "no ecukom handle available; no connection manager popup due to FFM resolving");
-            //[-] }
+                if (!flag)
+                {
+                    if (logic.VecInfo.VCI == null || logic.VecInfo.VCI.VCIType == VCIDeviceType.INFOSESSION || logic.EcuKom == null)
+                    {
+                        Log.Warning("EcuKomServiceDlgImpl.Invoke()", "InitializeDialog: no ecuKom available due to infosession. Show up connection manager");
+                        InteractionConnectionManagerResponse interactionConnectionManagerResponse = ConnectionManagerHandler.ShowConnectionManager(null, logic, logic.Services.InteractionService, logic.VecInfo?.VCI, null, ConnectionTargetTypes.VCI);
+                        ConnectionManagerResponseAction? connectionManagerResponseAction = interactionConnectionManagerResponse?.Action;
+                        if (connectionManagerResponseAction.HasValue && connectionManagerResponseAction.GetValueOrDefault() == ConnectionManagerResponseAction.Connect)
+                        {
+                            logic.CheckVinAndConnectOverConnectionManager(new ProgressMonitor(), interactionConnectionManagerResponse.VciDevice);
+                        }
+                        else
+                        {
+                            Log.Warning("EcuKomServiceDlgImpl.Invoke()", "Response action '{0}' is not allowed.", interactionConnectionManagerResponse?.Action);
+                        }
+                    }
+                }
             }
 
             if (display)

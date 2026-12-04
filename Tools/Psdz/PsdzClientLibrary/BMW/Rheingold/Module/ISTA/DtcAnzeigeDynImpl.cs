@@ -1,4 +1,4 @@
-using BMW.ISPI.IstaOperation.Contract.ServiceProgram;
+﻿using BMW.ISPI.IstaOperation.Contract.ServiceProgram;
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
@@ -356,11 +356,11 @@ namespace BMW.Rheingold.Module.ISTA
                         foreach (string item3 in lang)
                         {
                             string arg2 = item2.FaultLabel;
-                            //[-] if (item2.Fault.XepFaultLabel != null)
-                            //[-] {
-                            //[-] arg2 = item2.Fault.XepFaultLabel.GetLocalizedTitle(item3);
-                            //[-] }
-                            //[-] else
+                            if (item2.Fault.XepFaultLabel != null)
+                            {
+                                arg2 = item2.Fault.XepFaultLabel.GetLocalizedTitle(item3);
+                            }
+                            else
                             {
                                 Log.Error("DtcAnzeigeDynImpl.JournalizeFaultList()", "Fault contains no localized label.");
                             }
