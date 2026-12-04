@@ -2189,13 +2189,11 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
 
         public ObservableCollection<string> DiagCodesProgramming => diagCodesProgramming;
 
-        [PreserveSource(Hint = "RxSwinData", Placeholder = true)]
         [XmlIgnore]
-        public PlaceholderType RxSwin { get; set; }
+        public RxSwinData RxSwin { get; set; }
 
-        [PreserveSource(Hint = "List<IRxSwinObject>", Placeholder = true)]
         [XmlIgnore]
-        public PlaceholderType RxSwinObjectList { get; set; }
+        public List<IRxSwinObject> RxSwinObjectList { get; set; }
 
         [XmlIgnore]
         public FA TargetFA
@@ -3015,7 +3013,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             _clientContext.SessionInfo.Clamp15MinValue = ConfigSettings.GetConfigDouble("BMW.Rheingold.ISTAGUI.Clamp15MinVoltage", 0.0);
             //[+] _clientContext.SessionInfo.Clamp30MinValue = new VoltageThreshold(BatteryEnum.Pb).MinError;
             _clientContext.SessionInfo.Clamp30MinValue = new VoltageThreshold(BatteryEnum.Pb).MinError;
-            //[-] RxSwin = new RxSwinData();
+            RxSwin = new RxSwinData();
             //[-] checkControlMessages = new ObservableCollection<CheckControlMessage>();
             Classification = new VehicleClassification(this);
             //[+] Reactor = new Reactor(this, new NugetLogger(), new DataHolder());
