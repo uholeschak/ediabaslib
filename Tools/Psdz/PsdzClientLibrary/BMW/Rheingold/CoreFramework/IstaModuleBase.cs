@@ -106,7 +106,7 @@ namespace BMW.Rheingold.CoreFramework
             {
                 if (suspicionLinkCount == null)
                 {
-                //[-] suspicionLinkCount = new SuspicionLinkCounter(this, Vehicle, FFMResolver);
+                    suspicionLinkCount = new SuspicionLinkCounter(this, Vehicle, FFMResolver);
                 }
 
                 return suspicionLinkCount;
