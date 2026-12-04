@@ -9,23 +9,14 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class typeServiceHistoryEntry : IServiceHistoryEntry, INotifyPropertyChanged
     {
         private string idField;
-
         private DateTime? creationDateField;
-
         private DateTime? completionDateField;
-
         private string dealerPartnerNumberField;
-
         private string sumFlatRateUnitsField;
-
         private decimal? totalDistanceField;
-
         private string milageUnitField;
-
         private typeSettlement settlementField;
-
         private typeRoadsideAssistanceCause roadsideAssistanceCauseField;
-
         public string LocalizedOrderType
         {
             get
@@ -37,14 +28,17 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
                     {
                         return FormatedData.Localize("#RepairHistorySettlementWarranty", "ISTAGui", false);
                     }
+
                     if (settlement.Dealer == true)
                     {
                         return FormatedData.Localize("#RepairHistorySettlementWorkshopRepair", "ISTAGui", false);
                     }
+
                     if (settlement.ServiceInclusive == true)
                     {
                         return FormatedData.Localize("#RepairHistorySettlementServiceInclusive", "ISTAGui", false);
                     }
+
                     if (!string.IsNullOrEmpty(settlement.Customer))
                     {
                         switch (settlement.Customer)
@@ -59,12 +53,15 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
                                 return settlement.Customer;
                         }
                     }
+
                     if (this != null && RoadsideAssistanceCause != null)
                     {
                         return FormatedData.Localize("#RepairHistorySettlementRoadsideAssistance", "ISTAGui", false);
                     }
+
                     return FormatedData.Localize("Unknown", "ISTAGui", false);
                 }
+
                 Log.Warning("typeServiceHistoryEntry.get_LocalizedOrderType()", "used with null or unsupported value type.");
                 return null;
             }
@@ -82,6 +79,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return idField;
             }
+
             set
             {
                 if (idField != null)
@@ -106,6 +104,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return creationDateField;
             }
+
             set
             {
                 if (creationDateField.HasValue)
@@ -130,6 +129,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return completionDateField;
             }
+
             set
             {
                 if (completionDateField.HasValue)
@@ -154,6 +154,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return dealerPartnerNumberField;
             }
+
             set
             {
                 if (dealerPartnerNumberField != null)
@@ -178,6 +179,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return sumFlatRateUnitsField;
             }
+
             set
             {
                 if (sumFlatRateUnitsField != null)
@@ -202,6 +204,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return totalDistanceField;
             }
+
             set
             {
                 if (totalDistanceField.HasValue)
@@ -226,6 +229,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return milageUnitField;
             }
+
             set
             {
                 if (milageUnitField != null)
@@ -250,6 +254,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return settlementField;
             }
+
             set
             {
                 if (settlementField != null)
@@ -274,6 +279,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return roadsideAssistanceCauseField;
             }
+
             set
             {
                 if (roadsideAssistanceCauseField != null)
@@ -293,7 +299,6 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public typeServiceHistoryEntry()
         {
             roadsideAssistanceCauseField = new typeRoadsideAssistanceCause();
@@ -302,7 +307,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

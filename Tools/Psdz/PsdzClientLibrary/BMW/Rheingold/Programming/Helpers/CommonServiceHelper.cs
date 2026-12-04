@@ -11,6 +11,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using BMW.Rheingold.CoreFramework.LicenseManagement;
 
 namespace BMW.Rheingold.Programming.Helpers
 {
@@ -18,7 +19,7 @@ namespace BMW.Rheingold.Programming.Helpers
     {
         public static string GetIdentificationStringOfClient()
         {
-            BMW.Rheingold.CoreFramework.LicenseManagement.CharacteristicsGenerator characteristicsGenerator = new BMW.Rheingold.CoreFramework.LicenseManagement.CharacteristicsGenerator();
+            CharacteristicsGenerator characteristicsGenerator = new CharacteristicsGenerator();
             //[-] Dealer dealerInstance = Dealer.DealerInstance;
             string text = Convert.ToBase64String(characteristicsGenerator.GetComputerCharacteristics());
             string text2 = ((Environment.MachineName.Count() > 15) ? Environment.MachineName.Substring(0, 15) : Environment.MachineName);
@@ -67,7 +68,7 @@ namespace BMW.Rheingold.Programming.Helpers
             }
             finally
             {
-                //[-] session.Services.InteractionService.Deregister(interactionProgressModel);
+            //[-] session.Services.InteractionService.Deregister(interactionProgressModel);
             }
         }
 
@@ -80,11 +81,11 @@ namespace BMW.Rheingold.Programming.Helpers
             {
                 return list;
             }
+
             list.Clear();
-            ZipArchive val = ZipFile.OpenRead(filePath);
-            try
+            using (ZipArchive zipArchive = ZipFile.OpenRead(filePath))
             {
-                foreach (ZipArchiveEntry entry in val.Entries)
+                foreach (ZipArchiveEntry entry in zipArchive.Entries)
                 {
                     empty = entry.Name;
                     if (!empty.EndsWith(".json"))
@@ -92,16 +93,14 @@ namespace BMW.Rheingold.Programming.Helpers
                         File.Delete(Path.Combine(targetDirectoryPath, empty));
                         empty += ".json";
                     }
+
                     string text = Path.Combine(targetDirectoryPath, empty);
                     File.Delete(text);
                     list.Add(text);
                 }
+
                 ZipFile.ExtractToDirectory(filePath, targetDirectoryPath);
                 return list;
-            }
-            finally
-            {
-                ((IDisposable)val)?.Dispose();
             }
         }
 
@@ -111,6 +110,7 @@ namespace BMW.Rheingold.Programming.Helpers
             {
                 return url.Substring(0, url.Length - 18);
             }
+
             return url;
         }
     }

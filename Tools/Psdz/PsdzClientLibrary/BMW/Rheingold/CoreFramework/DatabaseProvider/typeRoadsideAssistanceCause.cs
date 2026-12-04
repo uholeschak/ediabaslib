@@ -6,19 +6,16 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class typeRoadsideAssistanceCause : INotifyPropertyChanged, IRoadsideAssistanceCause
     {
         private uint? causeField;
-
         private uint? towedAwayField;
-
         private uint? repairedField;
-
         private uint? completedField;
-
         public uint? Cause
         {
             get
             {
                 return causeField;
             }
+
             set
             {
                 if (causeField.HasValue)
@@ -43,6 +40,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return towedAwayField;
             }
+
             set
             {
                 if (towedAwayField.HasValue)
@@ -67,6 +65,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return repairedField;
             }
+
             set
             {
                 if (repairedField.HasValue)
@@ -91,6 +90,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return completedField;
             }
+
             set
             {
                 if (completedField.HasValue)
@@ -110,10 +110,9 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

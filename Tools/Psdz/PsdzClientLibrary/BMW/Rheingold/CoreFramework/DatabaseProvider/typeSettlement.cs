@@ -6,19 +6,16 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class typeSettlement : INotifyPropertyChanged, ISettlement
     {
         private string customerField;
-
         private bool? dealerField;
-
         private bool? serviceInclusiveField;
-
         private bool? warrantyField;
-
         public string Customer
         {
             get
             {
                 return customerField;
             }
+
             set
             {
                 if (customerField != null)
@@ -43,6 +40,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return dealerField;
             }
+
             set
             {
                 if (dealerField.HasValue)
@@ -67,6 +65,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return serviceInclusiveField;
             }
+
             set
             {
                 if (serviceInclusiveField.HasValue)
@@ -91,6 +90,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return warrantyField;
             }
+
             set
             {
                 if (warrantyField.HasValue)
@@ -110,10 +110,9 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
