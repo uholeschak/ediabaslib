@@ -1,6 +1,5 @@
 ﻿using BMW.Authoring;
 using BMW.Authoring.API;
-using BMW.Authoring.API.Implementation;
 using BMW.Authoring.API.Interface.Rita;
 using BMW.Authoring.API.Interface.Sfa;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
@@ -13,7 +12,6 @@ using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
-using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
 using BMW.Rheingold.CoreFramework.EnergySettings;
 using BMW.Rheingold.CoreFramework.Feedback;
 using BMW.Rheingold.CoreFramework.Interaction.Models;
