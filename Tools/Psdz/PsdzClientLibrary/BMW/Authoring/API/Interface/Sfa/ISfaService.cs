@@ -2,7 +2,7 @@
 using BMW.Authoring.API.Implementation.Sfa.Models.Request;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 
-namespace BMW.Authoring.API.Implementation
+namespace BMW.Authoring.API.Interface.Sfa
 {
     public interface ISfaService
     {
