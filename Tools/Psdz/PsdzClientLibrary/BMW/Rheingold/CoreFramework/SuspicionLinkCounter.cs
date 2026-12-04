@@ -12,11 +12,8 @@ namespace BMW.Rheingold.CoreFramework
     public class SuspicionLinkCounter : ISuspicionLinkCounter
     {
         private readonly IstaModuleBase module;
-
         private readonly Vehicle vehicle;
-
         private readonly IFFMDynamicResolver ffmresolver;
-
         public SuspicionLinkCounter(IstaModuleBase module, Vehicle vehicle, IFFMDynamicResolver ffmresolver)
         {
             this.module = module;
@@ -38,6 +35,7 @@ namespace BMW.Rheingold.CoreFramework
                 {
                     return;
                 }
+
                 selectedSuspicionLinksCount = new int[diagnosticObjectNames.Length];
                 validSuspicionLinksCount = new int[diagnosticObjectNames.Length];
                 allSuspicionLinksCount = new int[diagnosticObjectNames.Length];
@@ -50,7 +48,7 @@ namespace BMW.Rheingold.CoreFramework
                     if (diagObjectsByName.Count > 0)
                     {
                         ISPELocator[] incomingLinks = module.__DiagnosticObject(diagObjectsByName.First().Id).GetIncomingLinks();
-                        allSuspicionLinksCount[num] = ((incomingLinks != null) ? incomingLinks.Length : 0);
+                        allSuspicionLinksCount[num] = incomingLinks?.Length ?? 0;
                         int num2 = 0;
                         int num3 = 0;
                         if (incomingLinks != null)
@@ -65,34 +63,37 @@ namespace BMW.Rheingold.CoreFramework
                                 {
                                     num2++;
                                 }
+
                                 IFaultCodeLocator faultCode = module.GetFaultCode(iSPELocator.Id);
                                 if (faultCode != null && module.GetVehicleContext().IsSet(faultCode))
                                 {
                                     num3++;
                                     continue;
                                 }
+
                                 faultCode = module.GetVirtualFaultCode(iSPELocator.Id);
                                 if (faultCode != null && module.GetVehicleContext().IsSet(faultCode))
                                 {
                                     num3++;
                                     continue;
                                 }
+
                                 XEP_COMBINEDFAULTS xepCombinedFaultById = instance.GetXepCombinedFaultById(num4, vehicle, ffmresolver);
                                 if (xepCombinedFaultById == null)
                                 {
                                     continue;
                                 }
+
                                 foreach (DTC combinedFault in vehicle.CombinedFaults)
                                 {
-                                    decimal? id = combinedFault.Id;
-                                    decimal iD = xepCombinedFaultById.ID;
-                                    if ((id.GetValueOrDefault() == iD) & id.HasValue)
+                                    if (combinedFault.Id == (decimal? )xepCombinedFaultById.ID)
                                     {
                                         num3++;
                                     }
                                 }
                             }
                         }
+
                         validSuspicionLinksCount[num] = num2;
                         selectedSuspicionLinksCount[num] = num3;
                         num++;

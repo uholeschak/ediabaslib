@@ -9,11 +9,8 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class JOB : IJob, INotifyPropertyChanged
     {
         private string jobNameField;
-
         private ObservableCollection<string> jobArgumentsField;
-
         private ObservableCollection<string> jobResultsField;
-
         [XmlIgnore]
         IEnumerable<string> IJob.jobArguments => jobArguments;
 
@@ -26,6 +23,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return jobNameField;
             }
+
             set
             {
                 if (jobNameField != null)
@@ -50,6 +48,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return jobArgumentsField;
             }
+
             set
             {
                 if (jobArgumentsField != null)
@@ -74,6 +73,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return jobResultsField;
             }
+
             set
             {
                 if (jobResultsField != null)
@@ -93,7 +93,6 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public JOB()
         {
             jobResultsField = new ObservableCollection<string>();
@@ -102,7 +101,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
