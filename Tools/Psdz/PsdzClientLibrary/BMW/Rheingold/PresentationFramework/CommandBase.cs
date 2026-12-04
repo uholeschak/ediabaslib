@@ -307,11 +307,11 @@ namespace BMW.Rheingold.PresentationFramework
             }
             catch (Exception ex)
             {
-            //[-] MessageDialog.Show(ExceptionHandler.Instance.Handle(ex));
-            //[-] if (ex is AppEndException)
-            //[-] {
-            //[-] Environment.Exit(0);
-            //[-] }
+                //[-] MessageDialog.Show(ExceptionHandler.Instance.Handle(ex));
+                if (ex is AppEndException)
+                {
+                    Environment.Exit(0);
+                }
             }
             finally
             {
@@ -535,10 +535,10 @@ namespace BMW.Rheingold.PresentationFramework
                 Exception ex2 = ex;
                 Exception ex3 = ex2;
                 //[-] Logic.Services.InteractionService.Register(new InteractionMessageModel(ExceptionHandler.Instance.Handle(ex3).Text));
-                //[-] if (ex3 is AppEndException)
-                //[-] {
-                //[-] Environment.Exit(0);
-                //[-] }
+                if (ex3 is AppEndException)
+                {
+                    Environment.Exit(0);
+                }
                 Dispatcher.Invoke((DelegateFunction)(() =>
                 {
                     try
