@@ -105,6 +105,10 @@ namespace BMW.Rheingold.Module.ISTA
                         }
                     }
                 }
+                else
+                {
+                    Log.Info("EcuKomServiceDlgImpl.Invoke()", "no ecukom handle available; no connection manager popup due to FFM resolving");
+                }
             }
 
             if (display)
