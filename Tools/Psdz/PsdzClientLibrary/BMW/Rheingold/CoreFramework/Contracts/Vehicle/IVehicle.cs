@@ -151,8 +151,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.Vehicle
 
         string SerialGearBox { get; }
 
-        [PreserveSource(Hint = "IEnumerable<IServiceHistoryEntry>", Placeholder = true)]
-        PlaceholderType ServiceHistory { get; }
+        IEnumerable<IServiceHistoryEntry> ServiceHistory { get; }
 
         [Obsolete("Use SessionInfoAccessor.SessionInfo.SimulatedParts")]
         bool SimulatedParts { get; }

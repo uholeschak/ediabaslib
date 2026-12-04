@@ -126,8 +126,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         private string leistungsklasseField;
         private string kraftstoffartField;
         private string eCTypeApprovalField;
-        [PreserveSource(Hint = "ObservableCollection<typeServiceHistoryEntry>", Placeholder = true)]
-        private PlaceholderType serviceHistoryField;
+        private ObservableCollection<typeServiceHistoryEntry> serviceHistoryField;
         private ObservableCollection<typeDiagCode> diagCodesField;
         private string motorarbeitsverfahrenField;
         private string drehmomentField;
@@ -1386,8 +1385,29 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         [Obsolete("Use value from SessionInfo. Remove in 4.62")]
         public DateTime LastChangeDate { get; }
 
-        [PreserveSource(Hint = "ObservableCollection<typeServiceHistoryEntry>", Placeholder = true)]
-        public PlaceholderType ServiceHistory;
+        public ObservableCollection<typeServiceHistoryEntry> ServiceHistory
+        {
+            get
+            {
+                return serviceHistoryField;
+            }
+            set
+            {
+                if (serviceHistoryField != null)
+                {
+                    if (!serviceHistoryField.Equals(value))
+                    {
+                        serviceHistoryField = value;
+                        OnPropertyChanged("ServiceHistory");
+                    }
+                }
+                else
+                {
+                    serviceHistoryField = value;
+                    OnPropertyChanged("ServiceHistory");
+                }
+            }
+        }
         public ObservableCollection<typeDiagCode> DiagCodes
         {
             get
@@ -2748,9 +2768,8 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         [XmlIgnore]
         IVciDevice IVehicle.MIB => MIB;
 
-        [PreserveSource(Hint = "IEnumerable<IServiceHistoryEntry>", Placeholder = true)]
         [XmlIgnore]
-        PlaceholderType IVehicle.ServiceHistory => ServiceHistory;
+        IEnumerable<IServiceHistoryEntry> IVehicle.ServiceHistory => ServiceHistory;
 
         [XmlIgnore]
         IEnumerable<ITechnicalCampaign> IVehicle.TechnicalCampaigns => TechnicalCampaigns;
@@ -2949,7 +2968,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             installedAdaptersField = new ObservableCollection<decimal>();
             combinedFaultsField = new ObservableCollection<DTC>();
             diagCodesField = new ObservableCollection<typeDiagCode>();
-            //[-] serviceHistoryField = new ObservableCollection<typeServiceHistoryEntry>();
+            serviceHistoryField = new ObservableCollection<typeServiceHistoryEntry>();
             technicalCampaignsField = new ObservableCollection<technicalCampaignType>();
             //[-] mIBField = new VCIDevice();
             //[-] vCIField = new VCIDevice();
