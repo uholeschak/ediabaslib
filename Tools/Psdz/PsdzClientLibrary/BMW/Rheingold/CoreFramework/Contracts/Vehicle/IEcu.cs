@@ -104,8 +104,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.Vehicle
 
         int I_ANZ { get; }
 
-        [PreserveSource(Hint = "IEnumerable<IJob>", Placeholder = true)]
-        PlaceholderType JOBS { get; }
+        IEnumerable<IJob> JOBS { get; }
 
         bool PHYSHW_SUCCESSFULLY { get; }
 

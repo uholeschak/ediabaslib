@@ -24,8 +24,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         private XEP_ECUCLIQUES xepEcuClique;
         private string eCUTitle;
         private string vARIANTEField;
-        [PreserveSource(Hint = "private ObservableCollection<JOB>", Placeholder = true)]
-        private PlaceholderType jOBSField;
+        private ObservableCollection<JOB> jOBSField;
         private BusType bUSField;
         private short? iD_BUS_INDEXField;
         private typeDiagProtocoll diagProtocollField;
@@ -130,9 +129,8 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         [XmlIgnore]
         IEnumerable<IDtc> IEcu.INFO => INFO;
 
-        [PreserveSource(Hint = "IEnumerable<IJob>", Placeholder = true)]
         [XmlIgnore]
-        PlaceholderType IEcu.JOBS => JOBS;
+        IEnumerable<IJob> IEcu.JOBS => JOBS;
 
         [XmlIgnore]
         public string ProgrammingVariantName
@@ -459,8 +457,30 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             }
         }
 
-        [PreserveSource(Hint = "ObservableCollection<JOB>", Placeholder = true)]
-        public PlaceholderType JOBS;
+        public ObservableCollection<JOB> JOBS
+        {
+            get
+            {
+                return jOBSField;
+            }
+            set
+            {
+                if (jOBSField != null)
+                {
+                    if (!jOBSField.Equals(value))
+                    {
+                        jOBSField = value;
+                        OnPropertyChanged("JOBS");
+                    }
+                }
+                else
+                {
+                    jOBSField = value;
+                    OnPropertyChanged("JOBS");
+                }
+            }
+        }
+
         [XmlIgnore]
         BMW.ISPI.TRIC.ISTA.Contracts.Enums.BusType IEcuTreeEcu.BUS
         {
@@ -2136,7 +2156,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             iNFOField = new ObservableCollection<DTC>();
             FEHLER = new ObservableCollection<DTC>();
             aIFField = new ObservableCollection<AIF>();
-            //[-] jOBSField = new ObservableCollection<JOB>();
+            jOBSField = new ObservableCollection<JOB>();
             bUSField = BusType.UNKNOWN;
             diagProtocollField = typeDiagProtocoll.UNKNOWN;
             eCUTreeColumnField = -1;
