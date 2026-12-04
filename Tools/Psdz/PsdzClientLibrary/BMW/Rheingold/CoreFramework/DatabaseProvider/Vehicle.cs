@@ -1,18 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
-using BMW.Rheingold.Programming.Common;
-using PsdzClient;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Globalization;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Runtime.Serialization;
-using System.Xml;
-using System.Xml.Serialization;
-using BMW.ISPI.TRIC.ISTA.Common.Session;
+﻿using BMW.ISPI.TRIC.ISTA.Common.Session;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.Contracts.Implementations;
 using BMW.ISPI.TRIC.ISTA.Contracts.Interfaces;
@@ -24,10 +10,23 @@ using BMW.ISPI.TRIC.ISTA.Contracts.Models;
 using BMW.ISPI.TRIC.ISTA.MultisourceLogic;
 using BMW.ISPI.TRIC.ISTA.RuleEvaluation;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
+using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.EcuClique;
+using BMW.Rheingold.CoreFramework.DatabaseProvider.SmartMaintenance;
 using BMW.Rheingold.CoreFramework.Enums;
 using BMW.Rheingold.CoreFramework.FusionReactor;
 using BMW.Rheingold.CoreFramework.Utility;
+using PsdzClient;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.Serialization;
+using System.Xml.Serialization;
 
 #pragma warning disable CS0169, CS0649, CS0618, CS0612
 namespace BMW.Rheingold.CoreFramework.DatabaseProvider
@@ -2804,9 +2803,8 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             }
         }
 
-        [PreserveSource(Hint = "IList<EslDocumentIsta>", Placeholder = true)]
         [XmlIgnore]
-        public PlaceholderType ESLDocuments { get; set; }
+        public IList<EslDocumentIsta> ESLDocuments { get; set; }
 
         [XmlIgnore]
         public string Baustand
