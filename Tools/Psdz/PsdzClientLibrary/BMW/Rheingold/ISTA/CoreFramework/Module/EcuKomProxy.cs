@@ -1,6 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
+using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
@@ -35,18 +37,18 @@ namespace BMW.Rheingold.ISTA.CoreFramework.Module
             IEcuJob ecuJob = ecuKom.ApiJob(ecu, job, param, resultFilter, retries, fastaActive);
             if ((fastaService != null) & fastaActive)
             {
-            //[-] fastaService.AddMethodCall("ApiJob", new Dictionary<string, string>
-            //[-] {
-            //[-] { "ecu", ecu },
-            //[-] { "job", job },
-            //[-] { "param", param },
-            //[-] { "resultFilter", resultFilter },
-            //[-] {
-            //[-] "retries",
-            //[-] retries.ToString(CultureInfo.InvariantCulture)
-            //[-] }
-            //[-] }, now).EndTime = DateTime.Now;
-            //[-] fastaService.CreateAndAddEcuCommunication(ecu, new Collection<IEcuJob> { ecuJob }, doFastaRelevantFiltering: false, LayoutGroup.X);
+                fastaService.AddMethodCall("ApiJob", new Dictionary<string, string>
+                {
+                    { "ecu", ecu },
+                    { "job", job },
+                    { "param", param },
+                    { "resultFilter", resultFilter },
+                    {
+                        "retries",
+                        retries.ToString(CultureInfo.InvariantCulture)
+                    }
+                }, now).EndTime = DateTime.Now;
+                fastaService.CreateAndAddEcuCommunication(ecu, new Collection<IEcuJob> { ecuJob }, doFastaRelevantFiltering: false, LayoutGroup.X);
             }
 
             return ecuJob;
@@ -86,8 +88,8 @@ namespace BMW.Rheingold.ISTA.CoreFramework.Module
                         retries.ToString(CultureInfo.InvariantCulture)
                     }
                 };
-            //[-] fastaService.AddMethodCall("ApiJob", parameter, now).EndTime = DateTime.Now;
-            //[-] fastaService.CreateAndAddEcuCommunication(ecu, new Collection<IEcuJob> { ecuJob }, doFastaRelevantFiltering: false, LayoutGroup.X);
+                fastaService.AddMethodCall("ApiJob", parameter, now).EndTime = DateTime.Now;
+                fastaService.CreateAndAddEcuCommunication(ecu, new Collection<IEcuJob> { ecuJob }, doFastaRelevantFiltering: false, LayoutGroup.X);
             }
 
             return ecuJob;
