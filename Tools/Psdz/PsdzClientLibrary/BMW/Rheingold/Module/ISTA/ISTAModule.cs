@@ -41,6 +41,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Serialization;
+using BMW.Authoring.API.Implementation.Sfa;
 
 #pragma warning disable CS0649, CS0219, CS0809, CS0618, CS0169, CS0162
 namespace BMW.Rheingold.Module.ISTA
