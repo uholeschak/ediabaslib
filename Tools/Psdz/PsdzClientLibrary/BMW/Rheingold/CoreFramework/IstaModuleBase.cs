@@ -938,31 +938,29 @@ namespace BMW.Rheingold.CoreFramework
             throw new NotImplementedException();
         }
 
-        [PreserveSource(SignatureModified = true)]
-        private string LogDiagObj()
+        private string LogDiagObj(IList<XEP_DIAGNOSISOBJECTSEX> diag)
         {
             StringBuilder stringBuilder = new StringBuilder("[");
-            //[-] foreach (XEP_DIAGNOSISOBJECTSEX item in diag)
-            //[-] {
-            //[-] stringBuilder.Append("{").Append(LogDiagObj(item)).Append("},");
-            //[-] }
-            //[-] if (diag.Count > 0)
-            //[-] {
-            //[-] stringBuilder.Length--;
-            //[-] }
+            foreach (XEP_DIAGNOSISOBJECTSEX item in diag)
+            {
+                stringBuilder.Append("{").Append(LogDiagObj(item)).Append("},");
+            }
+            if (diag.Count > 0)
+            {
+                stringBuilder.Length--;
+            }
             stringBuilder.Append("]");
             return stringBuilder.ToString();
         }
 
-        [PreserveSource(SignatureModified = true)]
-        private string LogDiagObj(PlaceholderType diag)
+        private string LogDiagObj(XEP_DIAGNOSISOBJECTSEX diag)
         {
-            //[-] if (diag == null)
-            //[-] {
-            //[-] return "null";
-            //[-] }
+            if (diag == null)
+            {
+                return "null";
+            }
             StringBuilder stringBuilder = new StringBuilder();
-            //[-] stringBuilder.Append(diag.Name).Append("/").Append(diag.Id);
+            stringBuilder.Append(diag.Name).Append("/").Append(diag.Id);
             return stringBuilder.ToString();
         }
 
