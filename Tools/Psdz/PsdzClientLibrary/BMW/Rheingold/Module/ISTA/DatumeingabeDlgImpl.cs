@@ -11,17 +11,11 @@ namespace BMW.Rheingold.Module.ISTA
     internal class DatumeingabeDlgImpl : ServiceDlgImplBase<DatumeingabeDlgModel>
     {
         private readonly ParameterContainer outParameters;
-
         private bool bNextButtonState;
-
         private IProtocolBasic fasta;
-
         private IAction<IUiDialog> fastaUiDiaAction;
-
         private DateTime startTime;
-
-        public DatumeingabeDlgImpl(ParameterContainer inParam)
-            : base(inParam)
+        public DatumeingabeDlgImpl(ParameterContainer inParam) : base(inParam)
         {
             fasta = RetrieveFasta(inParam);
             outParameters = new ParameterContainer();
@@ -35,19 +29,20 @@ namespace BMW.Rheingold.Module.ISTA
             ServiceProgramNavigationAction serviceProgramNavigationAction = null;
             while (serviceProgramNavigationAction == null)
             {
-                ServiceProgramAction serviceProgramAction = base.ServiceProgramController.AwaitUserAction(-1);
+                ServiceProgramAction serviceProgramAction = ServiceProgramController.AwaitUserAction(-1);
                 if (serviceProgramAction is ServiceProgramCalendarSelectionAction serviceProgramCalendarSelectionAction)
                 {
-                    base.Model.DisplayedDate = serviceProgramCalendarSelectionAction.Displayed;
-                    base.Model.SelectedDate = serviceProgramCalendarSelectionAction.Selected;
-                    base.Model.DisplayedMode = serviceProgramCalendarSelectionAction.Mode;
-                    SetNextButtonEnabled(base.Model.SelectedDate.HasValue);
+                    Model.DisplayedDate = serviceProgramCalendarSelectionAction.Displayed;
+                    Model.SelectedDate = serviceProgramCalendarSelectionAction.Selected;
+                    Model.DisplayedMode = serviceProgramCalendarSelectionAction.Mode;
+                    SetNextButtonEnabled(Model.SelectedDate.HasValue);
                 }
                 else
                 {
                     serviceProgramNavigationAction = serviceProgramAction as ServiceProgramNavigationAction;
                 }
             }
+
             FinishDialog(inoutParam);
         }
 
@@ -60,15 +55,16 @@ namespace BMW.Rheingold.Module.ISTA
         {
             SetNextButtonEnabled(bNextButtonState);
             string date;
-            if (base.Model.SelectedDate.HasValue)
+            if (Model.SelectedDate.HasValue)
             {
-                date = base.Model.SelectedDate.Value.ToShortDateString();
-                outParameters.setParameter("Datum", base.Model.SelectedDate.Value);
+                date = Model.SelectedDate.Value.ToShortDateString();
+                outParameters.setParameter("Datum", Model.SelectedDate.Value);
             }
             else
             {
                 date = "null";
             }
+
             if (fastaUiDiaAction != null)
             {
                 List<LocalizedText> list = new List<LocalizedText>();
@@ -81,6 +77,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 Log.Error("DatumeingabeDlgImpl.FinishDialog", "FASTA 2 not available.");
             }
+
             return outParameters;
         }
 
@@ -95,9 +92,9 @@ namespace BMW.Rheingold.Module.ISTA
                 string methodName = inParam.getParameter("methodname") as string;
                 bNextButtonState = IsNextButtonEnabled();
                 IList<LocalizedText> textForUI = textLocator.TextContent.GetTextForUI(logic.Lang);
-                base.Model.SelectedDate = value;
-                base.Model.Title = textLocator.TextContent.PlainText;
-                base.Model.TextPre = textForUI[0].TextItem;
+                Model.SelectedDate = value;
+                Model.Title = textLocator.TextContent.PlainText;
+                Model.TextPre = textForUI[0].TextItem;
                 if (fasta != null)
                 {
                     fastaUiDiaAction = fasta.CreateAndAddUiDialogFromServiceProgram("DatumeingabeDlg", methodName);

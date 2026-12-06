@@ -9,22 +9,19 @@ namespace BMW.Rheingold.Module.ISTA
     {
         [DataMember]
         private string textPre;
-
         [DataMember]
         private DateTime? selectedDate;
-
         [DataMember]
         private int displayedMode;
-
         [DataMember]
         private DateTime displayedDate;
-
         public string TextPre
         {
             get
             {
                 return textPre;
             }
+
             set
             {
                 if (!object.Equals(textPre, value))
@@ -41,6 +38,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return selectedDate;
             }
+
             set
             {
                 if (!object.Equals(selectedDate, value))
@@ -57,6 +55,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return displayedDate;
             }
+
             set
             {
                 if (!object.Equals(displayedDate, value))
@@ -73,6 +72,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return displayedMode;
             }
+
             set
             {
                 if (!object.Equals(displayedMode, value))
@@ -85,7 +85,7 @@ namespace BMW.Rheingold.Module.ISTA
 
         public DatumeingabeDlgModel()
         {
-            base.Title = "DatumeingabeServiceDlg";
+            Title = "DatumeingabeServiceDlg";
             DisplayedMode = 0;
             DisplayedDate = DateTime.Now;
             SelectedDate = DisplayedDate;
