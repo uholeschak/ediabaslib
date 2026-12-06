@@ -17,7 +17,7 @@ namespace BMW.Rheingold.Measurement.Common.Contract
 
         // IDeviceUsbTest UsbTest { get; }
 
-        // IDeviceCnt Cnt { get; }
+        IDeviceCnt Cnt { get; }
 
         // IDeviceSti Sti { get; }
 
