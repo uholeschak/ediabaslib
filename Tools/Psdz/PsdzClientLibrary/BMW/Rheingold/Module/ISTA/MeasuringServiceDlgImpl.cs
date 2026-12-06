@@ -1,4 +1,4 @@
-using BMW.ISPI.IstaOperation.Contract.ServiceProgram;
+﻿using BMW.ISPI.IstaOperation.Contract.ServiceProgram;
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.Measurement.Common.Contract;
@@ -360,13 +360,13 @@ namespace BMW.Rheingold.Module.ISTA
 
             if (!string.IsNullOrEmpty(measuringUnit1Fasta))
             {
-            //[-] fasta.AddMeasuringAction(measuringStart, measuringEnd, ActionResult.Success, measuredFunction1 ?? "na", measuredValue1Fasta, EscapedUnits(measuringUnit1Fasta), "na", "na", adaption, "CH1", "IMIB", logic.Lang);
+                fasta.AddMeasuringAction(measuringStart, measuringEnd, ActionResult.Success, measuredFunction1 ?? "na", measuredValue1Fasta, EscapedUnits(measuringUnit1Fasta), "na", "na", adaption, "CH1", "IMIB", logic.Lang);
             }
 
             if (!string.IsNullOrEmpty(Model.MeasuringUnit2))
             {
                 string measuredVariable = ((manager != null && !string.IsNullOrEmpty(manager.FunctionName(2))) ? manager.FunctionName(2) : "na");
-                //[-] fasta.AddMeasuringAction(measuringStart, measuringEnd, ActionResult.Success, measuredVariable, Model.MeasuredValue2 + string.Empty, EscapedUnits(Model.MeasuringUnit2), "na", "na", adaption, "CH2", "IMIB", logic.Lang);
+                fasta.AddMeasuringAction(measuringStart, measuringEnd, ActionResult.Success, measuredVariable, Model.MeasuredValue2 + string.Empty, EscapedUnits(Model.MeasuringUnit2), "na", "na", adaption, "CH2", "IMIB", logic.Lang);
             }
 
             if (Model.IsToleranzFrage && txtToleranzFeldFrageText != null)

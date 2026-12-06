@@ -17,7 +17,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
 
         void AddAddedEcu(IEcu ecu);
 
-        //bool AddMeasuringAction(DateTime start, DateTime end, ActionResult result, string measuredVariable, string actualValue, string actualValueUnit, string desiredValue, string desiredValueUnit, string adaption, string signalName, string deviceIdentification, IList<string> lang);
+        bool AddMeasuringAction(DateTime start, DateTime end, ActionResult result, string measuredVariable, string actualValue, string actualValueUnit, string desiredValue, string desiredValueUnit, string adaption, string signalName, string deviceIdentification, IList<string> lang);
 
         void AddFeedback(string message, string user, string eMail, IDictionary<string, string> informationObjectConcernToMessage);
 

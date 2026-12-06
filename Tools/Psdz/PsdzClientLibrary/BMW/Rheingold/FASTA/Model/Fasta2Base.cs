@@ -113,6 +113,11 @@ namespace BMW.Rheingold.FASTA.Model
         {
         }
 
+        public virtual bool AddMeasuringAction(DateTime start, DateTime end, ActionResult result, string measuredVariable, string actualValue, string actualValueUnit, string desiredValue, string desiredValueUnit, string adaption, string signalName, string deviceIdentification, IList<string> lang)
+        {
+            return true;
+        }
+
         public void AddFeedback(string message, string user, string eMail, IDictionary<string, string> informationObjectConcernToMessage)
         {
         }

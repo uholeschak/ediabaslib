@@ -63,6 +63,12 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.AddAddedEcu()", "Not implemented.");
         }
 
+        public virtual bool AddMeasuringAction(DateTime start, DateTime end, ActionResult result, string measuredVariable, string actualValue, string actualValueUnit, string desiredValue, string desiredValueUnit, string adaption, string signalName, string deviceIdentification, IList<string> lang)
+        {
+            Log.Debug("Fasta2ServiceNop.AddMeasuringAction()", "Not operation executed.");
+            return false;
+        }
+
         public void AddButtonPressedEvent(IList<LocalizedText> buttonText, string maskName, string maskIdent, LayoutGroup layoutGroup)
         {
             Log.Debug("Fasta2ServiceNop.AddButtonPressedEvent()", "Not implemented.");
