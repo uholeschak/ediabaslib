@@ -12,36 +12,24 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
+#pragma warning disable CS0219
 namespace BMW.Rheingold.Module.ISTA
 {
     internal class ZaehlerServiceDlgImpl : ServiceDlgImplBase<ZaehlerServiceDlgModel>
     {
         private bool display;
-
         private ConfigurationContainer dscConfig;
-
         private ImibCounterConfigData cntConfig;
-
         private ITextLocator adaptionsText;
-
         private ITextLocator toleranzFeldFrageText;
-
         private IProtocolBasic fasta;
-
         private string callingMethod;
-
         private DateTime measuringStartTime;
-
         private IDeviceCnt cnt;
-
         private DateTime measuringEndTime;
-
         private ParameterContainer outParameter = new ParameterContainer();
-
         private bool isToleranzbuttonClicked;
-
         private int toleranceQuestionResult = -1;
-
         public bool Done
         {
             get
@@ -52,17 +40,18 @@ namespace BMW.Rheingold.Module.ISTA
                     {
                         return isToleranzbuttonClicked;
                     }
+
                     return false;
                 }
+
                 return true;
             }
         }
 
-        public ZaehlerServiceDlgImpl(ParameterContainer inParam)
-            : base(inParam)
+        public ZaehlerServiceDlgImpl(ParameterContainer inParam) : base(inParam)
         {
             isToleranzbuttonClicked = false;
-            base.Model.ShowTolerance = false;
+            Model.ShowTolerance = false;
         }
 
         public override void Invoke(string method, ParameterContainer inParam, ParameterContainer outParam, ParameterContainer inoutParam)
@@ -92,38 +81,43 @@ namespace BMW.Rheingold.Module.ISTA
                 MeasuringConfigurationType measuringConfigurationType = new MeasuringConfigurationAdapter(dscConfig).ParseParametrization();
                 cntConfig = measuringConfigurationType.CntField;
             }
+
             adaptionsText = inParam.getParameter("Adaptionstext") as ITextLocator;
             if (adaptionsText == null)
             {
                 adaptionsText = TextLocator.Empty;
                 Log.Info("ZaehlerServiceDlgImpl.RetriveInParameter()", "Adaptionstext was empty.");
             }
-            base.Model.PrioText = GetContent(adaptionsText.TextContent);
+
+            Model.PrioText = GetContent(adaptionsText.TextContent);
             toleranzFeldFrageText = inParam.getParameter("ToleranzFeldFrageText") as ITextLocator;
-            base.Model.ResultName = inParam.getParameter("ResultName1") as string;
-            if (string.IsNullOrEmpty(base.Model.ResultName))
+            Model.ResultName = inParam.getParameter("ResultName1") as string;
+            if (string.IsNullOrEmpty(Model.ResultName))
             {
                 Log.Error("ZaehlerServiceDlgImpl.RetriveInParameter()", "InParameter ResultName1 is null.");
             }
-            base.Model.Unit = inParam.getParameter("Unit1") as string;
-            if (string.IsNullOrEmpty(base.Model.ResultName))
+
+            Model.Unit = inParam.getParameter("Unit1") as string;
+            if (string.IsNullOrEmpty(Model.ResultName))
             {
                 Log.Error("ZaehlerServiceDlgImpl.RetriveInParameter()", "InParameter Unit1 is null.");
             }
+
             SetUnit();
             fasta = RetrieveFasta(inParam);
             if (fasta == null)
             {
                 Log.Error("ZaehlerServiceDlgImpl.RetriveInParameter()", "FASTA protocoling not possible.");
             }
+
             callingMethod = inParam.getParameter("methodname") as string;
         }
 
         private void SetUnit()
         {
-            if ("ValueCont".Equals(base.Model.ResultName))
+            if ("ValueCont".Equals(Model.ResultName))
             {
-                base.Model.Unit = __Text("49557612939").TextContent.PlainText;
+                Model.Unit = __Text("49557612939").TextContent.PlainText;
             }
         }
 
@@ -137,6 +131,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.Error("ZaehlerServiceDlgImpl.StartMeasuring()", "Starting counter failed.");
                 return;
             }
+
             Stopwatch stopwatch = new Stopwatch();
             stopwatch.Start();
             IDictionary<string, object> dictionary;
@@ -150,7 +145,7 @@ namespace BMW.Rheingold.Module.ISTA
             imibCounterDevice.Reset();
             measuringEndTime = DateTime.Now;
             CntData cntData = new CntData(dictionary);
-            base.Model.CounterData = cntData;
+            Model.CounterData = cntData;
             SetOutParameters(cntData, stopwatch.Elapsed);
         }
 
@@ -169,6 +164,7 @@ namespace BMW.Rheingold.Module.ISTA
                 this.cnt.Initialize(cntConfig);
                 return cnt.Setup() && cnt.Start();
             }
+
             return false;
         }
 
@@ -176,17 +172,20 @@ namespace BMW.Rheingold.Module.ISTA
         {
             if (cnt == null)
             {
-                IDeviceImib deviceImib = base.MeasurementLauncher.ReserveMeasurementDevice();
+                IDeviceImib deviceImib = MeasurementLauncher.ReserveMeasurementDevice();
                 if (deviceImib == null)
                 {
                     throw new ArgumentNullException("IMIB device is not available.");
                 }
+
                 if (deviceImib.Cnt == null)
                 {
                     throw new ArgumentNullException("Counter instance is not available.");
                 }
+
                 cnt = deviceImib.Cnt;
             }
+
             return cnt;
         }
 
@@ -197,18 +196,20 @@ namespace BMW.Rheingold.Module.ISTA
                 ServiceProgramNavigationAction serviceProgramNavigationAction;
                 while (true)
                 {
-                    ServiceProgramAction serviceProgramAction = base.ServiceProgramController.AwaitUserAction(-1);
+                    ServiceProgramAction serviceProgramAction = ServiceProgramController.AwaitUserAction(-1);
                     serviceProgramNavigationAction = serviceProgramAction as ServiceProgramNavigationAction;
                     if (serviceProgramNavigationAction != null)
                     {
                         break;
                     }
+
                     if (serviceProgramAction is ServiceProgramButtonSelectionAction serviceProgramButtonSelectionAction)
                     {
                         Log.Info("ZaehlerServiceDlgImpl.WaitOnUserInteraction()", "Selected button index: {0}", serviceProgramButtonSelectionAction.SelectedIndex);
                         ButtonSelection(serviceProgramButtonSelectionAction.SelectedIndex);
                     }
                 }
+
                 Log.Info("ZaehlerServiceDlgImpl.WaitOnUserInteraction()", "Navigation action: {0}", serviceProgramNavigationAction.NavigationAction);
                 DisplayWaitCursor(value: false);
                 CreateFastaProtocol();
@@ -241,7 +242,8 @@ namespace BMW.Rheingold.Module.ISTA
                     list2.AddRange(logic.Lang.Select((string x) => new LocalizedText("NEXT button pressed", x)));
                     action.SpecialAction.AddAnswer(list2, "na");
                 }
-                fasta.AddMeasuringAction(measuringStartTime, measuringEndTime, ActionResult.Success, "n/a", base.Model.MeasuringValue, base.Model.Unit, base.Model.MeasuringValue, base.Model.Unit, (adaptionsText == null) ? "na" : adaptionsText.TextContent.PlainText, base.Model.ResultName, "Messtechnik", logic.Lang);
+
+                fasta.AddMeasuringAction(measuringStartTime, measuringEndTime, ActionResult.Success, "n/a", Model.MeasuringValue, Model.Unit, Model.MeasuringValue, Model.Unit, (adaptionsText == null) ? "na" : adaptionsText.TextContent.PlainText, Model.ResultName, "Messtechnik", logic.Lang);
             }
             else
             {
@@ -264,6 +266,7 @@ namespace BMW.Rheingold.Module.ISTA
                         toleranceQuestionResult = 2;
                         break;
                 }
+
                 IsNextButtonEnabled();
             }
             catch (Exception exception)
