@@ -100,7 +100,7 @@ namespace BMW.Rheingold.Module.ISTA
             Register(13628358027m, "QuestionSelectServiceDlg_20", typeof(QuestionSelectServiceDlgDefaultImpl), typeof(IstaOperationServiceDialogUi), null);
             Register(51878795m, "QuestionServiceDlg", typeof(QuestionServiceDlgImpl), typeof(IstaOperationServiceDialogUi), null);
             Register(20000104329472m, null, typeof(IMIB_BT), null, hasGui: true);
-            //[-] Register(20000139577811m, "IMIB_PLUGIN", typeof(ImibGenericServiceDlgImpl), typeof(ImibGenericServiceDlgUi), typeof(ImibGenericServiceCmd));
+            Register(20000139577811m, "IMIB_PLUGIN", typeof(ImibGenericServiceDlgImpl), typeof(ImibGenericServiceDlgUi), typeof(ImibGenericServiceCmd));
             Register(20000104329471m, null, typeof(IMIB_USB), null, hasGui: true);
             Register(20000104538851m, null, typeof(IMIB_ZAEHLER), null, hasGui: true);
             Register(20000104329474m, null, typeof(xS_LESEN_DETAIL), null, hasGui: false);
