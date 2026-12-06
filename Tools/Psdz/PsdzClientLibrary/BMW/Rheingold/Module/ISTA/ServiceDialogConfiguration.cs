@@ -87,7 +87,7 @@ namespace BMW.Rheingold.Module.ISTA
             //[-] Register(51884811m, "OsziServiceDlg", typeof(OsziServiceDlgModule), typeof(OsziServiceDlgModuleCmd), hasGui: true);
             //[-] Register(-1m, "OsziServiceDlgPage2", typeof(OsziServiceDlgImpl), typeof(IstaOperationServiceDialogUi), null);
             Register(68915699723m, null, typeof(Qualität), typeof(QualityCmd), hasGui: true);
-            //[-] Register(51695499m, "ReserveIMIBAdapter", typeof(string), typeof(ReserveImibAdapterCmd), hasGui: true);
+            Register(51695499m, "ReserveIMIBAdapter", typeof(string), typeof(ReserveImibAdapterCmd), hasGui: true);
             //[-] Register(51937067403m, "RueckmeldeDialog", typeof(RueckmeldeDlgImpl), typeof(IstaOperationServiceDialogUi), null);
             Register(916704907m, null, typeof(SetSuspicionToChildrenServiceDlg), typeof(SetSuspicionToChildrenServiceDlgCmd), hasGui: false);
             Register(52672267m, null, typeof(SYS_VAR_ISTA), typeof(SysVarIstaCmd), hasGui: false);
