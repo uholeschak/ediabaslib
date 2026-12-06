@@ -20,13 +20,9 @@ namespace BMW.Rheingold.Module.ISTA
         }
 
         private DateTime startTime;
-
         private IProtocolBasic fasta;
-
         private ITextLocator errorText;
-
-        public ImibGenericServiceDlgImpl(ParameterContainer inParam)
-            : base(inParam)
+        public ImibGenericServiceDlgImpl(ParameterContainer inParam) : base(inParam)
         {
             Initialize(inParam);
         }
@@ -41,7 +37,7 @@ namespace BMW.Rheingold.Module.ISTA
             string method = Log.CurrentMethod();
             __TextParameter[] paramArray = new __TextParameter[1]
             {
-            new __TextParameter("EventCode", eventCode)
+                new __TextParameter("EventCode", eventCode)
             };
             errorText = null;
             switch (responsible)
@@ -55,6 +51,7 @@ namespace BMW.Rheingold.Module.ISTA
                     {
                         Log.ErrorException(method, exception2);
                     }
+
                     break;
                 case Responsible.ISPI:
                     try
@@ -65,19 +62,21 @@ namespace BMW.Rheingold.Module.ISTA
                     {
                         Log.ErrorException(method, exception);
                     }
+
                     break;
                 default:
                     throw new ArgumentException("Parametervalue is not supported.", "responsible");
             }
+
             if (errorText == null || string.IsNullOrEmpty(errorText.TextContent.PlainText))
             {
                 Log.Error(method, "Text couldn't be retrieved.");
-                base.Model.InfoText = eventCode;
+                Model.InfoText = eventCode;
             }
             else
             {
                 IList<LocalizedText> textForUI = ((TextContent)errorText.TextContent).GetTextForUI(logic.Lang);
-                base.Model.InfoText = textForUI[0].TextItem;
+                Model.InfoText = textForUI[0].TextItem;
             }
         }
 
@@ -107,23 +106,27 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.Error(method, "Logic is null.");
                 throw new ImibException("Logic is null.", null, "ISTA_SD_APPLICATIONEXCEPTION");
             }
-            if (base.MeasurementLauncher == null)
+
+            if (MeasurementLauncher == null)
             {
                 Log.Error(method, "MeasurementLauncher is null.");
                 throw new ImibException("MeasurementLauncher is null.", null, "ISTA_SD_APPLICATIONEXCEPTION");
             }
-            IDeviceImib obj = base.MeasurementLauncher?.ReserveMeasurementDevice();
-            if (obj == null)
+
+            IDeviceImib deviceImib = MeasurementLauncher?.ReserveMeasurementDevice();
+            if (deviceImib == null)
             {
                 Log.Error(method, "No IMIB available or no connection to IMIB established.");
                 throw new ImibException("No IMIB available or no connection to IMIB established.", null, "ISTA_SD_APPLICATIONEXCEPTION");
             }
-            if (obj.VirtualDevice == null)
+
+            if (deviceImib.VirtualDevice == null)
             {
                 Log.Error(method, "No virtual device available.");
                 throw new ImibException("No virtual device available.", null, "ISTA_SD_APPLICATIONEXCEPTION");
             }
-            return obj.VirtualDevice;
+
+            return deviceImib.VirtualDevice;
         }
 
         private string CallMethod(Func<ParameterContainer, string> function, ParameterContainer outParam)
@@ -162,6 +165,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Fehlergrund", null);
                 result = false;
             }
+
             return result;
         }
 
@@ -177,6 +181,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Fehlergrund", null);
                 flag = false;
             }
+
             if (flag && !(inParam.getParameter(parameterName).GetType() == type))
             {
                 CreateText("ISTA_SD_TYPEMISMATCH", Responsible.DFDB);
@@ -185,6 +190,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Fehlergrund", null);
                 flag = false;
             }
+
             return flag;
         }
 
@@ -207,8 +213,9 @@ namespace BMW.Rheingold.Module.ISTA
                 {
                     text = parameters.Aggregate((string sentence, string next) => $"{sentence}, {next}");
                 }
+
                 Log.Info(method2, "Parameters: Name: 'name', Wert:'{0}' \n\r Name: 'parameters', Werte: {1}", name, text);
-                string answer = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceStatus genericDeviceStatus = GetDevice().Command(name, parameters);
                     outParamLocal.setParameter("Status", genericDeviceStatus.Status.Status);
@@ -224,7 +231,7 @@ namespace BMW.Rheingold.Module.ISTA
                 CheckInParameter(inParam, outParam, typeof(string), "name", method);
                 string name2 = inParam.getParameter("name") as string;
                 Log.Info(method2, "Parameters: Name: 'name', Wert: \"{0}\".", name2);
-                string answer2 = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer2 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceStatus property = GetDevice().GetProperty(name2);
                     outParamLocal.setParameter("Status", property.Status.Status);
@@ -237,7 +244,7 @@ namespace BMW.Rheingold.Module.ISTA
             else if ("Plugin_GetStatus".Equals(method))
             {
                 CheckAmountOfParameter(inParam, outParam, new List<string>(), method);
-                string answer3 = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer3 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceStatus statusGeneric = GetDevice().GetStatusGeneric();
                     outParamLocal.setParameter("Status", statusGeneric.Status.Status);
@@ -250,7 +257,7 @@ namespace BMW.Rheingold.Module.ISTA
             else if ("Plugin_Reset".Equals(method))
             {
                 CheckAmountOfParameter(inParam, outParam, new List<string>(), method);
-                string answer4 = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer4 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceStatus genericDeviceStatus = GetDevice().Reset();
                     outParamLocal.setParameter("Status", genericDeviceStatus.Status.Status);
@@ -268,7 +275,7 @@ namespace BMW.Rheingold.Module.ISTA
                 CheckInParameter(inParam, outParam, typeof(string), "value", method);
                 string value = inParam.getParameter("value") as string;
                 Log.Info(method2, "Parameters: Name: \"name\", Wert: \"{0}\" \n\r Name: \"value\", Werte: {1}", name3, value);
-                string answer5 = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer5 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceStatus genericDeviceStatus = GetDevice().SetProperty(name3, value);
                     outParamLocal.setParameter("Status", genericDeviceStatus.Status.Status);
@@ -281,7 +288,7 @@ namespace BMW.Rheingold.Module.ISTA
             else if ("Plugin_Start".Equals(method))
             {
                 CheckAmountOfParameter(inParam, outParam, new List<string>(), method);
-                string answer6 = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer6 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceStatus genericDeviceStatus = GetDevice().Start();
                     outParamLocal.setParameter("Status", genericDeviceStatus.Status.Status);
@@ -294,7 +301,7 @@ namespace BMW.Rheingold.Module.ISTA
             else if ("Plugin_Stop".Equals(method))
             {
                 CheckAmountOfParameter(inParam, outParam, new List<string>(), method);
-                string answer7 = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer7 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceStatus genericDeviceStatus = GetDevice().Stop();
                     outParamLocal.setParameter("Status", genericDeviceStatus.Status.Status);
@@ -312,7 +319,7 @@ namespace BMW.Rheingold.Module.ISTA
                 CheckInParameter(inParam, outParam, typeof(string), "FunctionName", method);
                 string functionName = inParam.getParameter("FunctionName") as string;
                 Log.Info(method2, "Parameters: Name: \"AssemblyName\", Wert: \"{0}\" \n\r Name: \"FunctionName\", Werte: {1}", name4, functionName);
-                string answer8 = CallMethod(delegate
+                string answer8 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     ExcecutionStatus excecutionStatus = GetDevice().LoadPluginGeneric(name4, functionName, logic.OperationStartTime);
                     outParam.setParameter("Status", excecutionStatus.Status);
@@ -324,7 +331,7 @@ namespace BMW.Rheingold.Module.ISTA
             else if ("Plugin_Unload".Equals(method))
             {
                 CheckAmountOfParameter(inParam, outParam, new List<string>(), method);
-                string answer9 = CallMethod(delegate
+                string answer9 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     ExcecutionStatus excecutionStatus = GetDevice().UnloadPlugin();
                     outParam.setParameter("Status", excecutionStatus.Status);
@@ -336,7 +343,7 @@ namespace BMW.Rheingold.Module.ISTA
             else if ("Plugin_Read".Equals(method))
             {
                 CheckAmountOfParameter(inParam, outParam, new List<string>(), method);
-                string answer10 = CallMethod(delegate (ParameterContainer outParamLocal)
+                string answer10 = CallMethod((ParameterContainer outParamLocal) =>
                 {
                     GenericDeviceReadResult genericDeviceReadResult = GetDevice().Read(KindOfResult.Generic);
                     outParamLocal.setParameter("Status", genericDeviceReadResult.Status.Status);
@@ -392,6 +399,7 @@ namespace BMW.Rheingold.Module.ISTA
                     }
                 }
             }
+
             return array;
         }
     }

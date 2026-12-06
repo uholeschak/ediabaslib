@@ -9,22 +9,24 @@ namespace BMW.Rheingold.Module.ISTA
     internal class IMIB_BT : ISTAServiceDialog
     {
         private IDeviceBth bth;
-
         private IDeviceBth GetBthDevice()
         {
             if (bth == null)
             {
-                IDeviceImib deviceImib = base.MeasurementLauncher.ReserveMeasurementDevice();
+                IDeviceImib deviceImib = MeasurementLauncher.ReserveMeasurementDevice();
                 if (deviceImib == null)
                 {
                     throw new ArgumentNullException("DeviceImib");
                 }
+
                 if (deviceImib.Bth == null)
                 {
                     throw new ArgumentNullException("DeviceImib.Bth");
                 }
+
                 bth = deviceImib.Bth;
             }
+
             return bth;
         }
 
@@ -34,6 +36,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 _globalModuleInParameter = InParameter;
             }
+
             __handleInParameter();
         }
 
@@ -54,6 +57,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Status", status);
                 return;
             }
+
             if ("Bluetooth_Stop".Equals(method) || "BT_Stop".Equals(method))
             {
                 bool status2 = false;
@@ -61,6 +65,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Status", status2);
                 return;
             }
+
             if ("Bluetooth_DiscoverDevices".Equals(method) || "BT_DiscoverDevices".Equals(method))
             {
                 bool status3 = false;
@@ -78,6 +83,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Connected", connected);
                 return;
             }
+
             if ("BT_PinRequest".Equals(method))
             {
                 bool status4 = false;
@@ -90,6 +96,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Pin", pin);
                 return;
             }
+
             if ("BT_PairingRequest".Equals(method))
             {
                 bool status5 = false;
@@ -102,6 +109,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Fehlergrund", errorReason);
                 return;
             }
+
             if ("BT_ConnectionRequest".Equals(method))
             {
                 string bluetoothAddress3 = inParam.getParameter("BluetoothAddress", "000000000000") as string;
@@ -113,6 +121,7 @@ namespace BMW.Rheingold.Module.ISTA
                 inoutParam.setParameter("Pin", pin3);
                 return;
             }
+
             if ("Bluetooth_PairRequest".Equals(method))
             {
                 string bluetoothAddress4 = inParam.getParameter("BluetoothAddress", "000000000000") as string;
@@ -123,6 +132,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("Status", status7);
                 return;
             }
+
             if ("Bluetooth_GetDeviceInfo".Equals(method))
             {
                 string bluetoothAddress5 = inParam.getParameter("BluetoothAddress", null) as string;
@@ -139,6 +149,7 @@ namespace BMW.Rheingold.Module.ISTA
                 outParam.setParameter("DeviceAddress", deviceAddress2);
                 return;
             }
+
             throw new ServiceDialogMethodUnsupportedException(method);
         }
 
@@ -189,6 +200,7 @@ namespace BMW.Rheingold.Module.ISTA
                         deviceName[i] = list[i].DeviceName;
                     }
                 }
+
                 status = true;
             }
             catch (Exception exception)

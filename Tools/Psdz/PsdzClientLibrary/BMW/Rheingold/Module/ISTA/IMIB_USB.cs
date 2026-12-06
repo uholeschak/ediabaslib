@@ -8,11 +8,8 @@ namespace BMW.Rheingold.Module.ISTA
     internal class IMIB_USB : ISTAServiceDialog
     {
         private IDeviceUsbT usbT;
-
         private IDeviceImib imibDevice;
-
         private IDeviceUsbTest usbTest;
-
         private IDeviceUsbT UsbTDevice
         {
             get
@@ -25,6 +22,7 @@ namespace BMW.Rheingold.Module.ISTA
                         throw new ArgumentNullException("Device.UsbT is not available.");
                     }
                 }
+
                 return usbT;
             }
         }
@@ -35,12 +33,13 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 if (imibDevice == null)
                 {
-                    imibDevice = base.MeasurementLauncher.ReserveMeasurementDevice();
+                    imibDevice = MeasurementLauncher.ReserveMeasurementDevice();
                     if (imibDevice == null)
                     {
                         throw new ArgumentNullException("Imib-Device is not available.");
                     }
                 }
+
                 return imibDevice;
             }
         }
@@ -55,8 +54,10 @@ namespace BMW.Rheingold.Module.ISTA
                     {
                         throw new ArgumentNullException("Device.UsbTest is not available.");
                     }
+
                     usbTest = UsbTestDeviceParent.UsbTest;
                 }
+
                 return usbTest;
             }
         }
@@ -67,6 +68,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 _globalModuleInParameter = InParameter;
             }
+
             __handleInParameter();
         }
 
@@ -175,6 +177,7 @@ namespace BMW.Rheingold.Module.ISTA
                 {
                     throw new ServiceDialogMethodUnsupportedException(method);
                 }
+
                 bool Status11 = false;
                 Media_Stop(ref Status11);
                 outParam.setParameter("Status", Status11);
@@ -197,6 +200,7 @@ namespace BMW.Rheingold.Module.ISTA
                     {
                         Current = Convert.ToDouble(dictionary["/Result/Current"]);
                     }
+
                     if (dictionary["/Result/Voltage"] is float || dictionary["/Result/Voltage"] is double)
                     {
                         Voltage = Convert.ToDouble(dictionary["/Result/Voltage"]);
@@ -212,6 +216,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("IMIB_USB.Lasttest_Read()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -229,6 +234,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("IMIB_USB.Lasttest_Reset()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -247,6 +253,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("IMIB_USB.Lasttest_Setup()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -265,6 +272,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("IMIB_USB.Lasttest_SetupP()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -281,6 +289,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("IMIB_USB.Lasttest_Start()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -298,6 +307,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("IMIB_USB.Lasttest_Stop()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -319,6 +329,7 @@ namespace BMW.Rheingold.Module.ISTA
                     Status = false;
                 }
             }
+
             if (readResult["/Result/Voltage"] != null)
             {
                 try
@@ -331,11 +342,13 @@ namespace BMW.Rheingold.Module.ISTA
                     Status = false;
                 }
             }
+
             usbErgebnisResult = (readResult["/Result/Result"] as string) ?? string.Empty;
             if ("Failed".Equals(usbErgebnisResult))
             {
                 Status = false;
             }
+
             usbErgebnisReason = (readResult["/Result/Reason"] as string) ?? string.Empty;
             if (readResult.ContainsKey("/Result/UsbSpeed"))
             {
@@ -368,6 +381,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("Media_Read()", exception);
                 Status = false;
             }
+
             State = usbErgebnis;
             Progress = progress;
             Voltage = voltage;
@@ -390,6 +404,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("Media_Reset()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -417,6 +432,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("Media_Setup()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -434,6 +450,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("Media_Start()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
 
@@ -451,6 +468,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.WarningException("Media_Stop()", exception);
                 Status = false;
             }
+
             Logger.WriteInformation("_ExitIndex is: {0}", num);
         }
     }
