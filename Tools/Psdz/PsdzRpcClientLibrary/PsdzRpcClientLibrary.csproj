@@ -14,7 +14,7 @@
     <Compile Remove="PsdzRpcServerStarter.cs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MessagePack" Version="3.1.12" />
+    <PackageReference Include="MessagePack" Version="4.0.0" />
     <PackageReference Include="Nerdbank.MessagePack" Version="1.4.108" />
     <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
   </ItemGroup>
