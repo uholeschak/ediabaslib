@@ -1,12 +1,14 @@
-﻿using PsdzClient;
+﻿using System.Threading.Tasks;
+using PsdzClient;
 using BMW.Rheingold.CoreFramework;
+using BMW.Rheingold.CoreFramework.Measurement;
+using BMW.Rheingold.Measurement.Common.Contract;
 
 namespace BMW.Rheingold.Measurement.Common
 {
-    [PreserveSource(Hint = "No update", SuppressWarning = true)]
     public interface IStartMeasurementService
     {
-        // IDeviceImib Device { get; }
+        IDeviceImib Device { get; }
 
         bool IsConnectedToImib { get; }
 
@@ -14,13 +16,13 @@ namespace BMW.Rheingold.Measurement.Common
 
         bool IsFreeMeasurementAllowed { get; }
 
-        // IStiManager StiManager { get; }
+        IStiManager StiManager { get; }
 
         bool CheckConnectionToImibInServiceDialog(MeasuringFunction measuringType = MeasuringFunction.None);
 
         bool CheckImibConnection(IProgressMonitor progressMonitor);
 
-        // void FinishMeasurement(CallingSource callingSource);
+        void FinishMeasurement(CallingSource callingSource);
 
         void InitQuickCommandMeasuringType(MeasuringFunction measuringType);
 
@@ -28,8 +30,8 @@ namespace BMW.Rheingold.Measurement.Common
 
         void NavigateBack();
 
-        // void SaveLastSettings(MeasurementTab lastSelectedMeasurementTab);
+        void SaveLastSettings(MeasurementTab lastSelectedMeasurementTab);
 
-        // Task<bool> Start(IProgressMonitor current, CallingSource callingSource);
+        Task<bool> Start(IProgressMonitor current, CallingSource callingSource);
     }
 }
