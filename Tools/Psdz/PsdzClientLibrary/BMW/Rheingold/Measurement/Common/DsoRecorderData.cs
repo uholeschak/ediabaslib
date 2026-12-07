@@ -12,17 +12,11 @@ namespace BMW.Rheingold.Measurement.Common
     public class DsoRecorderData : INotifyPropertyChanged
     {
         private readonly IDeviceDso dsoDevice;
-
         private readonly DsoCursor cursor;
-
         private readonly DsoModel dsoModel;
-
         private readonly IDsoManager dsoManager;
-
         private int clickCount;
-
         private long clickTime;
-
         public bool IsUpEnabled
         {
             get
@@ -31,6 +25,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     return TimePosition < TimePositionMax;
                 }
+
                 return false;
             }
         }
@@ -43,6 +38,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     return TimePosition > TimePositionMin;
                 }
+
                 return false;
             }
         }
@@ -53,6 +49,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return dsoModel.RecorderData.AmountOfChannelData;
             }
+
             private set
             {
                 dsoModel.RecorderData.AmountOfChannelData = value;
@@ -65,6 +62,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return dsoModel.RecorderData.CalcCompressed;
             }
+
             private set
             {
                 dsoModel.RecorderData.CalcCompressed = value;
@@ -77,6 +75,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return dsoModel.RecorderData.IsRecordingEnabled;
             }
+
             private set
             {
                 dsoModel.RecorderData.IsRecordingEnabled = value;
@@ -93,6 +92,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     result = (int)sampleCount;
                 }
+
                 return result;
             }
         }
@@ -114,8 +114,10 @@ namespace BMW.Rheingold.Measurement.Common
                     {
                         num = (int)sampleCount - ReadStart;
                     }
+
                     Log.Info("DsoRecoder.ReadLength_get()", "SampleCount: {0}, PercentageOfRecordTime: {1}, SampleRate: {2}, RecordedTime: {3}", sampleCount, PercentageOfRecordTime, SamplingRate, RecordedTime);
                 }
+
                 return num;
             }
         }
@@ -129,6 +131,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     return 0;
                 }
+
                 long sampleCount = SampleCount;
                 int num2 = (int)((float)sampleCount * PercentageOfRecordTime);
                 return (int)((double)(TimePosition * (float)sampleCount) - 0.5 * (double)num2);
@@ -141,6 +144,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return dsoModel.RecorderData.RecordedTime;
             }
+
             private set
             {
                 dsoModel.RecorderData.RecordedTime = value;
@@ -153,6 +157,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return dsoModel.RecorderData.SampleCount;
             }
+
             private set
             {
                 dsoModel.RecorderData.SampleCount = value;
@@ -165,6 +170,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return dsoModel.RecorderData.SamplingRate;
             }
+
             private set
             {
                 dsoModel.RecorderData.SamplingRate = value;
@@ -180,6 +186,7 @@ namespace BMW.Rheingold.Measurement.Common
                     Log.Error("DsoRecorder.SamplingRateInHerzOfRecordedTime", "Recorded time is 0. So division by 0.");
                     return 0f;
                 }
+
                 return 500f / RecordedTime;
             }
         }
@@ -193,11 +200,13 @@ namespace BMW.Rheingold.Measurement.Common
                     Log.Warning("DsoRecorder.MaxSamplingRateFrequence", "Recordingtime is 0.");
                     return 10000.0m;
                 }
+
                 decimal num = (decimal)((float)SampleCount / RecordedTime);
                 if (num >= 10000.0m)
                 {
                     num = 10000.0m;
                 }
+
                 return num;
             }
         }
@@ -210,8 +219,10 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     return dsoModel.RecorderData.TimePosition;
                 }
+
                 return 0.5f;
             }
+
             set
             {
                 dsoManager.SetRecorderTimePosition(value);
@@ -219,14 +230,13 @@ namespace BMW.Rheingold.Measurement.Common
         }
 
         public float TimePositionMax => 1f - TimePositionMin;
-
         public float TimePositionMin => (float)(0.5 * (double)PercentageOfRecordTime);
 
         public Point TimeSliderEndPoint
         {
             get
             {
-                Point result = default(Point);
+                Point result = default;
                 if (CalcCompressed || TimeSpan >= RecordedTime)
                 {
                     result.X = 0.0;
@@ -248,14 +258,17 @@ namespace BMW.Rheingold.Measurement.Common
                         {
                             num2 = 0;
                         }
+
                         if (num2 + num >= sampleCount)
                         {
                             num = (int)sampleCount - num2;
                         }
+
                         result.X = (float)AmountOfChannelData * ((float)num2 / (float)sampleCount);
                         result.Y = (float)AmountOfChannelData * ((float)(num2 + num) / (float)sampleCount);
                     }
                 }
+
                 return result;
             }
         }
@@ -266,7 +279,7 @@ namespace BMW.Rheingold.Measurement.Common
         {
             get
             {
-                decimal result = default(decimal);
+                decimal result = 0m;
                 if (cursor.IsActive)
                 {
                     float num = cursor.PercentageOfDisplayDetail * RecordedTime;
@@ -274,8 +287,10 @@ namespace BMW.Rheingold.Measurement.Common
                     {
                         return (decimal)(500f / num);
                     }
+
                     result = ((Math.Sign(num) <= -1) ? decimal.MinValue : decimal.MaxValue);
                 }
+
                 return result;
             }
         }
@@ -283,10 +298,9 @@ namespace BMW.Rheingold.Measurement.Common
         private float PercentageOfRecordTime => 500f / SamplingRate / RecordedTime;
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public DsoRecorderData(int amountOfChannelData, bool isRecordEnabled, float samplingRate, IDeviceDso dsoDevice, bool compressed, DsoCursor cursor)
@@ -307,6 +321,7 @@ namespace BMW.Rheingold.Measurement.Common
                 Log.ErrorException("DsoRecorderData", exception);
                 throw;
             }
+
             TimePosition = 0.5f;
         }
 
@@ -366,11 +381,12 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 clickCount = 0;
             }
+
             clickTime = ticks;
             float nextTimePosValue = TimePositionValue(change);
             if ((commit || nextTimePosValue >= TimePositionMax || nextTimePosValue <= TimePositionMin) && dsoModel.RecorderData.CurrentState.IsViewingRecord())
             {
-                Task.Run(delegate
+                Task.Run(() =>
                 {
                     dsoManager.ReadRecorderCompresseData(nextTimePosValue);
                 });
@@ -388,10 +404,12 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 num = TimePositionMin;
             }
+
             if (num > TimePositionMax)
             {
                 num = TimePositionMax;
             }
+
             return num;
         }
 
@@ -401,6 +419,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return -1f;
             }
+
             return (float)sampleCount * 1f / samplingRate;
         }
     }

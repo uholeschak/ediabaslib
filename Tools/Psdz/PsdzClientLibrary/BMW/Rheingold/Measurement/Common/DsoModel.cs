@@ -13,34 +13,21 @@ namespace BMW.Rheingold.Measurement.Common
     public class DsoModel : ModelBase, IDisposable
     {
         private float counterDutyCycle;
-
         private float counterFrequency;
-
         private float counterPeriodicTime;
-
         private bool isHold;
-
         private bool logarithmicMode;
-
         private EnumMeasuringStatus measuringStatus;
-
         private DsoRecorderModel recorderData;
-
         private float samplingRate;
-
         private float timePosition;
-
         [DataMember]
         private decimal remainingRecordingSpace;
-
         [DataMember]
         private RecordingWarningReason recordingWarningReason;
-
         [DataMember]
         private MeasuringConfigurationType configuration;
-
         private InfoEventArgs infoEvent;
-
         public IDeviceDso DsoDevice { get; set; }
 
         [DataMember]
@@ -50,6 +37,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return infoEvent;
             }
+
             set
             {
                 infoEvent = value;
@@ -63,6 +51,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return recordingWarningReason;
             }
+
             set
             {
                 recordingWarningReason = value;
@@ -77,6 +66,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return counterDutyCycle;
             }
+
             set
             {
                 counterDutyCycle = value;
@@ -91,6 +81,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return counterFrequency;
             }
+
             set
             {
                 counterFrequency = value;
@@ -105,6 +96,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return counterPeriodicTime;
             }
+
             set
             {
                 counterPeriodicTime = value;
@@ -118,12 +110,14 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return RecorderData.CurrentState;
             }
+
             set
             {
                 if (RecorderData != null)
                 {
                     RecorderData.CurrentState = value;
                 }
+
                 OnPropertyChanged("CurrentState");
             }
         }
@@ -141,6 +135,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return isHold;
             }
+
             set
             {
                 if (isHold != value)
@@ -158,6 +153,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return logarithmicMode;
             }
+
             set
             {
                 logarithmicMode = value;
@@ -174,6 +170,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return measuringStatus;
             }
+
             set
             {
                 if (measuringStatus != value)
@@ -190,6 +187,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return remainingRecordingSpace;
             }
+
             set
             {
                 remainingRecordingSpace = value;
@@ -204,6 +202,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return recorderData;
             }
+
             private set
             {
                 recorderData = value;
@@ -217,6 +216,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return configuration;
             }
+
             private set
             {
                 configuration = value;
@@ -231,6 +231,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return samplingRate;
             }
+
             set
             {
                 samplingRate = value;
@@ -238,6 +239,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     RecorderData.SamplingRate = samplingRate;
                 }
+
                 NotifyModelChanged("SamplingRate");
                 if (CurrentState.IsViewingRecord())
                 {
@@ -253,6 +255,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return timePosition;
             }
+
             set
             {
                 timePosition = value;
@@ -260,6 +263,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     RecorderData.TimePosition = timePosition;
                 }
+
                 NotifyModelChanged("TimePosition");
                 NotifyModelChanged("TimeSliderEndPoint");
             }
@@ -267,7 +271,6 @@ namespace BMW.Rheingold.Measurement.Common
 
         [DataMember]
         public DsoTrigger TriggerData { get; private set; }
-
         private bool DisplayCompress => CurrentState == RecordType.ViewRecordCompressed;
 
         public DsoModel()
@@ -342,7 +345,7 @@ namespace BMW.Rheingold.Measurement.Common
 
         public void ResetChannels()
         {
-            DsoChannel.Where((DsoChannel x) => x != null).ForEach(delegate (DsoChannel x)
+            DsoChannel.Where((DsoChannel x) => x != null).ForEach((DsoChannel x) =>
             {
                 x.CleanMeasuringData();
             });
@@ -367,9 +370,9 @@ namespace BMW.Rheingold.Measurement.Common
 
         private IEnumerable<string> CreateCacheSensors(int channel)
         {
-            return from x in DsoDevice.AvailableSensors(channel)
-                   where !x.Equals("TriggerClamp", StringComparison.OrdinalIgnoreCase)
-                   select x;
+            return
+                from x in DsoDevice.AvailableSensors(channel)
+                where !x.Equals("TriggerClamp", StringComparison.OrdinalIgnoreCase)select x;
         }
 
         private void NotifyModelChanged(string name)

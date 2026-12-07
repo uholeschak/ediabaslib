@@ -15,45 +15,25 @@ namespace BMW.Rheingold.Measurement.Common
     public class DsoChannel : ModelBase
     {
         public const int DATAWIDTH = 500;
-
         private readonly Dictionary<MeasuringSensor, MeasuringSource> cache = new Dictionary<MeasuringSensor, MeasuringSource>();
-
-        private readonly object measurementDataLock = new object();
-
+        private readonly object measurementDataLock = new object ();
         private IList<Point[]> measuringAreaData;
-
-        private readonly object measuringAreaDataLock = new object();
-
+        private readonly object measuringAreaDataLock = new object ();
         private List<Point> measuringData;
-
         private List<MinMaxValue> physicalAreaData;
-
         private List<float> physicalData;
-
         private bool calculateLogarythmic;
-
         private MeasurementModus currentKindOfMeasurement;
-
         private Clipping highClipping;
-
         private bool isActive;
-
         private Clipping lowClipping;
-
         private int offset;
-
         private RangeData rangeInfo;
-
         private string rangeUnit;
-
         private MeasuringSource source;
-
         private IEnumerable<string> availableSensors;
-
         private bool isDeviceConfigured;
-
         private bool wasActive;
-
         [DataMember]
         public IEnumerable<string> AvailableSensors
         {
@@ -61,6 +41,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return availableSensors;
             }
+
             set
             {
                 availableSensors = value;
@@ -75,6 +56,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return calculateLogarythmic;
             }
+
             set
             {
                 if (calculateLogarythmic != value)
@@ -88,6 +70,7 @@ namespace BMW.Rheingold.Measurement.Common
                     {
                         Offset = 0;
                     }
+
                     NotifyModelChanged("CalculateLogarythmic");
                 }
             }
@@ -106,6 +89,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return highClipping;
             }
+
             set
             {
                 highClipping = value;
@@ -120,6 +104,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return isActive;
             }
+
             set
             {
                 isActive = value;
@@ -127,6 +112,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     CleanMeasuringData();
                 }
+
                 LowClipping = Clipping.NOCL;
                 HighClipping = Clipping.NOCL;
                 NotifyModelChanged("IsActive");
@@ -140,6 +126,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return wasActive;
             }
+
             set
             {
                 wasActive = value;
@@ -154,6 +141,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return isDeviceConfigured;
             }
+
             set
             {
                 isDeviceConfigured = value;
@@ -168,6 +156,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return lowClipping;
             }
+
             set
             {
                 lowClipping = value;
@@ -182,6 +171,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return measuringAreaData;
             }
+
             set
             {
                 measuringAreaData = new List<Point[]>(value);
@@ -196,6 +186,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return new List<Point>(measuringData);
             }
+
             set
             {
                 measuringData = value.ToList();
@@ -213,6 +204,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return offset;
             }
+
             set
             {
                 offset = value;
@@ -227,6 +219,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return physicalAreaData.ToList();
             }
+
             set
             {
                 physicalAreaData = value.ToList();
@@ -241,6 +234,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return physicalData.ToList();
             }
+
             set
             {
                 physicalData = value.ToList();
@@ -257,12 +251,15 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     return string.Empty;
                 }
+
                 if (!(Source.Function == null))
                 {
                     return Source.Function.Range;
                 }
+
                 return string.Empty;
             }
+
             set
             {
                 if (Source?.Function != null && Source.Function.Range != value)
@@ -281,6 +278,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return rangeInfo;
             }
+
             set
             {
                 rangeInfo = value;
@@ -295,6 +293,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return rangeUnit;
             }
+
             set
             {
                 rangeUnit = value;
@@ -312,17 +311,20 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return source;
             }
+
             set
             {
                 if (source != null)
                 {
                     source.PropertyChanged -= SourcePropertyChanged;
                 }
+
                 source = value;
                 if (source != null)
                 {
                     source.PropertyChanged += SourcePropertyChanged;
                 }
+
                 NotifyModelChanged("Source");
             }
         }
@@ -335,8 +337,10 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     return IsActive != WasActive;
                 }
+
                 return false;
             }
+
             set
             {
             }
@@ -348,6 +352,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return currentKindOfMeasurement;
             }
+
             set
             {
                 currentKindOfMeasurement = value;
@@ -372,23 +377,28 @@ namespace BMW.Rheingold.Measurement.Common
             };
         }
 
-        public DsoChannel(int channelNumber)
-            : this()
+        public DsoChannel(int channelNumber) : this()
         {
             if (channelNumber != 1 && channelNumber != 2)
             {
                 throw new ArgumentException("Number \"channelNumber\" must not be " + channelNumber + ", but 1 or 2.");
             }
+
             if (channelNumber == 1)
             {
                 Source.SensorName = MeasuringSensor.Probes1;
             }
+
             if (channelNumber == 2)
             {
                 Source.SensorName = MeasuringSensor.Probes2;
             }
+
             Source.Function.Range = "50V";
-            Source.Function.RangeList = new List<string> { "Auto" };
+            Source.Function.RangeList = new List<string>
+            {
+                "Auto"
+            };
             ChannelNo = channelNumber;
         }
 
@@ -421,6 +431,7 @@ namespace BMW.Rheingold.Measurement.Common
                 channelType.Coupling = Source.Function.Coupling.ToString();
                 channelType.Active = IsActive;
             }
+
             return channelType;
         }
 
@@ -441,6 +452,7 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     measuringSource.Function = Source.Function;
                 }
+
                 Source.Update(measuringSource);
                 cache.Add(name, measuringSource);
             }
@@ -474,6 +486,7 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 return;
             }
+
             ChannelMeasureStatus = newMeasuringValue.MeasuringRangeStatus;
             HighClipping = newMeasuringValue.HighClipping;
             LowClipping = newMeasuringValue.LowClipping;
@@ -483,14 +496,16 @@ namespace BMW.Rheingold.Measurement.Common
                 case MeasurementModus.Normal:
                     lock (measurementDataLock)
                     {
-                        if (measuringAreaData.Count() > 0)
+                        if (Enumerable.Count(measuringAreaData) > 0)
                         {
                             measuringAreaData.Clear();
                             NotifyModelChanged("MeasuringAreaData");
                         }
+
                         UpdateSinglePointData(newMeasuringValue);
                         break;
                     }
+
                 case MeasurementModus.Peak:
                     lock (measuringAreaDataLock)
                     {
@@ -499,9 +514,11 @@ namespace BMW.Rheingold.Measurement.Common
                             measuringData.Clear();
                             NotifyModelChanged("MeasuringData");
                         }
+
                         UpdateMeasuringMinMaxData(newMeasuringValue);
                         break;
                     }
+
                 default:
                     Log.Error("DsoChannel.UpdateMeasuringData()", "Kind of measurement '{0}' is not supported.", newMeasuringValue.KindOfMeasurement.ToString());
                     break;
@@ -535,11 +552,13 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 throw new ArgumentException("ValueCount " + newMeasuringValue.ValueCount + " > " + int.MaxValue + " not supported.");
             }
+
             int num2 = PhysicalAreaData.Count;
             if (num2 > num)
             {
                 num2 = num;
             }
+
             physicalAreaData.RemoveRange(0, num2);
             for (int i = 0; i < physicalAreaData.Count; i++)
             {
@@ -550,12 +569,14 @@ namespace BMW.Rheingold.Measurement.Common
                 };
                 physicalAreaData[i] = value;
             }
+
             physicalAreaData.AddRange(newMeasuringValue.MeasuringAreaData);
             if (physicalAreaData.Count > 500)
             {
                 physicalAreaData.RemoveRange(0, physicalAreaData.Count - 500);
                 Log.Warning("DsoChannel.UpdateMeasuringAreaData()", "Values are more than 500.");
             }
+
             OnPropertyChanged("PhysicalAreaData");
         }
 
@@ -578,11 +599,13 @@ namespace BMW.Rheingold.Measurement.Common
             {
                 throw new ArgumentException("ValueCount " + newMeasuringValue.ValueCount + " > " + int.MaxValue + " not supported.");
             }
+
             int num2 = PhysicalData.Count;
             if (num2 > num)
             {
                 num2 = num;
             }
+
             physicalData.RemoveRange(0, num2);
             physicalData.AddRange(newMeasuringValue.PhysicalData);
             if (physicalAreaData.Count > 500)
@@ -590,6 +613,7 @@ namespace BMW.Rheingold.Measurement.Common
                 physicalData.RemoveRange(0, physicalAreaData.Count - 500);
                 Log.Warning("UpdateMeasuringAreaData()", "Values are more than 500.");
             }
+
             OnPropertyChanged("PhysicalData");
         }
     }

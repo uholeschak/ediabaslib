@@ -15,23 +15,19 @@ namespace BMW.Rheingold.Module.ISTA
     internal class OsziServiceDlgImpl : ServiceDlgImplBase<OsziServiceDlgModel>
     {
         private ParameterContainer outParameter = new ParameterContainer();
-
         private ITextLocator txtParam;
-
         private IAction<IUiDialog> fastaUiDialog;
-
         private readonly IDsoManager manager;
-
-        public OsziServiceDlgImpl(ParameterContainer inParam)
-            : base(inParam)
+        public OsziServiceDlgImpl(ParameterContainer inParam) : base(inParam)
         {
             SetNextButtonEnabled(value: true);
-            base.MeasurementLauncher.ReserveMeasurementDevice();
-            manager = base.MeasurementLauncher.CreateAndInitializeDso();
+            MeasurementLauncher.ReserveMeasurementDevice();
+            manager = MeasurementLauncher.CreateAndInitializeDso();
             if (FastaProtocoler == null)
             {
                 Log.Error("OsziServiceDlgImpl.ctor", "FASTA protocoling not possible.");
             }
+
             RetrieveInParameter(inParam);
             Log.Info("OsziServiceDlgImpl.OsziServiceDlg()", "finished. txtParam was: {0}", txtParam);
         }
@@ -51,13 +47,14 @@ namespace BMW.Rheingold.Module.ISTA
             txtParam = InParameters.getParameter("txtParam") as ITextLocator;
             if (txtParam != null)
             {
-                base.Model.PriorText = GetContent(txtParam.TextContent);
+                Model.PriorText = GetContent(txtParam.TextContent);
             }
+
             MeasuringConfigurationAdapter measuringConfigurationAdapter = new MeasuringConfigurationAdapter(InParameters.getParameter("DSCConfig") as ConfigurationContainer);
             if (measuringConfigurationAdapter != null)
             {
                 MeasuringConfigurationType configuration = measuringConfigurationAdapter.ParseParametrization();
-                base.Model.Configuration = configuration;
+                Model.Configuration = configuration;
             }
             else
             {
@@ -111,10 +108,12 @@ namespace BMW.Rheingold.Module.ISTA
                 {
                     Log.Error("OsziServiceDlg.WaitForContinue()", "FASTA 2 is not available.");
                 }
+
                 manager.InterruptCalibration();
                 manager.Shutdown();
                 SetOutParameter();
             }
+
             return result;
         }
 
@@ -138,6 +137,7 @@ namespace BMW.Rheingold.Module.ISTA
                     array[i] = new float[0];
                 }
             }
+
             outParameter.setParameter("ERROR", array[0].Count() == 0 && array[1].Count() == 0);
             outParameter.setParameter("TimeStamp", DateTime.Now.Ticks);
             outParameter.setParameter("CH1ValueCount", Convert.ToUInt32(array[0].Count()));

@@ -22,12 +22,13 @@ namespace BMW.Rheingold.Measurement.Common
         public CompressionEventArgs(GenericDeviceStatus status)
         {
             Status = CompressionStatusFlag.Invalid;
-            RemainingTime = default(TimeSpan);
+            RemainingTime = default;
             if (status == null || status.AnswerStatus == null)
             {
                 Log.Error("CompressionEventArgs.CompressionEventArgs()", "Status is null.");
                 return;
             }
+
             string[] array = status.AnswerStatus.Split(',');
             if (array.Length != 2)
             {
@@ -35,6 +36,7 @@ namespace BMW.Rheingold.Measurement.Common
                 Log.Error("CompressionEventArgs.CompressionEventArgs()", "Invalid answer. String doesn't contains 2 propertys.", args);
                 return;
             }
+
             try
             {
                 string value = array[0].TrimStart('e');
@@ -55,8 +57,10 @@ namespace BMW.Rheingold.Measurement.Common
                 {
                     return RemainingTime == e.RemainingTime;
                 }
+
                 return false;
             }
+
             return false;
         }
 
