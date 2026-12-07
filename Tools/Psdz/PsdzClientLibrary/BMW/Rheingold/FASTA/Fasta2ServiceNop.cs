@@ -62,6 +62,10 @@ namespace BMW.Rheingold.FASTA
         {
             Log.Debug("Fasta2ServiceNop.AddAddedEcu()", "Not implemented.");
         }
+        public void AddBatteryAlertEvent(string upperThreshold, string actualLevel, string lowerThreshold, BatteryAlertSeverity? severity)
+        {
+            Log.Debug("Fasta2ServiceNop.AddBatteryAlertEvent()", "Not implemented.");
+        }
 
         public virtual bool AddMeasuringAction(DateTime start, DateTime end, ActionResult result, string measuredVariable, string actualValue, string actualValueUnit, string desiredValue, string desiredValueUnit, string adaption, string signalName, string deviceIdentification, IList<string> lang)
         {

@@ -65,7 +65,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
 
         void AddMaskChangedEvent(string maskName, string maskId);
 
-        //void AddBatteryAlertEvent(string upperThreshold, string actualLevel, string lowerThreshold, BatteryAlertSeverity? severity);
+        void AddBatteryAlertEvent(string upperThreshold, string actualLevel, string lowerThreshold, BatteryAlertSeverity? severity);
 
         void AddPowerSupplyEvent(string actualPowerSupply);
 

@@ -191,6 +191,10 @@ namespace BMW.Rheingold.FASTA.Model
         {
         }
 
+        public void AddBatteryAlertEvent(string upperThreshold, string actualLevel, string lowerThreshold, BatteryAlertSeverity? severity)
+        {
+        }
+
         public void AddPowerSupplyEvent(string actualPowerSupply)
         {
         }
