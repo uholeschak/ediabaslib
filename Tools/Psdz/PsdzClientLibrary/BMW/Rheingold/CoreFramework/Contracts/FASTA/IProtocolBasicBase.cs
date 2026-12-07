@@ -13,7 +13,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
     {
         bool HasFeedback { get; set; }
 
-        //IAction<IObjectCalculation> CurrentTestPlan { get; }
+        IAction<IObjectCalculation> CurrentTestPlan { get; }
 
         void AddAddedEcu(IEcu ecu);
 
@@ -29,21 +29,21 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
 
         void ProtocolDialog(DateTime start, string dialog, IList<LocalizedText> titleTextList, IList<LocalizedText> messageTextList, string[] buttonId, string buttonPressed, LayoutGroup layoutGroup, IList<LocalizedText> answerList = null, bool display = true);
 
-        //IAction<IUiDialog> CreateUiDialog(string type, LayoutGroup layoutGroup, string methodName = null);
+        IAction<IUiDialog> CreateUiDialog(string type, LayoutGroup layoutGroup, string methodName = null);
 
         IAction<IEcuCommunication> CreateAndAddEcuCommunication(string ecuName, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
 
         IAction<IEcuCommunication> CreateAndAddEcuCommunication(IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
 
-        //IAction<IEcuCommunication> CreateEcuCommunication(string ecuName, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
+        IAction<IEcuCommunication> CreateEcuCommunication(string ecuName, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
 
-        //IAction<IEcuCommunication> CreateEcuCommunication(IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
+        IAction<IEcuCommunication> CreateEcuCommunication(IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
 
-        //void ProtocolEcuTest(DateTime startTime, IEnumerable<JobResultData> formatedJobResults, IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
+        void ProtocolEcuTest(DateTime startTime, IEnumerable<JobResultData> formatedJobResults, IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup);
 
         void ResetCyclicJournalize();
 
-        //void AddIfIsNotInLoopOrDoLoopHandling(IAction<object> action, bool verboseLoopLog, bool doLoopHandling);
+        void AddIfIsNotInLoopOrDoLoopHandling(IAction<object> action, bool verboseLoopLog, bool doLoopHandling);
 
         void WriteLoopEntriesToLog(bool verboseLoop);
 

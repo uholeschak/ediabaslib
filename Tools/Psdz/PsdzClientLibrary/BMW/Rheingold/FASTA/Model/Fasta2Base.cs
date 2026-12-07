@@ -70,7 +70,7 @@ namespace BMW.Rheingold.FASTA.Model
             }
         }
 
-        // public IAction<IObjectCalculation> CurrentTestPlan { get; set; }
+        public IAction<IObjectCalculation> CurrentTestPlan { get; set; }
 
         // private IAction<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CurrentTherapyPlanExecution { get; set; }
 
@@ -126,6 +126,10 @@ namespace BMW.Rheingold.FASTA.Model
         {
         }
 
+        public void AddIfIsNotInLoopOrDoLoopHandling(IAction<object> action, bool verboseLoopLog, bool doLoopHandling)
+        {
+        }
+
         protected abstract void CheckProtocolTime();
 
 
@@ -138,6 +142,20 @@ namespace BMW.Rheingold.FASTA.Model
         }
 
         public void CreateAndAddEcuCommunications(IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+        }
+
+        public IAction<IEcuCommunication> CreateEcuCommunication(string ecuName, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+            return null;
+        }
+
+        public IAction<IEcuCommunication> CreateEcuCommunication(IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+            return null;
+        }
+
+        public void ProtocolEcuTest(DateTime startTime, IEnumerable<JobResultData> formatedJobResults, IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
         {
         }
 
@@ -252,6 +270,12 @@ namespace BMW.Rheingold.FASTA.Model
         {
             return null;
         }
+
+        public IAction<IUiDialog> CreateUiDialog(string type, LayoutGroup layoutGroup, string methodName = null)
+        {
+            return null;
+        }
+
 
         public void Dispose()
         {

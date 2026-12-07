@@ -17,7 +17,7 @@ namespace BMW.Rheingold.FASTA
     [PreserveSource(Hint = "Dummy class", SuppressWarning = true)]
     public class Fasta2ServiceNop : IFasta2Service, IProtocolBasic, IProtocolBasicBase, IFastaGroupingBase, IFastaGrouping
     {
-        //public IAction<IObjectCalculation> CurrentTestPlan { get; set; }
+        public IAction<IObjectCalculation> CurrentTestPlan { get; set; }
 
         public object CyclicalJournalizingDifferentiator => GetType();
 
@@ -41,7 +41,7 @@ namespace BMW.Rheingold.FASTA
 
         public string Title { get; set; }
 
-        //internal ActionNop<IObjectCalculation> CurrentTherapyPlanCalculation { get; private set; }
+        internal ActionNop<IObjectCalculation> CurrentTherapyPlanCalculation { get; private set; }
 
         //internal ActionNop<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CurrentTherapyPlanExecution { get; private set; }
 
@@ -97,6 +97,11 @@ namespace BMW.Rheingold.FASTA
         public void AddNewFeedback(string message, string user, string eMail, KeyValuePair<string, string> errorLocation, string typeOfMessage)
         {
             Log.Debug("Fasta2ServiceNop.AddFeedback()", "Not operation executed");
+        }
+
+        public void AddIfIsNotInLoopOrDoLoopHandling(IAction<object> action, bool verboseLoopLog, bool doLoopHandling)
+        {
+            Log.Debug("Fasta2ServiceNop.AddIfLastDontFit()", "Not implemented.");
         }
 
         public void AddLogStatement(string headlineValue, Dictionary<string, string> logStatementEntries, DateTime startTime)
@@ -201,9 +206,36 @@ namespace BMW.Rheingold.FASTA
             };
         }
 
+        public IAction<IEcuCommunication> CreateEcuCommunication(string ecuName, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateEcuCommunication()", "Not implemented.");
+            return new ActionNop<IEcuCommunication>
+            {
+                SpecialAction = new EcuCommunicationNop()
+            };
+        }
+
+        public IAction<IEcuCommunication> CreateEcuCommunication(IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateEcuCommunication()", "Not implemented.");
+            return new ActionNop<IEcuCommunication>
+            {
+                SpecialAction = new EcuCommunicationNop()
+            };
+        }
+
         public IFastaGrouping CreateSubGroup(BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType groupingType, IList<LocalizedText> subgroupTitleList)
         {
             throw new NotImplementedException();
+        }
+
+        public IAction<IUiDialog> CreateUiDialog(string type, LayoutGroup layoutGroup, string methodName = null)
+        {
+            Log.Debug("Fasta2Service.CreateUiDialog()", "Not implemented.");
+            return new ActionNop<IUiDialog>
+            {
+                SpecialAction = new UiDialogNop()
+            };
         }
 
         public int CyclicJournalizeHashCode()
@@ -235,6 +267,11 @@ namespace BMW.Rheingold.FASTA
         public void ProtocolDialog(DateTime start, string dialog, IList<LocalizedText> titleTextList, IList<LocalizedText> messageTextList, string[] buttonId, string buttonPressed, LayoutGroup layoutGroup, IList<LocalizedText> answerList = null, bool display = true)
         {
             Log.Debug("Fasta2ServiceNop.ProtocolDialog()", "Not operation executed.");
+        }
+
+        public void ProtocolEcuTest(DateTime startTime, IEnumerable<JobResultData> formatedJobResults, IEcu ecu, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.ProtocolEcuTest()", "Not implemented.");
         }
 
         public void ProtocolNetworkchange()
