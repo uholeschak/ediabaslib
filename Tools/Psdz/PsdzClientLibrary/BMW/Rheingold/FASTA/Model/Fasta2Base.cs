@@ -187,6 +187,11 @@ namespace BMW.Rheingold.FASTA.Model
             return value;
         }
 
+        public IAction<IUiDiagnosisCode> CreateAndAddUiDiagnosis(LayoutGroup layoutGroup)
+        {
+            return null;
+        }
+
         public void ProtocolDialog(DateTime start, string dialog, IList<LocalizedText> titleTextList, IList<LocalizedText> messageTextList, string[] buttonId, string buttonPressed, LayoutGroup layoutGroup, IList<LocalizedText> answerList = null, bool display = true)
         {
             FillCommonFastaAction(start, dialog, titleTextList, messageTextList, buttonId, buttonPressed, answerList, display, layoutGroup);

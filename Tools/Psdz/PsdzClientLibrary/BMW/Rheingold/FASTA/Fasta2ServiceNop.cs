@@ -174,6 +174,15 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.CreateAndAddEcuCommunications()", "Not implemented.");
         }
 
+        public IAction<IUiDiagnosisCode> CreateAndAddUiDiagnosis(LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateAndAddUiDiagnosis()", "Not operation executed.");
+            return new ActionNop<IUiDiagnosisCode>
+            {
+                SpecialAction = new UiDiagnosisCodeNop()
+            };
+        }
+
         public IAction<IUiDialog> CreateAndAddUiDialog(string type, LayoutGroup layoutGroup)
         {
             Log.Debug("Fasta2ServiceNop.CreateAndAddUiDialog()", "Not operation executed.");
