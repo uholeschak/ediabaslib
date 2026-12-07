@@ -8,22 +8,19 @@ namespace BMW.Rheingold.Module.ISTA
     {
         [DataMember]
         private string buttonItem;
-
         [DataMember]
         private string diagnosekode;
-
         [DataMember]
         private string index;
-
         [DataMember]
         private bool selected;
-
         public string ButtonItem
         {
             get
             {
                 return buttonItem;
             }
+
             set
             {
                 if (value != buttonItem)
@@ -40,6 +37,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return diagnosekode;
             }
+
             set
             {
                 if (value != diagnosekode)
@@ -56,6 +54,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return index;
             }
+
             set
             {
                 if (value != index)
@@ -72,6 +71,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return selected;
             }
+
             set
             {
                 if (value != selected)
@@ -83,10 +83,9 @@ namespace BMW.Rheingold.Module.ISTA
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         protected void RaisePropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
