@@ -5463,7 +5463,57 @@ namespace PsdzClient
 
         public IEnumerable<Tuple<string, string, string>> GetLinkedInfoToValidateIfProgrammingActionRequired(string diagCode)
         {
+            log.InfoFormat("GetLinkedInfoToValidateIfProgrammingActionRequired DiagCode: {0}", diagCode);
+            if (string.IsNullOrEmpty(diagCode))
+            {
+                return new List<Tuple<string, string, string>>();
+            }
+
             List<Tuple<string, string, string>> list = new List<Tuple<string, string, string>>();
+            try
+            {
+                string sql = @"
+WITH ECU AS (
+    SELECT 'XEP_ECUGROUPFUNCTIONS' AS LINK_TABLE, g.ID AS LINK_ID, ecug.DIAGNOSTIC_ADDRESS AS DIAGADDRESS_DEZ,
+           g.NAME AS GNAME, NULL AS VNAME, NULL AS PNAME
+    FROM XEP_ECUGROUPFUNCTIONS g
+        JOIN XEP_ECUGROUPS ecug ON ecug.ID = g.ECUGROUPID
+    UNION
+    SELECT 'XEP_ECUVARFUNCTIONS' AS LINK_TABLE, v.ID AS LINK_ID, ecug.DIAGNOSTIC_ADDRESS AS DIAGADDRESS_DEZ,
+           g.NAME AS GNAME, v.NAME AS VNAME, NULL AS PNAME
+    FROM XEP_ECUVARFUNCTIONS v
+        JOIN XEP_ECUGROUPFUNCTIONS g ON g.ID = v.ECUGROUPFUNCTIONID
+        JOIN XEP_ECUGROUPS ecug ON ecug.ID = g.ECUGROUPID
+    UNION
+    SELECT 'XEP_ECUPROGRAMMINGVARIANT' AS LINK_TABLE, p.ID AS LINK_ID, ecug.DIAGNOSTIC_ADDRESS AS DIAGADDRESS_DEZ,
+           ecug.NAME AS GNAME, ecuv.NAME AS VNAME, p.NAME AS PNAME
+    FROM XEP_ECUPROGRAMMINGVARIANT p
+        JOIN XEP_ECUVARIANTS ecuv ON ecuv.ID = p.ECUVARIANTID
+        JOIN XEP_ECUGROUPS ecug ON ecug.ID = ecuv.ECUGROUPID
+)
+SELECT e.GNAME AS GROUP_NAME, e.VNAME AS VARIANT_NAME, e.PNAME AS PROGRAMING_NAME
+FROM XEP_REF_DIAGCODE_ECU rde
+    JOIN ECU e ON e.LINK_TABLE = rde.LINK_TABLE AND e.LINK_ID = rde.LINK_ID
+WHERE rde.PROGRAM_ACTION = 'T' AND rde.DIAGCODE = @diagCode";
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue("@diagCode", diagCode);
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            // NULL must be preserved, the caller treats null as wildcard
+                            list.Add(new Tuple<string, string, string>(GetReaderString(reader, "GROUP_NAME"), GetReaderString(reader, "VARIANT_NAME"), GetReaderString(reader, "PROGRAMING_NAME")));
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetLinkedInfoToValidateIfProgrammingActionRequired Exception: '{0}'", e.Message);
+                return new List<Tuple<string, string, string>>();
+            }
 
             return list;
         }
