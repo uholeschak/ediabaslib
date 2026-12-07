@@ -5461,6 +5461,13 @@ namespace PsdzClient
             return diagnosisCode;
         }
 
+        public IEnumerable<Tuple<string, string, string>> GetLinkedInfoToValidateIfProgrammingActionRequired(string diagCode)
+        {
+            List<Tuple<string, string, string>> list = new List<Tuple<string, string, string>>();
+
+            return list;
+        }
+
         public ICollection<XEP_FAULTCLASSES> GetFaultClasses()
         {
             log.InfoFormat("GetFaultClasses");
