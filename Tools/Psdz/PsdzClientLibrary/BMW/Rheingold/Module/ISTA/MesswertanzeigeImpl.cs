@@ -12,39 +12,23 @@ namespace BMW.Rheingold.Module.ISTA
     internal abstract class MesswertanzeigeImpl<TModel> : ServiceDlgImplBase<TModel> where TModel : MesswertanzeigeModel, new()
     {
         private MeasurementViewProtocoller measurementViewProtocoller;
-
         private bool alreadyFired;
-
         private bool dialogAngezeigt;
-
         private int digitsAfterComma;
-
         protected ParameterContainer fastaParameter = new ParameterContainer();
-
         private int mgAnzahl;
-
         private ParameterContainer outParameter = new ParameterContainer();
-
         protected int protocoll;
-
         private int protokollGesamtZaehler;
-
         private ScreenMode? screenmode;
-
         private int timeOut;
-
         private TextContent meldungstextList;
-
         private TextContent titelTextList;
-
         private DateTime startTime;
-
         protected abstract string KindOfDialog { get; }
-
         public virtual int Angle => 0;
 
-        protected MesswertanzeigeImpl(ParameterContainer inParam)
-            : base(inParam)
+        protected MesswertanzeigeImpl(ParameterContainer inParam) : base(inParam)
         {
             timeOut = 0;
             protocoll = -1;
@@ -62,20 +46,22 @@ namespace BMW.Rheingold.Module.ISTA
                 startTime = DateTime.Now;
                 measurementViewProtocoller = new MeasurementViewProtocoller(dictionary, logic.Lang);
             }
+
             if (!screenmode.HasValue)
             {
                 screenmode = GetScreenMode();
             }
+
             meldungstextList = (TextContent)((ITextLocator)inParam.getParameter("Meldungstext", TextLocator.Empty)).TextContent;
             titelTextList = (TextContent)((ITextLocator)inParam.getParameter("Titel", TextLocator.Empty)).TextContent;
             IProtocolBasic protocolBasic = RetrieveFasta(inParam);
             if (method.StartsWith("Messwert", StringComparison.Ordinal))
             {
                 mgAnzahl = MeasurevalueHAmountOfParams(method);
-                base.Model.Title = titelTextList.PlainText;
-                base.Model.Meldungstext = meldungstextList.GetTextForUI(logic.Lang)[0].TextItem;
-                base.Model.TitleText = titelTextList.GetTextForUI(logic.Lang)[0].TextItem;
-                if (mgAnzahl != base.Model.MeasuringData.Count)
+                Model.Title = titelTextList.PlainText;
+                Model.Meldungstext = meldungstextList.GetTextForUI(logic.Lang)[0].TextItem;
+                Model.TitleText = titelTextList.GetTextForUI(logic.Lang)[0].TextItem;
+                if (mgAnzahl != Model.MeasuringData.Count)
                 {
                     InitializeParams(inParam, inoutParam);
                 }
@@ -83,17 +69,20 @@ namespace BMW.Rheingold.Module.ISTA
                 {
                     UpdateMeasureValues(inParam);
                 }
-                base.Model.IsRightLegendVisible = base.Model.MeasuringData.Count > 5;
+
+                Model.IsRightLegendVisible = Model.MeasuringData.Count > 5;
                 if (!dialogAngezeigt)
                 {
-                    NavigateTo(base.Model);
+                    NavigateTo(Model);
                     SetNextButtonEnabled(value: true);
                     dialogAngezeigt = true;
                 }
-                if (base.Model is MesswertanzeigeVerticalModel && mgAnzahl >= 6)
+
+                if (Model is MesswertanzeigeVerticalModel && mgAnzahl >= 6)
                 {
                     SetScreenMode(ScreenMode.TestModulTabFullScreen);
                 }
+
                 if (screenmode == ScreenMode.TestModulTabFullScreen)
                 {
                     SetDisplayWidth(setWide: true);
@@ -102,9 +91,11 @@ namespace BMW.Rheingold.Module.ISTA
                 {
                     SetDisplayWidth(setWide: false);
                 }
+
                 outParam.setParameter("Quit", WaitForContinue(parentTab, timeOut));
                 return;
             }
+
             if (method.Equals("Dialog_Ausblenden"))
             {
                 MeasurementEnd();
@@ -114,6 +105,7 @@ namespace BMW.Rheingold.Module.ISTA
                     {
                         measurementViewProtocoller.CreateMessageJournal();
                     }
+
                     IAction<IUiDialog> action = protocolBasic.CreateAndAddUiDialogFromServiceProgram(KindOfDialog, method);
                     action.SpecialAction.CreateAndAddMessageText(meldungstextList.GetTextForUI(logic.Lang));
                     action.SpecialAction.SetTitle(titelTextList.GetTextForUI(logic.Lang));
@@ -127,10 +119,12 @@ namespace BMW.Rheingold.Module.ISTA
                 {
                     Log.Warning("Messwertanzeige.Invoke()", "No FASTA available.");
                 }
+
                 SetDisplayWidth(setWide: false);
                 Hide(outParam);
                 return;
             }
+
             if (protocolBasic != null)
             {
                 IAction<IUiDialog> action2 = protocolBasic.CreateAndAddUiDialogFromServiceProgram(KindOfDialog, method);
@@ -142,6 +136,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 Log.Warning("Messwertanzeige.Invoke()", "No FASTA available.");
             }
+
             Log.Error("Messwertanzeige.Invoke()", "Unsupported method {0} will be ignored.", method);
         }
 
@@ -170,10 +165,12 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 Log.WarningException("StaticMessageServiceDlg.WaitForContinue()", exception);
             }
+
             if (!flag)
             {
                 return alreadyFired;
             }
+
             return true;
         }
 
@@ -202,6 +199,7 @@ namespace BMW.Rheingold.Module.ISTA
                     Log.Error("MesswertanzeigeImpl.Hide()", "Screenmode has no value.");
                 }
             }
+
             ProtocolEnd();
             screenmode = null;
         }
@@ -217,17 +215,18 @@ namespace BMW.Rheingold.Module.ISTA
                     result = int.Parse(match.Value);
                 }
             }
+
             return result;
         }
 
         private void ProtocolValues(bool onlyChangedValues = false)
         {
-            measurementViewProtocoller.CollectMeasuringData(base.Model.MeasuringData, onlyChangedValues);
+            measurementViewProtocoller.CollectMeasuringData(Model.MeasuringData, onlyChangedValues);
         }
 
         private void ProtocolValuesFooter()
         {
-            measurementViewProtocoller.ProtocolValuesFooter(base.Model.MeasuringData);
+            measurementViewProtocoller.ProtocolValuesFooter(Model.MeasuringData);
         }
 
         private void Protocoll()
@@ -243,12 +242,14 @@ namespace BMW.Rheingold.Module.ISTA
                     {
                         ProtocolValues();
                     }
+
                     break;
                 default:
                     if (protokollGesamtZaehler % protocoll == 0)
                     {
                         ProtocolValues();
                     }
+
                     break;
                 case -1:
                 case 0:
@@ -260,9 +261,10 @@ namespace BMW.Rheingold.Module.ISTA
         {
             if (protocoll != 0)
             {
-                measurementViewProtocoller.ProtocolAllValues(titelTextList, meldungstextList, base.Model.MeasuringData, protocoll == -3);
+                measurementViewProtocoller.ProtocolAllValues(titelTextList, meldungstextList, Model.MeasuringData, protocoll == -3);
                 ProtocolValuesFooter();
             }
+
             Log.Info("Messertanzeige_H.ProtocollEnd()", "Meldungsprotocoll: {0}", measurementViewProtocoller.MessageProtocoll);
             Log.Info("Messertanzeige_H.ProtocollEnd()", "Valueprotocoll: {0}", measurementViewProtocoller.ValueProtocoll);
         }
@@ -281,6 +283,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return;
             }
+
             timeOut = (int)inParameters.getParameter("Timeout", 0);
             protocoll = (int)inParameters.getParameter("Protokoll", -1);
             object parameter = inParameters.getParameter("Graph_Min");
@@ -288,74 +291,79 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 try
                 {
-                    base.Model.GraphData.Min = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
+                    Model.GraphData.Min = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
                 }
                 catch (InvalidCastException exception)
                 {
                     Log.ErrorException("Messwertanzeige.Initialize()", exception);
-                    base.Model.GraphData.Min = double.NaN;
+                    Model.GraphData.Min = double.NaN;
                 }
             }
+
             parameter = inParameters.getParameter("Graph_Max");
             if (parameter != null)
             {
                 try
                 {
-                    base.Model.GraphData.Max = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
+                    Model.GraphData.Max = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
                 }
                 catch (InvalidCastException exception2)
                 {
                     Log.ErrorException("Messwertanzeige.Initialize()", exception2);
-                    base.Model.GraphData.Max = double.NaN;
+                    Model.GraphData.Max = double.NaN;
                 }
             }
+
             parameter = inParameters.getParameter("Graph_Min_Limit");
             if (parameter != null)
             {
                 try
                 {
-                    base.Model.GraphData.MinLimit = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
+                    Model.GraphData.MinLimit = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
                 }
                 catch (InvalidCastException exception3)
                 {
                     Log.ErrorException("Messwertanzeige.Initialize()", exception3);
-                    base.Model.GraphData.MinLimit = double.NaN;
+                    Model.GraphData.MinLimit = double.NaN;
                 }
             }
             else
             {
-                base.Model.GraphData.MinLimit = base.Model.GraphData.Min;
+                Model.GraphData.MinLimit = Model.GraphData.Min;
             }
+
             parameter = inParameters.getParameter("Graph_Max_Limit");
             if (parameter != null)
             {
                 try
                 {
-                    base.Model.GraphData.MaxLimit = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
+                    Model.GraphData.MaxLimit = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
                 }
                 catch (InvalidCastException exception4)
                 {
                     Log.ErrorException("Messwertanzeige.Initialize()", exception4);
-                    base.Model.GraphData.MaxLimit = double.NaN;
+                    Model.GraphData.MaxLimit = double.NaN;
                 }
             }
             else
             {
-                base.Model.GraphData.MaxLimit = base.Model.GraphData.Max;
+                Model.GraphData.MaxLimit = Model.GraphData.Max;
             }
+
             parameter = inParameters.getParameter("Graph_Einheit");
             if (parameter != null)
             {
                 try
                 {
-                    base.Model.GraphData.Unit = (string)Convert.ChangeType(parameter, typeof(string), CultureInfo.InvariantCulture);
+                    Model.GraphData.Unit = (string)Convert.ChangeType(parameter, typeof(string), CultureInfo.InvariantCulture);
                 }
                 catch (InvalidCastException exception5)
                 {
                     Log.ErrorException("Messwertanzeige.Initialize()", exception5);
-                    base.Model.GraphData.Unit = string.Empty;
+                    Model.GraphData.Unit = string.Empty;
                 }
             }
+
             parameter = inParameters.getParameter("Nachkommastellen");
             if (parameter != null)
             {
@@ -369,7 +377,8 @@ namespace BMW.Rheingold.Module.ISTA
                     digitsAfterComma = 0;
                 }
             }
-            base.Model.MeasuringData.Clear();
+
+            Model.MeasuringData.Clear();
             ReadMeasurmentValues(inParameters);
             Protocoll();
         }
@@ -381,40 +390,46 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 string name = string.Format(CultureInfo.InvariantCulture, "Graph_{0:00}_Text", i);
                 TextContent textContent = (TextContent)((ITextLocator)inParameters.getParameter(name, TextLocator.Empty)).TextContent;
-                if (base.Model is MesswertanzeigeVerticalModel)
+                if (Model is MesswertanzeigeVerticalModel)
                 {
                     textContent = new TextContent(i.ToString());
                 }
+
                 if (string.IsNullOrEmpty(textContent.PlainText))
                 {
                     name = string.Format(CultureInfo.InvariantCulture, "M{0:00}_Name", i);
                     textContent = (TextContent)((ITextLocator)inParameters.getParameter(name, TextLocator.Empty)).TextContent;
                 }
+
                 IList<LocalizedText> textForUI = textContent.GetTextForUI(logic.Lang);
                 object parameter = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "M{0:00}_Min", i));
                 if (parameter != null)
                 {
                     double min = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
-                    base.Model.GraphData.Min = min;
+                    Model.GraphData.Min = min;
                 }
+
                 parameter = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "M{0:00}_Max", i));
                 if (parameter != null)
                 {
                     double max = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
-                    base.Model.GraphData.Max = max;
+                    Model.GraphData.Max = max;
                 }
+
                 parameter = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "M{0:00}_Limit_Min", i));
                 if (parameter != null)
                 {
-                    double? num = (double?)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
-                    base.Model.GraphData.MinLimit = num ?? double.NaN;
+                    double? num = (double? )Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
+                    Model.GraphData.MinLimit = num ?? double.NaN;
                 }
+
                 parameter = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "M{0:00}_Limit_Max", i));
                 if (parameter != null)
                 {
-                    double? num2 = (double?)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
-                    base.Model.GraphData.MaxLimit = num2 ?? double.NaN;
+                    double? num2 = (double? )Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
+                    Model.GraphData.MaxLimit = num2 ?? double.NaN;
                 }
+
                 object parameter2 = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "Graph_{0:00}_Wert", i), 0.0);
                 double value;
                 try
@@ -426,42 +441,47 @@ namespace BMW.Rheingold.Module.ISTA
                     Log.Error("Messwertanzeige.ReadMeasurmentValues()", "Failed to convert \"{0}\" to double. Using value 0 instead. {1}", parameter2, ex.ToString());
                     value = 0.0;
                 }
+
                 parameter = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "M{0:00}_Wert", i));
                 if (parameter != null)
                 {
                     value = (double)Convert.ChangeType(parameter, typeof(double), CultureInfo.InvariantCulture);
                 }
+
                 parameter = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "M{0:00}_Einheit", i));
                 if (parameter != null)
                 {
                     ITextLocator textLocator = (ITextLocator)parameter;
-                    base.Model.GraphData.Unit = textLocator.TextContent.PlainText;
+                    Model.GraphData.Unit = textLocator.TextContent.PlainText;
                 }
                 else
                 {
                     ITextLocator textLocator = TextLocator.Empty;
                 }
+
                 parameter = inParameters.getParameter(string.Format(CultureInfo.InvariantCulture, "M{0:00}_Nachkomma", i));
                 if (parameter != null)
                 {
                     int num3 = (int)Convert.ChangeType(parameter, typeof(int), CultureInfo.InvariantCulture);
                     digitsAfterComma = num3;
                 }
-                MeasuringDisplayData measuringDisplayData = base.Model.MeasuringData.FirstOrDefault((MeasuringDisplayData item) => item.Id == i);
+
+                MeasuringDisplayData measuringDisplayData = Model.MeasuringData.FirstOrDefault((MeasuringDisplayData item) => item.Id == i);
                 if (measuringDisplayData == null)
                 {
                     measuringDisplayData = new MeasuringDisplayData(i);
-                    base.Model.MeasuringData.Add(measuringDisplayData);
+                    Model.MeasuringData.Add(measuringDisplayData);
                 }
+
                 measuringDisplayData.GraphTextList = textForUI;
                 measuringDisplayData.GraphTextContent = textContent;
                 measuringDisplayData.GraphText = ((textForUI != null && textForUI.Any()) ? textForUI[0].TextItem : null);
                 measuringDisplayData.AmountOfDigitsAfterCommata = digitsAfterComma;
-                measuringDisplayData.Unit = base.Model.GraphData.Unit;
-                measuringDisplayData.Max = base.Model.GraphData.Max;
-                measuringDisplayData.Min = base.Model.GraphData.Min;
-                measuringDisplayData.MaxLimit = base.Model.GraphData.MaxLimit;
-                measuringDisplayData.MinLimit = base.Model.GraphData.MinLimit;
+                measuringDisplayData.Unit = Model.GraphData.Unit;
+                measuringDisplayData.Max = Model.GraphData.Max;
+                measuringDisplayData.Min = Model.GraphData.Min;
+                measuringDisplayData.MaxLimit = Model.GraphData.MaxLimit;
+                measuringDisplayData.MinLimit = Model.GraphData.MinLimit;
                 measuringDisplayData.Value = value;
             }
         }

@@ -12,46 +12,34 @@ namespace BMW.Rheingold.Module.ISTA
     internal class MeasurementViewProtocoller
     {
         private List<LocalizedText> protocollMeldung;
-
         private List<LocalizedText> protocollTitel;
-
         private List<LocalizedText> protocollWert;
-
         private readonly Dictionary<string, StringBuilder> journalMeldung;
-
         private readonly Dictionary<string, StringBuilder> journalTitel;
-
         private readonly Dictionary<string, StringBuilder> journalWert;
-
         private readonly int protokollZeilenMaximal;
-
         private readonly List<IEnumerable<MeasuringDisplayMetaData>> allMeasuringData;
-
         private readonly IDictionary<string, ITextLocator> protocolText;
-
         private readonly IList<string> lang;
-
         public IList<LocalizedText> MessageProtocoll => protocollMeldung;
-
         public IList<LocalizedText> ValueProtocoll => protocollWert;
-
         public IList<LocalizedText> Title => new List<LocalizedText>(journalTitel.Select((KeyValuePair<string, StringBuilder> x) => new LocalizedText(x.Value.ToString(), x.Key)));
 
         public MeasurementViewProtocoller(IDictionary<string, ITextLocator> protocolText, IList<string> lang)
         {
             this.lang = lang;
             journalMeldung = new Dictionary<string, StringBuilder>();
-            this.lang.ForEach(delegate (string x)
+            this.lang.ForEach((string x) =>
             {
                 journalMeldung.Add(x, new StringBuilder());
             });
             journalTitel = new Dictionary<string, StringBuilder>();
-            this.lang.ForEach(delegate (string x)
+            this.lang.ForEach((string x) =>
             {
                 journalTitel.Add(x, new StringBuilder());
             });
             journalWert = new Dictionary<string, StringBuilder>();
-            this.lang.ForEach(delegate (string x)
+            this.lang.ForEach((string x) =>
             {
                 journalWert.Add(x, new StringBuilder());
             });
@@ -68,7 +56,7 @@ namespace BMW.Rheingold.Module.ISTA
         {
             try
             {
-                lang.ForEach(delegate (string x)
+                lang.ForEach((string x) =>
                 {
                     journal[x].Append(locText.GetTextForUI(lang).FirstOrDefault((LocalizedText y) => y.Language == x));
                 });
@@ -110,6 +98,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 ProtocolUnit(measuringDatum.Unit, journalContent);
             }
+
             journalContent.Append("</spe:ROW>");
         }
 
@@ -136,6 +125,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 ProtocolHeader(measuringDatum.Content, journalContent);
             }
+
             journalContent.Append("</spe:HEADROW></spe:THEAD><spe:TBODY>");
         }
 
@@ -157,6 +147,7 @@ namespace BMW.Rheingold.Module.ISTA
                 ProtocolValue(measuringDatum.Content.Value, journalContent);
                 measuringDatum.Content.ResetChangedFlag();
             }
+
             journalContent.Append("</spe:ROW>");
         }
 
@@ -166,11 +157,13 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return;
             }
+
             foreach (KeyValuePair<string, StringBuilder> item in journalWert)
             {
                 ProtocolUnit(measuringData, item.Value);
                 item.Value.Append("</spe:TBODY></spe:TGROUP></spe:TABLE></spe:TEXTITEM>");
             }
+
             CreateMessageJournal();
             TextContent textContent = new TextContent(journalWert.Select((KeyValuePair<string, StringBuilder> x) => new LocalizedText(x.Value.ToString(), x.Key)).ToList());
             protocollWert = textContent.GetTextForUI(lang).ToList();
@@ -188,6 +181,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 ProtocolValueHeader(allMeasuringData.First(), journalContent);
             }
+
             foreach (IEnumerable<MeasuringDisplayMetaData> allMeasuringDatum in allMeasuringData)
             {
                 ProtocolValues(allMeasuringDatum, journalContent);
@@ -206,9 +200,9 @@ namespace BMW.Rheingold.Module.ISTA
 
         private void SetMeasuringDataAsJournaled()
         {
-            allMeasuringData.ForEach(delegate (IEnumerable<MeasuringDisplayMetaData> x)
+            allMeasuringData.ForEach((IEnumerable<MeasuringDisplayMetaData> x) =>
             {
-                x.ForEach(delegate (MeasuringDisplayMetaData y)
+                x.ForEach((MeasuringDisplayMetaData y) =>
                 {
                     y.Content.ResetChangedFlag();
                 });
@@ -222,6 +216,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 ProtocolAllValues(titelTextList, meldungstextList, item.Value);
             }
+
             SetMeasuringDataAsJournaled();
         }
 
@@ -231,6 +226,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 allMeasuringData.Remove(allMeasuringData.First());
             }
+
             List<MeasuringDisplayMetaData> list = new List<MeasuringDisplayMetaData>();
             if (measuringData.Any((MeasuringDisplayData x) => !onlyChangedValues || x.IsChanged))
             {
@@ -241,6 +237,7 @@ namespace BMW.Rheingold.Module.ISTA
                     measuringDatum.ResetChangedFlag();
                 }
             }
+
             if (list.Any())
             {
                 allMeasuringData.Add(list);
@@ -253,6 +250,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return protocollMeldung.FirstOrDefault().TextItem;
             }
+
             return string.Empty;
         }
     }

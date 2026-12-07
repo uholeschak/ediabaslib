@@ -14,40 +14,31 @@ namespace BMW.Rheingold.Module.ISTA
     {
         [DataMember]
         private int afterCommata;
-
         [DataMember]
         private bool dirty;
-
         [DataMember]
         private string graphText;
-
         [DataMember]
         private string unit;
-
         [DataMember]
         private double value;
-
         [DataMember]
         private double minLimit;
-
         [DataMember]
         private double min;
-
         [DataMember]
         private double max;
-
         [DataMember]
         private double maxLimit;
-
         [DataMember]
         private readonly int id;
-
         public int AmountOfDigitsAfterCommata
         {
             get
             {
                 return afterCommata;
             }
+
             set
             {
                 int num = Math.Min(value, GetMaxAmountOfDigitsAfterComma());
@@ -65,6 +56,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return graphText;
             }
+
             set
             {
                 if (!object.Equals(graphText, value))
@@ -76,7 +68,6 @@ namespace BMW.Rheingold.Module.ISTA
         }
 
         public int Id => id;
-
         public bool IsChanged => dirty;
 
         public double Max
@@ -85,6 +76,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return max;
             }
+
             set
             {
                 if (!object.Equals(max, value))
@@ -101,6 +93,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return maxLimit;
             }
+
             set
             {
                 if (!object.Equals(maxLimit, value))
@@ -117,6 +110,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return min;
             }
+
             set
             {
                 if (!object.Equals(min, value))
@@ -133,6 +127,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return minLimit;
             }
+
             set
             {
                 if (!object.Equals(minLimit, value))
@@ -149,6 +144,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return unit;
             }
+
             set
             {
                 if (!object.Equals(unit, value))
@@ -165,6 +161,7 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return value;
             }
+
             set
             {
                 if (!object.Equals(this.value, value))
@@ -177,14 +174,12 @@ namespace BMW.Rheingold.Module.ISTA
         }
 
         public IList<LocalizedText> GraphTextList { get; set; }
-
         public TextContent GraphTextContent { get; set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public MeasuringDisplayData(int id)
@@ -213,14 +208,17 @@ namespace BMW.Rheingold.Module.ISTA
             {
                 return 3;
             }
+
             if (Value < 100.0)
             {
                 return 2;
             }
+
             if (Value < 1000.0)
             {
                 return 1;
             }
+
             return 0;
         }
 
