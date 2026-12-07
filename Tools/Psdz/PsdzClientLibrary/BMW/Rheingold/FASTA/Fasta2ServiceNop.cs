@@ -74,6 +74,11 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.AddButtonPressedEvent()", "Not implemented.");
         }
 
+        public void AddConnectionEvent(BMW.Rheingold.CoreFramework.Contracts.FASTA.DeviceType deviceType, string deviceIdent, string statusChange, string newStatus, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.AddConnectionEvent()", "Not implemented.");
+        }
+
         public void AddDocument(DateTime start, DateTime end, IList<InfoObject> documentInfos, IList<string> lang, LayoutGroup layoutGroup, bool addContent = false)
         {
             Log.Debug("Fasta2ServiceNop.AddDocument()", "Not operation executed.");

@@ -57,7 +57,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
 
         void AddException(string description, string errorCode, string errorLocation, string snapshot, LayoutGroup layoutGroup);
 
-        //void AddConnectionEvent(DeviceType deviceType, string deviceIdent, string statusChange, string newStatus, LayoutGroup layoutGroup);
+        void AddConnectionEvent(DeviceType deviceType, string deviceIdent, string statusChange, string newStatus, LayoutGroup layoutGroup);
 
         void AddButtonPressedEvent(IList<LocalizedText> buttonText, string maskName, string maskIdent, LayoutGroup layoutGroup);
 

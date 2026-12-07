@@ -175,6 +175,10 @@ namespace BMW.Rheingold.FASTA.Model
         {
         }
 
+        public void AddConnectionEvent(BMW.Rheingold.CoreFramework.Contracts.FASTA.DeviceType deviceType, string deviceIdent, string statusChange, string newStatus, LayoutGroup layouGroup)
+        {
+        }
+
         public void AddButtonPressedEvent(IList<LocalizedText> buttonText, string maskName, string maskIdent, LayoutGroup layouGroup)
         {
         }
