@@ -213,6 +213,10 @@ namespace BMW.Rheingold.FASTA.Model
             return value;
         }
 
+        public void AddVehicleTest(DateTime startTime, DateTime endTime, KindOfVehicleTestType type, IVehicle vehicle, bool filterRelevantOnly, LayoutGroup layoutGroup)
+        {
+        }
+
         public IAction<IUiDiagnosisCode> CreateAndAddUiDiagnosis(LayoutGroup layoutGroup)
         {
             return null;

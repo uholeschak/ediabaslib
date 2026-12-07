@@ -62,6 +62,7 @@ namespace BMW.Rheingold.FASTA
         {
             Log.Debug("Fasta2ServiceNop.AddAddedEcu()", "Not implemented.");
         }
+
         public void AddBatteryAlertEvent(string upperThreshold, string actualLevel, string lowerThreshold, BatteryAlertSeverity? severity)
         {
             Log.Debug("Fasta2ServiceNop.AddBatteryAlertEvent()", "Not implemented.");
@@ -158,6 +159,11 @@ namespace BMW.Rheingold.FASTA
         public void AddUiObjectDisplay(string objectType, string id, string selectedElement, string selectedElementType, LayoutGroup layoutGroup)
         {
             Log.Debug("Fasta2ServiceNop.AddUiObjectDisplay()", "Not operation executed.");
+        }
+
+        public void AddVehicleTest(DateTime startTime, DateTime endTime, KindOfVehicleTestType type, IVehicle vehicle, bool filterRelevantOnly, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.AddVehicleTest()", "Not operation executed.");
         }
 
         public void Connect(IVciDevice device)
