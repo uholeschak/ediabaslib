@@ -11,6 +11,7 @@ using PsdzClient;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using BMW.Rheingold.CoreFramework.Contracts.Programming;
 
 #pragma warning disable CS0649
 namespace BMW.Rheingold.FASTA.Model
@@ -250,6 +251,11 @@ namespace BMW.Rheingold.FASTA.Model
         public IBoolResultObject AddTechnicalActionResultToProtocoll(string taNummer, string taBezeichnung, IList<string> mindestIStufens, bool abArbeitungsstatus, string diagnosisCodeTitle, string diagnoseCodes)
         {
             return new BoolResultObject();
+        }
+
+        public IAction<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CreateAndAddTherapyPlanExecution(DateTime startTimeTP, DateTime endTimeTP, string reason, ITherapyPlanReport report)
+        {
+            return null;
         }
 
         public IMethodCall AddMethodCall(string name, IDictionary<string, string> parameter, DateTime? startTime = null)
