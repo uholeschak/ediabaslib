@@ -12,6 +12,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using BMW.Rheingold.CoreFramework.LicenseManagement;
+using BMW.Rheingold.CoreFramework.SessionController;
 
 namespace BMW.Rheingold.Programming.Helpers
 {

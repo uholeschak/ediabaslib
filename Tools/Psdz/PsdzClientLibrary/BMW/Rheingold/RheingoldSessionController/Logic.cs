@@ -27,6 +27,7 @@ using BMW.Rheingold.CoreFramework.ImportantLogging;
 using BMW.Rheingold.CoreFramework.Interaction;
 using BMW.Rheingold.CoreFramework.Localization;
 using BMW.Rheingold.CoreFramework.Metrics;
+using BMW.Rheingold.CoreFramework.SessionController;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
 
 #pragma warning disable CS0649, CS0618, CS0169
@@ -194,7 +195,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         //public IInfoObjectFactory Factory { get; internal set; }
 
-        //public VersionInformation VersionInfo { get; }
+        public VersionInformation VersionInfo { get; }
 
         public ISWTProcessor SWTProcessor => swtProcessor;
 

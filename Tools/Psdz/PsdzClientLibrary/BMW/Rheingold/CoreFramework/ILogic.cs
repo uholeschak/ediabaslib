@@ -10,6 +10,7 @@ using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
+using BMW.Rheingold.CoreFramework.SessionController;
 using PsdzClient;
 
 namespace BMW.Rheingold.CoreFramework
@@ -41,7 +42,7 @@ namespace BMW.Rheingold.CoreFramework
 
         IDiagnosticsBusinessData DiagnosticsBusinessData { get; }
 
-        //VersionInformation VersionInfo { get; }
+        VersionInformation VersionInfo { get; }
 
         DateTime OperationStartTime { get; }
 
