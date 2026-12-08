@@ -8,6 +8,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 
+#pragma warning disable CS0618
 namespace BMW.Rheingold.FASTA.Model
 {
     internal class ProgramingAction : FastaProtocoler, IProgramingAction, IProtocolTransaction

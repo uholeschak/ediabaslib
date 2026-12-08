@@ -6,7 +6,6 @@ using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
 using BMW.Rheingold.CoreFramework.Utility;
 using BMW.Rheingold.FASTA.Scheme2;
-using BMW.Rheingold.InfoProvider.HDD.HDDLookup;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,6 +15,7 @@ using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.UnitConverter;
 using BMW.Rheingold.FASTA.Model;
 
+#pragma warning disable CS0218, CS0219
 namespace BMW.Rheingold.FASTA
 {
     public abstract class FastaProtocoler
