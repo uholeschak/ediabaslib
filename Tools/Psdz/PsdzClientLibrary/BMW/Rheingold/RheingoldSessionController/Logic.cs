@@ -211,7 +211,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             }
         }
 
-        //public IGlobalSettingsObject GlobalSettings { get; }
+        public IGlobalSettingsObject GlobalSettings { get; }
 
         public bool IsVehicleConnectionTSOnline { get; set; }
 

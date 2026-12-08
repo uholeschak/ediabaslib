@@ -44,10 +44,10 @@ namespace BMW.Rheingold.Programming.Helpers
                 int fileMinorPart = versionInfo.FileMinorPart;
                 int productBuildPart = versionInfo.ProductBuildPart;
                 int productPrivatePart = versionInfo.ProductPrivatePart;
-                //[-] string format = "{0}.{1:00}.{2:00}.{3}";
+                string format = "{0}.{1:00}.{2:00}.{3}";
                 //[-] return new VersionInformation(string.Format(CultureInfo.InvariantCulture, format, fileMajorPart, fileMinorPart, productBuildPart, productPrivatePart), ConfigSettings.GetIstaConfigString("ProductVersion", null), ConfigSettings.GetIstaConfigString("DataVersion", null), ConfigSettings.GetIstaConfigString("MainProductVersion", null), ConfigSettings.GetIstaConfigString("SWIData", null), DatabaseProviderFactory.Instance, ConfigSettings.GetIstaConfigString("SWIVersionQueue", null)).FastaSystemVersion;
-                //[+] return "versionInformation";
-                return "versionInformation";
+                //[+] format;
+                return format;
             }
             catch (Exception exception)
             {

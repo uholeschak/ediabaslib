@@ -38,7 +38,7 @@ namespace BMW.Rheingold.CoreFramework
 
         bool ZgwRepairDetected { get; set; }
 
-        //IGlobalSettingsObject GlobalSettings { get; }
+        IGlobalSettingsObject GlobalSettings { get; }
 
         IDiagnosticsBusinessData DiagnosticsBusinessData { get; }
 
