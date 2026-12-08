@@ -1485,6 +1485,8 @@ namespace PsdzClient
         private ObservableCollection<FaultCodeRelevance> _faultCodeRelevanceCache = new ObservableCollection<FaultCodeRelevance>();
         private ICollection<XEP_COMBINEDFAULTS> cacheXepCombinedFaults;
 
+        public DatabaseType DatabaseAccessType => DatabaseType.SQLite;
+        public IEnumerable<IDatabaseInformationObject> DatabaseMetaData => GetDatabaseInformation();
         public string DatabasePath => _databasePath;
         public string DatabaseExtractPath => _databaseExtractPath;
         public string TestModulePath => _testModulePath;
@@ -7189,6 +7191,11 @@ WHERE rde.PROGRAM_ACTION = 'T' AND rde.DIAGCODE = @diagCode";
             {
                 return faultCodeRelevance.FaultAvailableNumbers;
             }
+            return null;
+        }
+
+        IEnumerable<IDatabaseInformationObject> GetDatabaseInformation()
+        {
             return null;
         }
 

@@ -12,11 +12,16 @@ using BMW.Rheingold.FASTA.Model;
 using PsdzClient;
 using System;
 using System.Collections.Generic;
+using System.Xml;
+using BMW.Rheingold.CoreFramework.ExecutionBreak;
+using BMW.Rheingold.CoreFramework.Operation;
+using BMW.Rheingold.CoreFramework.Print;
+using BMW.Rheingold.CoreFramework.SessionController;
+using BMW.Rheingold.FASTA.Scheme2;
 
 namespace BMW.Rheingold.FASTA
 {
-    [PreserveSource(Hint = "Dummy class", SuppressWarning = true)]
-    public class Fasta2ServiceNop : IFasta2Service, IProtocolBasic, IProtocolBasicBase, IFastaGroupingBase, IFastaGrouping
+    public class Fasta2ServiceNop : IFasta2Service, IFastaSubGroup, IProtocolBasic, IProtocolBasicBase, IFastaGroupingBase, IFastaGrouping, ICyclicJournalizeGroupable
     {
         public IAction<IObjectCalculation> CurrentTestPlan { get; set; }
 
@@ -67,12 +72,6 @@ namespace BMW.Rheingold.FASTA
         public void AddBatteryAlertEvent(string upperThreshold, string actualLevel, string lowerThreshold, BatteryAlertSeverity? severity)
         {
             Log.Debug("Fasta2ServiceNop.AddBatteryAlertEvent()", "Not implemented.");
-        }
-
-        public virtual bool AddMeasuringAction(DateTime start, DateTime end, ActionResult result, string measuredVariable, string actualValue, string actualValueUnit, string desiredValue, string desiredValueUnit, string adaption, string signalName, string deviceIdentification, IList<string> lang)
-        {
-            Log.Debug("Fasta2ServiceNop.AddMeasuringAction()", "Not operation executed.");
-            return false;
         }
 
         public void AddButtonPressedEvent(IList<LocalizedText> buttonText, string maskName, string maskIdent, LayoutGroup layoutGroup)
@@ -135,9 +134,19 @@ namespace BMW.Rheingold.FASTA
             Log.Debug(Log.CurrentMethod(), "Not implemented");
         }
 
+        public virtual bool AddMeasuringAction(DateTime start, DateTime end, ActionResult result, string measuredVariable, string actualValue, string actualValueUnit, string desiredValue, string desiredValueUnit, string adaption, string signalName, string deviceIdentification, IList<string> lang)
+        {
+            Log.Debug("Fasta2ServiceNop.AddMeasuringAction()", "Not operation executed.");
+            return false;
+        }
+
         public IMethodCall AddMethodCall(string name, IDictionary<string, string> parameter = null, DateTime? startTime = null)
         {
-            throw new NotImplementedException();
+            Log.Debug("Fasta2ServiceNop.AddMethodCall()", "Not implemented.");
+            return new MethodCall(new ActionType
+            {
+                Item = new MethodCallType()
+            });
         }
 
         public void AddPowerSupplyEvent(string actualPowerSupply)
@@ -149,6 +158,11 @@ namespace BMW.Rheingold.FASTA
         {
             Log.Debug("Fasta2ServiceNop.AddServiceCode()", "Not operation executed.");
             return false;
+        }
+
+        public void AddSwtDeactivation(IEnumerable<SwtDeactivation> swtDeactivationData, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.AddSwtDeactivation()", "Not implemented.");
         }
 
         public string AddTestPlanFaultPattern(string actionId, string structureNodeName, string code, string vfcLocationType, string vfcLocationCode, string layoutGroup)
@@ -165,6 +179,16 @@ namespace BMW.Rheingold.FASTA
         public void AddVehicleTest(DateTime startTime, DateTime endTime, KindOfVehicleTestType type, IVehicle vehicle, bool filterRelevantOnly, LayoutGroup layoutGroup)
         {
             Log.Debug("Fasta2ServiceNop.AddVehicleTest()", "Not operation executed.");
+        }
+
+        public void BeginSession(IdentificationLevel idLev, VersionInformation vi, string langMarket)
+        {
+            Log.Debug("Fasta2ServiceNop.BeginSession()", "Not operation executed.");
+        }
+
+        public void CheckCyclicRestriction(IFastaSubGroup subgroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CheckCyclicRestriction()", "Not implemented.");
         }
 
         public void Connect(IVciDevice device)
@@ -242,6 +266,11 @@ namespace BMW.Rheingold.FASTA
             };
         }
 
+        public void CreateAndAddVoChange(DateTime startTime, ITherapyPlanReport therapyPlanReport, string faCurrent, string faTarget, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateAndAddVoChange()", "Not implemented.");
+        }
+
         public IAction<IEcuCommunication> CreateEcuCommunication(string ecuName, IEnumerable<IEcuJob> ecuJobs, bool doFastaRelevantFiltering, LayoutGroup layoutGroup)
         {
             Log.Debug("Fasta2ServiceNop.CreateEcuCommunication()", "Not implemented.");
@@ -260,9 +289,31 @@ namespace BMW.Rheingold.FASTA
             };
         }
 
+        public IFastaSubGroup CreateSubGroup(BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType goupType, string title, decimal textId, string layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateSubGroup()", "Not operation executed.");
+            return new Fasta2ServiceNop();
+        }
+
         public IFastaGrouping CreateSubGroup(BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType groupingType, IList<LocalizedText> subgroupTitleList)
         {
-            throw new NotImplementedException();
+            switch (groupingType)
+            {
+                case BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType.Testmodul:
+                    return new TestModuleNop();
+                case BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType.Servicefunktion:
+                case BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType.Sonstige:
+                    return new Fasta2ServiceNop();
+                case BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType.Ablaufschritt:
+                    Log.Debug("Fasta2ServiceNop.CreateSubGroup()", "Groupingtype '{0}' not supported.", groupingType);
+                    return new ModuleStepNop();
+                case BMW.Rheingold.CoreFramework.Contracts.FASTA.GroupingType.Unterablauf:
+                    Log.Debug("Fasta2ServiceNop.CreateSubGroup()", "Groupingtype '{0}' not supported.", groupingType);
+                    return new SubModuleNop();
+                default:
+                    Log.Debug("Fasta2ServiceNop.CreateSubGroup()", "Groupingtype '{0}' not supported.", groupingType);
+                    return null;
+            }
         }
 
         public IAction<IUiDialog> CreateUiDialog(string type, LayoutGroup layoutGroup, string methodName = null)
@@ -272,6 +323,11 @@ namespace BMW.Rheingold.FASTA
             {
                 SpecialAction = new UiDialogNop()
             };
+        }
+
+        public bool CyclicJournalizeGroupingComparer(ICyclicJournalizeGroupable obj)
+        {
+            return Equals(obj);
         }
 
         public int CyclicJournalizeHashCode()
@@ -290,6 +346,11 @@ namespace BMW.Rheingold.FASTA
             return string.Empty;
         }
 
+        public void FillTherapyPlanExecution(string therapyPlanId, StateTypeOfTherapyPlan? stateType, TypeOfTherapyPlan? planType, string basedOnTherapyPlanId, ActionResult result, IEnumerable<ITherapyPlanEntry> therapyPlanEntries, ITherapyPlanReport report, IList<string> lang, IList<SecureFeatureData> sfaTarget = null, IList<SecureFeatureData> sfaCurrent = null, IEnumerable<EnablingCodeData> enablingCodes = null)
+        {
+            CurrentTherapyPlanExecution.SpecialAction.Init(therapyPlanId, stateType, planType, null, basedOnTherapyPlanId, null, null);
+        }
+
         public void HandOverData()
         {
             Log.Debug("Fasta2ServiceNop.HandOverData()", "Not operation executed.");
@@ -298,6 +359,11 @@ namespace BMW.Rheingold.FASTA
         public void InitializeOnlinePatchIfNeeded()
         {
             Log.Debug("Fasta2ServiceNop.InitializeOnlinePatchIfNeeded()", "Not operation executed.");
+        }
+
+        public void JournalizeTestplan(DateTime start, DateTime end, TestPlanType testplan)
+        {
+            Log.Debug("Fasta2ServiceNop.ProtocolTestplanIfNecessary()", "Not implemented.");
         }
 
         public void ProtocolDialog(DateTime start, string dialog, IList<LocalizedText> titleTextList, IList<LocalizedText> messageTextList, string[] buttonId, string buttonPressed, LayoutGroup layoutGroup, IList<LocalizedText> answerList = null, bool display = true)
@@ -325,6 +391,11 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.ProtocolRsuStartFailed()", "Not operation executed.");
         }
 
+        public void RemoveIfDouble(IFastaSubGroup subgroup)
+        {
+            Log.Debug("Fasta2ServiceNop.RemoveIfDouble()", "Not implemented.");
+        }
+
         public void ResetCyclicJournalize()
         {
             Log.Debug("Fasta2ServiceNop.ResetCyclicCounter()", "Not implemented.");
@@ -336,7 +407,24 @@ namespace BMW.Rheingold.FASTA
             return null;
         }
 
+        public string SaveFstdat(KindOfVehicleTestType type, DateTime startTime, DateTime endTime, Vehicle vehicle, IEnumerable<IEcuJob> ecuJobList, IDictionary<IEcu, IEnumerable<IEcuJob>> missingEcusToEcujobs, bool filterRelevantOnly, string istaCaseId)
+        {
+            Log.Debug("Fasta2ServiceNop.SaveFstdat()", "Not operation executed.");
+            return null;
+        }
+
+        public XmlDocument Serialize()
+        {
+            Log.Debug("Fasta2ServiceNop.Serialize()", "Not implemented.");
+            return new XmlDocument();
+        }
+
         public void SetStatus(IList<LocalizedText> statusNameList, IList<LocalizedText> statusValueList)
+        {
+            Log.Debug("Fasta2ServiceNop.SetStatus()", "Not implemented.");
+        }
+
+        public void SetStatus(IEnumerable<JobResultData> jobResults)
         {
             Log.Debug("Fasta2ServiceNop.SetStatus()", "Not implemented.");
         }
@@ -346,7 +434,17 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.SetTitle()", "Not implemented.");
         }
 
+        public void UpdateProtocolTypeItemToPerformed(ITherapyPlanEntry entry)
+        {
+            throw new NotImplementedException();
+        }
+
         public void UpdateSessionHeader(Vehicle vecInfo)
+        {
+            Log.Debug("Fasta2ServiceNop.UpdateSessionHeader()", "Not implemented.");
+        }
+
+        public void UpdateSessionHeader(VehicleTestResult vehicleTestResult)
         {
             Log.Debug("Fasta2ServiceNop.UpdateSessionHeader()", "Not implemented.");
         }
@@ -356,10 +454,25 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.UpdateSessionHeader()", "Not implemented.");
         }
 
+        public void UpdateSessionHeader(FastaExecutionBreak fastaExecutionBreak)
+        {
+            Log.Debug("Fasta2ServiceNop.UpdateSessionHeader()", "Not implemented.");
+        }
+
         public void WriteLoopEntriesToLog(bool verboseLoop)
         {
             Log.Debug("Fasta2ServiceNop.WriteLoopEntriesToLog()", "Not implemented.");
         }
+
+        public void ProtocolPrintouts(IEnumerable<PrintServiceCode> values)
+        {
+            Log.Debug(Log.CurrentMethod(), "Not implemented");
+        }
+
+        public void ProtocolBackendCalls(Dictionary<BackendServiceType, HeaderTypeSessionInfoBackendRequestListBackendRequest> values)
+        {
+        }
+
         public object AddMultiLanguageEFuseInfoTable(string infoTitle, Dictionary<string, TableData> multiLanguageData, DateTime now)
         {
             Log.Debug(Log.CurrentMethod(), "Not implemented");
