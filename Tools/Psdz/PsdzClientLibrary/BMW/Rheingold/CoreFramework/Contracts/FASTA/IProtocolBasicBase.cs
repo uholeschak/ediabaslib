@@ -73,7 +73,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
 
         void AddVehicleTest(DateTime startTime, DateTime endTime, KindOfVehicleTestType type, IVehicle vehicle, bool filterRelevantOnly, LayoutGroup layoutGroup);
 
-        //IAction<IObjectCalculation> CreateAndAddObjectCalculation(ObjectCalculationObjectType objectType, LayoutGroup layoutGroup);
+        IAction<IObjectCalculation> CreateAndAddObjectCalculation(ObjectCalculationObjectType objectType, LayoutGroup layoutGroup);
 
         //IAction<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CreateAndAddTherapyPlanExecution(DateTime startTimeTP, DateTime endTimeTP, string reason, ITherapyPlanReport report);
 

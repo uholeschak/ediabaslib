@@ -194,6 +194,18 @@ namespace BMW.Rheingold.FASTA
             Log.Debug("Fasta2ServiceNop.CreateAndAddEcuCommunications()", "Not implemented.");
         }
 
+        public IAction<IObjectCalculation> CreateAndAddObjectCalculation(ObjectCalculationObjectType objectType, LayoutGroup layoutGroup)
+        {
+            Log.Debug("Fasta2ServiceNop.CreateAndAddObjectCalculation()", "Not operation executed.");
+            ActionNop<IObjectCalculation> actionNop = new ActionNop<IObjectCalculation>();
+            actionNop.SpecialAction = new ObjectCalculationNop();
+            if (objectType == ObjectCalculationObjectType.Massnahmenplanberechnung)
+            {
+                CurrentTherapyPlanCalculation = actionNop;
+            }
+            return actionNop;
+        }
+
         public IAction<IUiDiagnosisCode> CreateAndAddUiDiagnosis(LayoutGroup layoutGroup)
         {
             Log.Debug("Fasta2ServiceNop.CreateAndAddUiDiagnosis()", "Not operation executed.");

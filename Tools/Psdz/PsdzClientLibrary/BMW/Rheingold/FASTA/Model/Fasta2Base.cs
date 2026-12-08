@@ -6,6 +6,7 @@ using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using BMW.Rheingold.CoreFramework.TableDataHelper;
+using BMW.Rheingold.Module.ISTA;
 using PsdzClient;
 using System;
 using System.Collections.Generic;
@@ -218,6 +219,11 @@ namespace BMW.Rheingold.FASTA.Model
         }
 
         public IAction<IUiDiagnosisCode> CreateAndAddUiDiagnosis(LayoutGroup layoutGroup)
+        {
+            return null;
+        }
+
+        public IAction<IObjectCalculation> CreateAndAddObjectCalculation(ObjectCalculationObjectType objectType, LayoutGroup layoutGroup)
         {
             return null;
         }
