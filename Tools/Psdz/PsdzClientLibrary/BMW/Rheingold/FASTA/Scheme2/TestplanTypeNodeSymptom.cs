@@ -13,21 +13,17 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TestplanTypeNodeSymptom : EcuIdentShortType, INotifyPropertyChanged
     {
         private string errorCodeField;
-
         private ObservableCollection<TestplanTypeNodeSymptomDescription> descriptionField;
-
         private string idField;
-
         private bool wasSelectedForIndTestplanCalculationField;
-
         private bool wasSelectedForIndTestplanCalculationFieldSpecified;
-
         public string ErrorCode
         {
             get
             {
                 return errorCodeField;
             }
+
             set
             {
                 if (errorCodeField != null)
@@ -53,6 +49,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return descriptionField;
             }
+
             set
             {
                 if (descriptionField != null)
@@ -77,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return idField;
             }
+
             set
             {
                 if (idField != null)
@@ -102,6 +100,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return wasSelectedForIndTestplanCalculationField;
             }
+
             set
             {
                 if (!wasSelectedForIndTestplanCalculationField.Equals(value))
@@ -119,6 +118,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return wasSelectedForIndTestplanCalculationFieldSpecified;
             }
+
             set
             {
                 if (!wasSelectedForIndTestplanCalculationFieldSpecified.Equals(value))
@@ -130,7 +130,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public TestplanTypeNodeSymptom()
         {
             descriptionField = new ObservableCollection<TestplanTypeNodeSymptomDescription>();
@@ -138,7 +137,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

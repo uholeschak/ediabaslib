@@ -12,11 +12,8 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EnablingCodeStatusType : EnablingCodeType, INotifyPropertyChanged
     {
         private string vinField;
-
         private string statusHexField;
-
         private string statusField;
-
         [XmlAttribute]
         public string Vin
         {
@@ -24,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vinField;
             }
+
             set
             {
                 if (vinField != null)
@@ -49,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return statusHexField;
             }
+
             set
             {
                 if (statusHexField != null)
@@ -74,6 +73,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return statusField;
             }
+
             set
             {
                 if (statusField != null)
@@ -93,10 +93,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

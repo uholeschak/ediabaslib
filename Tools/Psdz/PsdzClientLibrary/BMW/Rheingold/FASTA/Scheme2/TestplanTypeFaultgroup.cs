@@ -13,9 +13,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TestplanTypeFaultgroup : INotifyPropertyChanged
     {
         private ObservableCollection<TestplanTypeFaultgroupFaultGroupDescription> faultGroupDescriptionField;
-
         private bool isActiveField;
-
         [XmlElement("FaultGroupDescription")]
         public ObservableCollection<TestplanTypeFaultgroupFaultGroupDescription> FaultGroupDescription
         {
@@ -23,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultGroupDescriptionField;
             }
+
             set
             {
                 if (faultGroupDescriptionField != null)
@@ -48,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return isActiveField;
             }
+
             set
             {
                 if (!isActiveField.Equals(value))
@@ -59,7 +59,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TestplanTypeFaultgroup()
         {
             faultGroupDescriptionField = new ObservableCollection<TestplanTypeFaultgroupFaultGroupDescription>();
@@ -67,7 +66,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -13,17 +13,11 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TestplanTypeNode : INotifyPropertyChanged
     {
         private ObservableCollection<TestplanTypeNodeTitle> titleField;
-
         private ObservableCollection<TestplanTypeNodeInfoObject> infoObjectListField;
-
         private ObservableCollection<object> symptomListField;
-
         private string idField;
-
         private string priorityField;
-
         private string sysNameField;
-
         [XmlElement("Title")]
         public ObservableCollection<TestplanTypeNodeTitle> Title
         {
@@ -31,6 +25,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return titleField;
             }
+
             set
             {
                 if (titleField != null)
@@ -56,6 +51,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return infoObjectListField;
             }
+
             set
             {
                 if (infoObjectListField != null)
@@ -82,6 +78,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return symptomListField;
             }
+
             set
             {
                 if (symptomListField != null)
@@ -107,6 +104,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return idField;
             }
+
             set
             {
                 if (idField != null)
@@ -132,6 +130,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return priorityField;
             }
+
             set
             {
                 if (priorityField != null)
@@ -157,6 +156,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sysNameField;
             }
+
             set
             {
                 if (sysNameField != null)
@@ -176,7 +176,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TestplanTypeNode()
         {
             symptomListField = new ObservableCollection<object>();
@@ -186,7 +185,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -14,21 +14,13 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ActionType : INotifyPropertyChanged
     {
         private object itemField;
-
         private ObservableCollection<ErrorEntryType> errorListField;
-
         private ObservableCollection<MsgEntryType> messageListField;
-
         private ActionTypeResultObject resultObjectField;
-
         private DateTime startTimeField;
-
         private DateTime endTimeField;
-
         private string resultField;
-
         private string layoutGroupField;
-
         //[-][XmlElement("EcuAdded", typeof(ActionTypeEcuAdded))]
         //[-][XmlElement("EcuCommunication", typeof(EcuCommunicationType))]
         //[-][XmlElement("EcuValidation", typeof(ActionTypeEcuValidation))]
@@ -56,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return itemField;
             }
+
             set
             {
                 if (itemField != null)
@@ -81,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return errorListField;
             }
+
             set
             {
                 if (errorListField != null)
@@ -106,6 +100,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return messageListField;
             }
+
             set
             {
                 if (messageListField != null)
@@ -130,6 +125,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return resultObjectField;
             }
+
             set
             {
                 if (resultObjectField != null)
@@ -155,6 +151,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return startTimeField;
             }
+
             set
             {
                 if (!startTimeField.Equals(value))
@@ -172,6 +169,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return endTimeField;
             }
+
             set
             {
                 if (!endTimeField.Equals(value))
@@ -189,6 +187,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return resultField;
             }
+
             set
             {
                 if (resultField != null)
@@ -214,6 +213,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return layoutGroupField;
             }
+
             set
             {
                 if (layoutGroupField != null)
@@ -233,7 +233,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public ActionType()
         {
             resultObjectField = new ActionTypeResultObject();
@@ -243,7 +242,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

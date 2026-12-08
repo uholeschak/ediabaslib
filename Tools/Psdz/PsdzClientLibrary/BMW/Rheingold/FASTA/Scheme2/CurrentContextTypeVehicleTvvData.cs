@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleTvvData : INotifyPropertyChanged
     {
         private string vehicleVersionField;
-
         private string vehicleTypField;
-
         public string VehicleVersion
         {
             get
             {
                 return vehicleVersionField;
             }
+
             set
             {
                 if (vehicleVersionField != null)
@@ -45,6 +44,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vehicleTypField;
             }
+
             set
             {
                 if (vehicleTypField != null)
@@ -64,10 +64,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

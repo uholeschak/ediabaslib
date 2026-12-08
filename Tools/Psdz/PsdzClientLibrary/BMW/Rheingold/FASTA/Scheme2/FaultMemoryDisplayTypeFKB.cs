@@ -12,9 +12,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultMemoryDisplayTypeFKB : INotifyPropertyChanged
     {
         private string identifierField;
-
         private string versionField;
-
         [XmlAttribute]
         public string Identifier
         {
@@ -22,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return identifierField;
             }
+
             set
             {
                 if (identifierField != null)
@@ -47,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return versionField;
             }
+
             set
             {
                 if (versionField != null)
@@ -66,10 +66,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

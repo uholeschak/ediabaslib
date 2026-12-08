@@ -12,27 +12,16 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuBn2000Type : INotifyPropertyChanged
     {
         private string codingIndexField;
-
         private string variantIndexField;
-
         private string hwIdField;
-
         private string hwPartNumberField;
-
         private string zusBauNrField;
-
         private string ecuDataReferenceField;
-
         private string ecuProgramReferenceField;
-
         private string swidMcvField;
-
         private string swidFsvField;
-
         private string swidOsvField;
-
         private string swidResField;
-
         [XmlElement(IsNullable = true)]
         public string CodingIndex
         {
@@ -40,6 +29,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return codingIndexField;
             }
+
             set
             {
                 if (codingIndexField != null)
@@ -65,6 +55,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return variantIndexField;
             }
+
             set
             {
                 if (variantIndexField != null)
@@ -90,6 +81,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return hwIdField;
             }
+
             set
             {
                 if (hwIdField != null)
@@ -115,6 +107,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return hwPartNumberField;
             }
+
             set
             {
                 if (hwPartNumberField != null)
@@ -140,6 +133,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return zusBauNrField;
             }
+
             set
             {
                 if (zusBauNrField != null)
@@ -165,6 +159,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuDataReferenceField;
             }
+
             set
             {
                 if (ecuDataReferenceField != null)
@@ -190,6 +185,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuProgramReferenceField;
             }
+
             set
             {
                 if (ecuProgramReferenceField != null)
@@ -215,6 +211,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return swidMcvField;
             }
+
             set
             {
                 if (swidMcvField != null)
@@ -240,6 +237,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return swidFsvField;
             }
+
             set
             {
                 if (swidFsvField != null)
@@ -265,6 +263,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return swidOsvField;
             }
+
             set
             {
                 if (swidOsvField != null)
@@ -290,6 +289,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return swidResField;
             }
+
             set
             {
                 if (swidResField != null)
@@ -309,10 +309,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

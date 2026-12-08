@@ -10,15 +10,14 @@ namespace BMW.Rheingold.FASTA.Model
     internal class TherapyPlan : FastaProtocoler, BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan, IProtocolTransaction
     {
         private readonly object sycronisationVariable;
-
         private readonly TherapyPlanType therapyPlanType;
-
         public string BasedOnTherapyPlan
         {
             get
             {
                 return therapyPlanType.References.BasedOnTherapyPlanId;
             }
+
             set
             {
                 therapyPlanType.References.BasedOnTherapyPlanId = value;
@@ -31,6 +30,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return therapyPlanType.References.BasedOnCurrentContext;
             }
+
             set
             {
                 therapyPlanType.References.BasedOnCurrentContext = value;
@@ -43,6 +43,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return therapyPlanType.References.BasedOnTargetContext;
             }
+
             set
             {
                 therapyPlanType.References.BasedOnTargetContext = value;
@@ -55,6 +56,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return therapyPlanType.References.FinalContext;
             }
+
             set
             {
                 therapyPlanType.References.FinalContext = value;
@@ -67,6 +69,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return therapyPlanType.TherapyPlanId;
             }
+
             set
             {
                 therapyPlanType.TherapyPlanId = value;
@@ -79,6 +82,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return therapyPlanType.PlanType;
             }
+
             set
             {
                 therapyPlanType.PlanType = value;
@@ -91,6 +95,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return ActionResult.None;
             }
+
             set
             {
             }
@@ -114,11 +119,11 @@ namespace BMW.Rheingold.FASTA.Model
 
         public void AddVehicleOrderChange(IList<string> added, IList<string> removed)
         {
-            added.ForEach(delegate (string x)
+            added.ForEach((string x) =>
             {
                 therapyPlanType.VehicleOrderChange.Add.Add(x);
             });
-            removed.ForEach(delegate (string x)
+            removed.ForEach((string x) =>
             {
                 therapyPlanType.VehicleOrderChange.Delete.Add(x);
             });
@@ -162,6 +167,7 @@ namespace BMW.Rheingold.FASTA.Model
                     Log.Warning("PlanType could not be specified clearly. PlanType gets filled with 'n/a'. stateType: '{0}' type: '{1}'", stateType?.ToString(), type?.ToString());
                     return "n/a";
             }
+
             switch (type)
             {
                 case TypeOfTherapyPlan.CodingOnly:

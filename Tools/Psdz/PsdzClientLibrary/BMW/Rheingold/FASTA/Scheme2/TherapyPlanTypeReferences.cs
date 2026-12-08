@@ -12,13 +12,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TherapyPlanTypeReferences : INotifyPropertyChanged
     {
         private string basedOnTherapyPlanIdField;
-
         private string basedOnCurrentContextField;
-
         private string basedOnTargetContextField;
-
         private string finalContextField;
-
         [XmlAttribute]
         public string BasedOnTherapyPlanId
         {
@@ -26,6 +22,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return basedOnTherapyPlanIdField;
             }
+
             set
             {
                 if (basedOnTherapyPlanIdField != null)
@@ -51,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return basedOnCurrentContextField;
             }
+
             set
             {
                 if (basedOnCurrentContextField != null)
@@ -76,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return basedOnTargetContextField;
             }
+
             set
             {
                 if (basedOnTargetContextField != null)
@@ -101,6 +100,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return finalContextField;
             }
+
             set
             {
                 if (finalContextField != null)
@@ -120,10 +120,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

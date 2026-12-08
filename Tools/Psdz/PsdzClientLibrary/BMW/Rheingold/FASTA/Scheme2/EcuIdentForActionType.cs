@@ -12,17 +12,15 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuIdentForActionType : INotifyPropertyChanged
     {
         private string ecuDFVariantField;
-
         private string ecuVariantField;
-
         private string diagnosticAddressField;
-
         public string EcuDFVariant
         {
             get
             {
                 return ecuDFVariantField;
             }
+
             set
             {
                 if (ecuDFVariantField != null)
@@ -47,6 +45,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuVariantField;
             }
+
             set
             {
                 if (ecuVariantField != null)
@@ -71,6 +70,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosticAddressField;
             }
+
             set
             {
                 if (diagnosticAddressField != null)
@@ -90,11 +90,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
-
 }

@@ -12,11 +12,8 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultMemoryDisplayTypeEnvironmentalConditionFaultMemoryEntry : INotifyPropertyChanged
     {
         private string recordField;
-
         private string unitField;
-
         private string valueField;
-
         [XmlAttribute]
         public string record
         {
@@ -24,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return recordField;
             }
+
             set
             {
                 if (recordField != null)
@@ -49,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return unitField;
             }
+
             set
             {
                 if (unitField != null)
@@ -74,6 +73,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return valueField;
             }
+
             set
             {
                 if (valueField != null)
@@ -93,10 +93,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

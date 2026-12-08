@@ -13,7 +13,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TherapyPlanTypeTAListTADiagnosisCodeList : INotifyPropertyChanged
     {
         private ObservableCollection<TherapyPlanTypeTAListTADiagnosisCodeListDiagnosisCodeInfo> diagnosisCodeInfoField;
-
         [XmlElement("DiagnosisCodeInfo")]
         public ObservableCollection<TherapyPlanTypeTAListTADiagnosisCodeListDiagnosisCodeInfo> DiagnosisCodeInfo
         {
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisCodeInfoField;
             }
+
             set
             {
                 if (diagnosisCodeInfoField != null)
@@ -40,7 +40,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TherapyPlanTypeTAListTADiagnosisCodeList()
         {
             diagnosisCodeInfoField = new ObservableCollection<TherapyPlanTypeTAListTADiagnosisCodeListDiagnosisCodeInfo>();
@@ -48,7 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -13,25 +13,19 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextType : INotifyPropertyChanged
     {
         private CurrentContextTypeVehicle vehicleField;
-
         private ObservableCollection<CurrentContextTypeEcu> ecuListField;
-
         private ObservableCollection<ServiceFaultType> serviceFaultListField;
-
         private ObservableCollection<FaultPatternFaultlistType> faultPatternListField;
-
         private ObservableCollection<CcMessageType> ccMessageListField;
-
         private string ecuScopeField;
-
         private string backendConnectionField;
-
         public CurrentContextTypeVehicle Vehicle
         {
             get
             {
                 return vehicleField;
             }
+
             set
             {
                 if (vehicleField != null)
@@ -57,6 +51,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuListField;
             }
+
             set
             {
                 if (ecuListField != null)
@@ -82,6 +77,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return serviceFaultListField;
             }
+
             set
             {
                 if (serviceFaultListField != null)
@@ -107,6 +103,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultPatternListField;
             }
+
             set
             {
                 if (faultPatternListField != null)
@@ -132,6 +129,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ccMessageListField;
             }
+
             set
             {
                 if (ccMessageListField != null)
@@ -157,6 +155,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuScopeField;
             }
+
             set
             {
                 if (ecuScopeField != null)
@@ -182,6 +181,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return backendConnectionField;
             }
+
             set
             {
                 if (backendConnectionField != null)
@@ -201,7 +201,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public CurrentContextType()
         {
             ccMessageListField = new ObservableCollection<CcMessageType>();
@@ -213,7 +212,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

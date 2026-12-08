@@ -13,7 +13,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TestplanTypeNodeFaultPatternList : INotifyPropertyChanged
     {
         private ObservableCollection<FaultPatternTestplanType> faultPatternField;
-
         [XmlElement("FaultPattern")]
         public ObservableCollection<FaultPatternTestplanType> FaultPattern
         {
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultPatternField;
             }
+
             set
             {
                 if (faultPatternField != null)
@@ -40,7 +40,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TestplanTypeNodeFaultPatternList()
         {
             faultPatternField = new ObservableCollection<FaultPatternTestplanType>();
@@ -48,7 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

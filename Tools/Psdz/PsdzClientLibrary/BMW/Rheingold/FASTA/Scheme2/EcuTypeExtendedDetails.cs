@@ -13,27 +13,20 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuTypeExtendedDetails : INotifyPropertyChanged
     {
         private string serialNumberField;
-
         private string ecuUidField;
-
         private string supplierIDField;
-
         private string supplierNameField;
-
         private DateTime productionDateField;
-
         private bool productionDateFieldSpecified;
-
         private ObservableCollection<EcuTypeExtendedDetailsCarbUnit> carbListField;
-
         private EcuTypeExtendedDetailsRxSwinList rxSwinListField;
-
         public string SerialNumber
         {
             get
             {
                 return serialNumberField;
             }
+
             set
             {
                 if (serialNumberField != null)
@@ -58,6 +51,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuUidField;
             }
+
             set
             {
                 if (ecuUidField != null)
@@ -82,6 +76,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return supplierIDField;
             }
+
             set
             {
                 if (supplierIDField != null)
@@ -106,6 +101,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return supplierNameField;
             }
+
             set
             {
                 if (supplierNameField != null)
@@ -131,6 +127,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return productionDateField;
             }
+
             set
             {
                 if (!productionDateField.Equals(value))
@@ -148,6 +145,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return productionDateFieldSpecified;
             }
+
             set
             {
                 if (!productionDateFieldSpecified.Equals(value))
@@ -165,6 +163,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return carbListField;
             }
+
             set
             {
                 if (carbListField != null)
@@ -189,6 +188,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return rxSwinListField;
             }
+
             set
             {
                 if (rxSwinListField != null)
@@ -208,7 +208,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EcuTypeExtendedDetails()
         {
             rxSwinListField = new EcuTypeExtendedDetailsRxSwinList();
@@ -217,7 +216,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

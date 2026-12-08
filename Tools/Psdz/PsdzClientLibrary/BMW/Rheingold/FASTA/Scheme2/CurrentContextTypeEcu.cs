@@ -12,9 +12,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeEcu : EcuType, INotifyPropertyChanged
     {
         private string replyStatusField;
-
         private string identificationStatusField;
-
         [XmlAttribute]
         public string ReplyStatus
         {
@@ -22,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return replyStatusField;
             }
+
             set
             {
                 if (replyStatusField != null)
@@ -47,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return identificationStatusField;
             }
+
             set
             {
                 if (identificationStatusField != null)
@@ -66,10 +66,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

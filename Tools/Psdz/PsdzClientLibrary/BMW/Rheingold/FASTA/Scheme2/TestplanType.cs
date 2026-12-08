@@ -13,13 +13,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TestplanType : INotifyPropertyChanged
     {
         private ObservableCollection<TestplanTypeNode> nodeField;
-
         private TestplanTypeSelectedSymptom selectedSymptomField;
-
         private ObservableCollection<TestplanTypeFaultgroup> faultgroupFilterListField;
-
         private TestplanTypeTypeOfTestplan typeOfTestplanField;
-
         [XmlElement("Node")]
         public ObservableCollection<TestplanTypeNode> Node
         {
@@ -27,6 +23,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return nodeField;
             }
+
             set
             {
                 if (nodeField != null)
@@ -51,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return selectedSymptomField;
             }
+
             set
             {
                 if (selectedSymptomField != null)
@@ -76,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultgroupFilterListField;
             }
+
             set
             {
                 if (faultgroupFilterListField != null)
@@ -101,6 +100,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return typeOfTestplanField;
             }
+
             set
             {
                 if (!typeOfTestplanField.Equals(value))
@@ -112,7 +112,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TestplanType()
         {
             faultgroupFilterListField = new ObservableCollection<TestplanTypeFaultgroup>();
@@ -122,7 +121,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

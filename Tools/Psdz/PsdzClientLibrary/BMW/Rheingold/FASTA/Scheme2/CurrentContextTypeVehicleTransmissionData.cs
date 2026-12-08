@@ -12,19 +12,16 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleTransmissionData : INotifyPropertyChanged
     {
         private CurrentContextTypeVehicleTransmissionDataTransmissionClass transmissionClassField;
-
         private string serialNumberField;
-
         private int numberOfRecalibrationsField;
-
         private bool numberOfRecalibrationsFieldSpecified;
-
         public CurrentContextTypeVehicleTransmissionDataTransmissionClass TransmissionClass
         {
             get
             {
                 return transmissionClassField;
             }
+
             set
             {
                 if (transmissionClassField != null)
@@ -49,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return serialNumberField;
             }
+
             set
             {
                 if (serialNumberField != null)
@@ -73,6 +71,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return numberOfRecalibrationsField;
             }
+
             set
             {
                 if (!numberOfRecalibrationsField.Equals(value))
@@ -90,6 +89,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return numberOfRecalibrationsFieldSpecified;
             }
+
             set
             {
                 if (!numberOfRecalibrationsFieldSpecified.Equals(value))
@@ -101,7 +101,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public CurrentContextTypeVehicleTransmissionData()
         {
             transmissionClassField = new CurrentContextTypeVehicleTransmissionDataTransmissionClass();
@@ -109,7 +108,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

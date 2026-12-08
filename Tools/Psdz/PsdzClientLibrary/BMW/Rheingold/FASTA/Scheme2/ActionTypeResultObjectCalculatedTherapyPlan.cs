@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ActionTypeResultObjectCalculatedTherapyPlan : TherapyPlanType, INotifyPropertyChanged
     {
         private int estimatedDurationField;
-
         private bool estimatedDurationFieldSpecified;
-
         public int EstimatedDuration
         {
             get
             {
                 return estimatedDurationField;
             }
+
             set
             {
                 if (!estimatedDurationField.Equals(value))
@@ -38,6 +37,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return estimatedDurationFieldSpecified;
             }
+
             set
             {
                 if (!estimatedDurationFieldSpecified.Equals(value))
@@ -49,10 +49,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

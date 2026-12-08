@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleFuelTankInfo : INotifyPropertyChanged
     {
         private CurrentContextTypeVehicleFuelTankInfoFuelLevel fuelLevelField;
-
         private string fuelLevelInPercentField;
-
         public CurrentContextTypeVehicleFuelTankInfoFuelLevel FuelLevel
         {
             get
             {
                 return fuelLevelField;
             }
+
             set
             {
                 if (fuelLevelField != null)
@@ -45,6 +44,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return fuelLevelInPercentField;
             }
+
             set
             {
                 if (fuelLevelInPercentField != null)
@@ -64,7 +64,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public CurrentContextTypeVehicleFuelTankInfo()
         {
             fuelLevelField = new CurrentContextTypeVehicleFuelTankInfoFuelLevel();
@@ -72,7 +71,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

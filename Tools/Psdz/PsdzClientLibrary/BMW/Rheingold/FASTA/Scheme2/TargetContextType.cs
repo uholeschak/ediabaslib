@@ -13,15 +13,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TargetContextType : INotifyPropertyChanged
     {
         private TargetContextTypeVehicle vehicleField;
-
         private ObservableCollection<EcuTargetType> ecuListField;
-
         public TargetContextTypeVehicle Vehicle
         {
             get
             {
                 return vehicleField;
             }
+
             set
             {
                 if (vehicleField != null)
@@ -47,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuListField;
             }
+
             set
             {
                 if (ecuListField != null)
@@ -66,7 +66,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TargetContextType()
         {
             ecuListField = new ObservableCollection<EcuTargetType>();
@@ -75,7 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

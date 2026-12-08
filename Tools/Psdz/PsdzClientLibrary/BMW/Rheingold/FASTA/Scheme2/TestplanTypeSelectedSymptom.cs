@@ -13,17 +13,15 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TestplanTypeSelectedSymptom : EcuIdentShortType, INotifyPropertyChanged
     {
         private string errorCodeField;
-
         private ObservableCollection<TestplanTypeSelectedSymptomDescription> descriptionField;
-
         private string idField;
-
         public string ErrorCode
         {
             get
             {
                 return errorCodeField;
             }
+
             set
             {
                 if (errorCodeField != null)
@@ -49,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return descriptionField;
             }
+
             set
             {
                 if (descriptionField != null)
@@ -73,6 +72,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return idField;
             }
+
             set
             {
                 if (idField != null)
@@ -92,7 +92,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public TestplanTypeSelectedSymptom()
         {
             descriptionField = new ObservableCollection<TestplanTypeSelectedSymptomDescription>();
@@ -100,7 +99,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

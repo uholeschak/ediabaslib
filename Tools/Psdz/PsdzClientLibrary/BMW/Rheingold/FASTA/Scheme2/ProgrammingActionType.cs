@@ -14,49 +14,27 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ProgrammingActionType : INotifyPropertyChanged
     {
         private ObservableCollection<ProgrammingActionTypeText> textField;
-
         private string commentField;
-
         private ObservableCollection<ProgrammingActionTypeDescription> descriptionsField;
-
         private EcuIdentForActionType ecuField;
-
         private ObservableCollection<ProgrammingActionTypeChannel> iChannelListField;
-
         private string protocolField;
-
         private string actionAddedField;
-
         private ObservableCollection<ProgrammingActionTypeEscalationStep> escalationField;
-
         private ObservableCollection<SwiActionType> swiActionField;
-
         private string orderNumberField;
-
         private string nameField;
-
         private ActionresultType actionresultField;
-
         private string reasonField;
-
         private string idField;
-
         private string triesField;
-
         private DateTime startTimeField;
-
         private bool startTimeFieldSpecified;
-
         private DateTime endTimeField;
-
         private bool endTimeFieldSpecified;
-
         private string isarIdField;
-
         private bool visibleField;
-
         private ProgrammingActionTypeCategory categoryField;
-
         [XmlElement("Text")]
         public ObservableCollection<ProgrammingActionTypeText> Text
         {
@@ -64,6 +42,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return textField;
             }
+
             set
             {
                 if (textField != null)
@@ -88,6 +67,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return commentField;
             }
+
             set
             {
                 if (commentField != null)
@@ -113,6 +93,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return descriptionsField;
             }
+
             set
             {
                 if (descriptionsField != null)
@@ -137,6 +118,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuField;
             }
+
             set
             {
                 if (ecuField != null)
@@ -162,6 +144,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return iChannelListField;
             }
+
             set
             {
                 if (iChannelListField != null)
@@ -186,6 +169,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return protocolField;
             }
+
             set
             {
                 if (protocolField != null)
@@ -210,6 +194,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return actionAddedField;
             }
+
             set
             {
                 if (actionAddedField != null)
@@ -235,6 +220,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return escalationField;
             }
+
             set
             {
                 if (escalationField != null)
@@ -260,6 +246,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return swiActionField;
             }
+
             set
             {
                 if (swiActionField != null)
@@ -284,6 +271,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return orderNumberField;
             }
+
             set
             {
                 if (orderNumberField != null)
@@ -309,6 +297,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return nameField;
             }
+
             set
             {
                 if (nameField != null)
@@ -334,6 +323,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return actionresultField;
             }
+
             set
             {
                 if (!actionresultField.Equals(value))
@@ -351,6 +341,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return reasonField;
             }
+
             set
             {
                 if (reasonField != null)
@@ -376,6 +367,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return idField;
             }
+
             set
             {
                 if (idField != null)
@@ -401,6 +393,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return triesField;
             }
+
             set
             {
                 if (triesField != null)
@@ -426,6 +419,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return startTimeField;
             }
+
             set
             {
                 if (!startTimeField.Equals(value))
@@ -443,6 +437,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return startTimeFieldSpecified;
             }
+
             set
             {
                 if (!startTimeFieldSpecified.Equals(value))
@@ -460,6 +455,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return endTimeField;
             }
+
             set
             {
                 if (!endTimeField.Equals(value))
@@ -477,6 +473,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return endTimeFieldSpecified;
             }
+
             set
             {
                 if (!endTimeFieldSpecified.Equals(value))
@@ -494,6 +491,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return isarIdField;
             }
+
             set
             {
                 if (isarIdField != null)
@@ -519,6 +517,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return visibleField;
             }
+
             set
             {
                 if (!visibleField.Equals(value))
@@ -536,6 +535,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return categoryField;
             }
+
             set
             {
                 if (!categoryField.Equals(value))
@@ -547,7 +547,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public ProgrammingActionType()
         {
             swiActionField = new ObservableCollection<SwiActionType>();
@@ -560,7 +559,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

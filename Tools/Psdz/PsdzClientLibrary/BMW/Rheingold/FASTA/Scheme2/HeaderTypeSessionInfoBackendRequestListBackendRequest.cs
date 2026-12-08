@@ -13,23 +13,18 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class HeaderTypeSessionInfoBackendRequestListBackendRequest : INotifyPropertyChanged
     {
         private int numberOfCallsField;
-
         private ObservableCollection<HeaderTypeSessionInfoBackendRequestListBackendRequestStatus> statusField;
-
         private string useCaseField;
-
         private HeaderTypeSessionInfoBackendRequestListBackendRequestPatchType patchTypeField;
-
         private bool patchTypeFieldSpecified;
-
         private string useCaseVersionField;
-
         public int NumberOfCalls
         {
             get
             {
                 return numberOfCallsField;
             }
+
             set
             {
                 if (!numberOfCallsField.Equals(value))
@@ -47,6 +42,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return statusField;
             }
+
             set
             {
                 if (statusField != null)
@@ -72,6 +68,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return useCaseField;
             }
+
             set
             {
                 if (useCaseField != null)
@@ -97,6 +94,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return patchTypeField;
             }
+
             set
             {
                 if (!patchTypeField.Equals(value))
@@ -114,6 +112,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return patchTypeFieldSpecified;
             }
+
             set
             {
                 if (!patchTypeFieldSpecified.Equals(value))
@@ -131,6 +130,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return useCaseVersionField;
             }
+
             set
             {
                 if (useCaseVersionField != null)
@@ -150,7 +150,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public HeaderTypeSessionInfoBackendRequestListBackendRequest()
         {
             statusField = new ObservableCollection<HeaderTypeSessionInfoBackendRequestListBackendRequestStatus>();
@@ -158,7 +157,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

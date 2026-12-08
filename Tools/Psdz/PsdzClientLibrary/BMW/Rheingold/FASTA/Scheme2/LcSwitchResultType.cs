@@ -13,7 +13,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class LcSwitchResultType : INotifyPropertyChanged
     {
         private ObservableCollection<LcSwitchResultTypeEcu> ecuField;
-
         [XmlElement("Ecu")]
         public ObservableCollection<LcSwitchResultTypeEcu> Ecu
         {
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuField;
             }
+
             set
             {
                 if (ecuField != null)
@@ -40,7 +40,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public LcSwitchResultType()
         {
             ecuField = new ObservableCollection<LcSwitchResultTypeEcu>();
@@ -48,7 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

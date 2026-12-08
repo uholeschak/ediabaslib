@@ -13,27 +13,20 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultMemoryDisplayType : FaultMemoryType, INotifyPropertyChanged
     {
         private int existsNoField;
-
         private bool existsNoFieldSpecified;
-
         private ObservableCollection<FaultMemoryDisplayTypeExistsText> existsTextField;
-
         private DateTime timestampField;
-
         private bool timestampFieldSpecified;
-
         private FaultMemoryDisplayTypeFKB fKBField;
-
         private ObservableCollection<FaultMemoryDisplayTypeEnvironmentalCondition> environmentalConditionListField;
-
         private ObservableCollection<FaultMemoryDisplayTypeFaultProperty> faultPropertyListField;
-
         public int ExistsNo
         {
             get
             {
                 return existsNoField;
             }
+
             set
             {
                 if (!existsNoField.Equals(value))
@@ -51,6 +44,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return existsNoFieldSpecified;
             }
+
             set
             {
                 if (!existsNoFieldSpecified.Equals(value))
@@ -68,6 +62,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return existsTextField;
             }
+
             set
             {
                 if (existsTextField != null)
@@ -92,6 +87,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampField;
             }
+
             set
             {
                 if (!timestampField.Equals(value))
@@ -109,6 +105,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampFieldSpecified;
             }
+
             set
             {
                 if (!timestampFieldSpecified.Equals(value))
@@ -125,6 +122,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return fKBField;
             }
+
             set
             {
                 if (fKBField != null)
@@ -150,6 +148,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return environmentalConditionListField;
             }
+
             set
             {
                 if (environmentalConditionListField != null)
@@ -175,6 +174,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultPropertyListField;
             }
+
             set
             {
                 if (faultPropertyListField != null)
@@ -194,7 +194,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public FaultMemoryDisplayType()
         {
             faultPropertyListField = new ObservableCollection<FaultMemoryDisplayTypeFaultProperty>();
@@ -205,7 +204,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

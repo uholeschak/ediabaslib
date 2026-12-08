@@ -14,21 +14,17 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuTargetType : EcuIdentShortType, INotifyPropertyChanged
     {
         private EcuDetailsType detailField;
-
         private EcuElectricSystemType electricSystemField;
-
         private bool isSmAcArchitectureField;
-
         private bool isSmAcArchitectureFieldSpecified;
-
         private ObservableCollection<EcuTargetTypeSmAcClient> smAcClientListField;
-
         public EcuDetailsType Detail
         {
             get
             {
                 return detailField;
             }
+
             set
             {
                 if (detailField != null)
@@ -53,6 +49,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return electricSystemField;
             }
+
             set
             {
                 if (electricSystemField != null)
@@ -77,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return isSmAcArchitectureField;
             }
+
             set
             {
                 if (!isSmAcArchitectureField.Equals(value))
@@ -94,6 +92,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return isSmAcArchitectureFieldSpecified;
             }
+
             set
             {
                 if (!isSmAcArchitectureFieldSpecified.Equals(value))
@@ -111,6 +110,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return smAcClientListField;
             }
+
             set
             {
                 if (smAcClientListField != null)
@@ -130,7 +130,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public EcuTargetType()
         {
             smAcClientListField = new ObservableCollection<EcuTargetTypeSmAcClient>();
@@ -140,7 +139,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -13,19 +13,16 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultClassType : INotifyPropertyChanged
     {
         private int faultClassField;
-
         private int faultGroupField;
-
         private bool faultGroupFieldSpecified;
-
         private ObservableCollection<FaultClassTypeFaultGroupDescription> faultGroupDescriptionField;
-
         public int FaultClass
         {
             get
             {
                 return faultClassField;
             }
+
             set
             {
                 if (!faultClassField.Equals(value))
@@ -42,6 +39,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultGroupField;
             }
+
             set
             {
                 if (!faultGroupField.Equals(value))
@@ -59,6 +57,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultGroupFieldSpecified;
             }
+
             set
             {
                 if (!faultGroupFieldSpecified.Equals(value))
@@ -76,6 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultGroupDescriptionField;
             }
+
             set
             {
                 if (faultGroupDescriptionField != null)
@@ -95,7 +95,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public FaultClassType()
         {
             faultGroupDescriptionField = new ObservableCollection<FaultClassTypeFaultGroupDescription>();
@@ -103,7 +102,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -13,7 +13,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultListTypeEcu : EcuIdentShortType, INotifyPropertyChanged
     {
         private ObservableCollection<FaultMemoryDisplayType> faultMemoryField;
-
         [XmlElement("FaultMemory")]
         public ObservableCollection<FaultMemoryDisplayType> FaultMemory
         {
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultMemoryField;
             }
+
             set
             {
                 if (faultMemoryField != null)
@@ -40,7 +40,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public FaultListTypeEcu()
         {
             faultMemoryField = new ObservableCollection<FaultMemoryDisplayType>();
@@ -48,8 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
-

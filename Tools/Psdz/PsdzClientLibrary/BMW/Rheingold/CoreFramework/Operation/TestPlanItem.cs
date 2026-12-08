@@ -1,6 +1,7 @@
 ﻿using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Xml.Serialization;
@@ -10,25 +11,19 @@ namespace BMW.Rheingold.CoreFramework.Operation
     public class TestPlanItem : INotifyPropertyChanged
     {
         private InfoObject infoObjectSourceField;
-
         private decimal parentDiagObjIDField;
-
         private XEP_DIAGNOSISOBJECTSEX diagParent;
-
         private string diagnosticPath;
-
         private ObservableCollection<string> faultCodeDescription;
-
         private ObservableCollection<double> faultCodeMileage;
-
         private ObservableCollection<int> warningLights;
-
         public InfoObject InfoObjectSource
         {
             get
             {
                 return infoObjectSourceField;
             }
+
             set
             {
                 if (infoObjectSourceField != null)
@@ -53,6 +48,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return parentDiagObjIDField;
             }
+
             set
             {
                 _ = parentDiagObjIDField;
@@ -71,6 +67,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return diagParent;
             }
+
             set
             {
                 diagParent = value;
@@ -85,6 +82,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return diagnosticPath;
             }
+
             set
             {
                 if (diagnosticPath != value)
@@ -102,6 +100,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return warningLights;
             }
+
             set
             {
                 warningLights = value;
@@ -116,6 +115,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return WarningLights.Where((int x) => x >= 2).DefaultIfEmpty(0).Max();
             }
+
             set
             {
             }
@@ -128,6 +128,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return faultCodeDescription;
             }
+
             set
             {
                 faultCodeDescription = value;
@@ -142,6 +143,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return faultCodeMileage;
             }
+
             set
             {
                 faultCodeMileage = value;
@@ -158,6 +160,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                 {
                     return double.MaxValue;
                 }
+
                 return faultCodeMileage.Min();
             }
         }
@@ -165,7 +168,6 @@ namespace BMW.Rheingold.CoreFramework.Operation
         public string ParentMainPriority { get; set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TestPlanItem()
         {
             infoObjectSourceField = new InfoObject();
@@ -173,31 +175,33 @@ namespace BMW.Rheingold.CoreFramework.Operation
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public TestPlanItem(InfoObject infoObj, XEP_DIAGNOSISOBJECTSEX parent, ObservableCollection<string> faultCodeDescription, ObservableCollection<double> faultCodeMileage = null)
-            : this()
+        public TestPlanItem(InfoObject infoObj, XEP_DIAGNOSISOBJECTSEX parent, ObservableCollection<string> faultCodeDescription, ObservableCollection<double> faultCodeMileage = null) : this()
         {
             if (infoObj == null)
             {
                 throw new ArgumentNullException("infoObj");
             }
+
             if (parent == null)
             {
                 throw new ArgumentNullException("parent");
             }
+
             if (faultCodeDescription == null && parent.Id != -1m)
             {
                 throw new ArgumentNullException("faultCodeDescription");
             }
+
             InfoObjectSource = infoObj;
             DiagParent = parent;
             ParentDiagObjID = parent.Id;
             FaultCodeDescription = faultCodeDescription;
             FaultCodeMileage = faultCodeMileage;
             warningLights = new ObservableCollection<int>();
-            warningLights.CollectionChanged += delegate
+            warningLights.CollectionChanged += (object s, NotifyCollectionChangedEventArgs o) =>
             {
                 OnPropertyChanged("MaxPriorityWarningLight");
             };

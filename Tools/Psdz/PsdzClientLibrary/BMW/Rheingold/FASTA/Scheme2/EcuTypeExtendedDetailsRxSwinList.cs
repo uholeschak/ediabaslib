@@ -13,7 +13,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuTypeExtendedDetailsRxSwinList : INotifyPropertyChanged
     {
         private ObservableCollection<string> rxSwinField;
-
         [XmlElement("RxSwin")]
         public ObservableCollection<string> RxSwin
         {
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return rxSwinField;
             }
+
             set
             {
                 if (rxSwinField != null)
@@ -40,7 +40,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EcuTypeExtendedDetailsRxSwinList()
         {
             rxSwinField = new ObservableCollection<string>();
@@ -48,8 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
-

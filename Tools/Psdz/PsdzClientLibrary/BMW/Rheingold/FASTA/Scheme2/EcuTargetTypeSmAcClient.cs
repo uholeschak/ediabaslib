@@ -13,19 +13,16 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuTargetTypeSmAcClient : INotifyPropertyChanged
     {
         private string ecuVariantField;
-
         private string diagnosticAddressField;
-
         private ObservableCollection<EcuTargetTypeSmAcClientEcuFullName> ecuFullNameField;
-
         private ObservableCollection<SgbmType> sgbmIdListField;
-
         public string EcuVariant
         {
             get
             {
                 return ecuVariantField;
             }
+
             set
             {
                 if (ecuVariantField != null)
@@ -50,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosticAddressField;
             }
+
             set
             {
                 if (diagnosticAddressField != null)
@@ -75,6 +73,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuFullNameField;
             }
+
             set
             {
                 if (ecuFullNameField != null)
@@ -100,6 +99,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sgbmIdListField;
             }
+
             set
             {
                 if (sgbmIdListField != null)
@@ -119,7 +119,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EcuTargetTypeSmAcClient()
         {
             sgbmIdListField = new ObservableCollection<SgbmType>();
@@ -128,7 +127,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

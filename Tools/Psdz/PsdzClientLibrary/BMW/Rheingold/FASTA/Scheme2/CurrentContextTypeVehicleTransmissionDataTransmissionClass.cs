@@ -12,19 +12,16 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleTransmissionDataTransmissionClass : INotifyPropertyChanged
     {
         private int transmissionClassValueField;
-
         private bool transmissionClassValueFieldSpecified;
-
         private int transmissionClassVersionField;
-
         private bool transmissionClassVersionFieldSpecified;
-
         public int TransmissionClassValue
         {
             get
             {
                 return transmissionClassValueField;
             }
+
             set
             {
                 if (!transmissionClassValueField.Equals(value))
@@ -42,6 +39,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return transmissionClassValueFieldSpecified;
             }
+
             set
             {
                 if (!transmissionClassValueFieldSpecified.Equals(value))
@@ -58,6 +56,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return transmissionClassVersionField;
             }
+
             set
             {
                 if (!transmissionClassVersionField.Equals(value))
@@ -75,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return transmissionClassVersionFieldSpecified;
             }
+
             set
             {
                 if (!transmissionClassVersionFieldSpecified.Equals(value))
@@ -86,10 +86,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

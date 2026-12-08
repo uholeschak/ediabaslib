@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class VfcTypeVfcPositionComponent : INotifyPropertyChanged
     {
         private string vfcPositionCodeField;
-
         private string vfcPositionTypeField;
-
         public string VfcPositionCode
         {
             get
             {
                 return vfcPositionCodeField;
             }
+
             set
             {
                 if (vfcPositionCodeField != null)
@@ -46,6 +45,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vfcPositionTypeField;
             }
+
             set
             {
                 if (vfcPositionTypeField != null)
@@ -65,10 +65,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

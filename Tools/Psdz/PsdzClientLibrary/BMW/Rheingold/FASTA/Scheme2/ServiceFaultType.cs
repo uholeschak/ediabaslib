@@ -12,7 +12,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ServiceFaultType : FaultMemoryType, INotifyPropertyChanged
     {
         private object itemField;
-
         [XmlElement("Ecu", typeof(EcuIdentShortType))]
         [XmlElement("EcuDFGroup", typeof(string))]
         public object Item
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return itemField;
             }
+
             set
             {
                 if (itemField != null)
@@ -40,10 +40,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,7 +12,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleProdart : INotifyPropertyChanged
     {
         private string valueField;
-
         [XmlText]
         public string Value
         {
@@ -20,6 +19,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return valueField;
             }
+
             set
             {
                 if (valueField != null)
@@ -39,10 +39,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

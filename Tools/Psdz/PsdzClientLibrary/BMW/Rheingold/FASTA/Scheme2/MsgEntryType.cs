@@ -13,11 +13,8 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class MsgEntryType : INotifyPropertyChanged
     {
         private ObservableCollection<MsgEntryTypeContent> contentField;
-
         private DateTime timestampField;
-
         private bool timestampFieldSpecified;
-
         [XmlElement("Content")]
         public ObservableCollection<MsgEntryTypeContent> Content
         {
@@ -25,6 +22,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return contentField;
             }
+
             set
             {
                 if (contentField != null)
@@ -50,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampField;
             }
+
             set
             {
                 if (!timestampField.Equals(value))
@@ -67,6 +66,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampFieldSpecified;
             }
+
             set
             {
                 if (!timestampFieldSpecified.Equals(value))
@@ -78,7 +78,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public MsgEntryType()
         {
             contentField = new ObservableCollection<MsgEntryTypeContent>();
@@ -86,7 +85,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,19 +12,16 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class LcSwitchListTypeLcSwitch : INotifyPropertyChanged
     {
         private string lcsNumberField;
-
         private string lcsNumberTextField;
-
         private string lcsValueField;
-
         private string lcsValueTextField;
-
         public string LcsNumber
         {
             get
             {
                 return lcsNumberField;
             }
+
             set
             {
                 if (lcsNumberField != null)
@@ -49,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return lcsNumberTextField;
             }
+
             set
             {
                 if (lcsNumberTextField != null)
@@ -73,6 +71,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return lcsValueField;
             }
+
             set
             {
                 if (lcsValueField != null)
@@ -97,6 +96,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return lcsValueTextField;
             }
+
             set
             {
                 if (lcsValueTextField != null)
@@ -116,10 +116,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

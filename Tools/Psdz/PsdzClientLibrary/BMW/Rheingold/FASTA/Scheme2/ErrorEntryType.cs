@@ -12,23 +12,18 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ErrorEntryType : INotifyPropertyChanged
     {
         private string textField;
-
         private string sourceField;
-
         private string unitField;
-
         private DateTime timestampField;
-
         private bool timestampFieldSpecified;
-
         private string codeField;
-
         public string Text
         {
             get
             {
                 return textField;
             }
+
             set
             {
                 if (textField != null)
@@ -53,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sourceField;
             }
+
             set
             {
                 if (sourceField != null)
@@ -77,6 +73,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return unitField;
             }
+
             set
             {
                 if (unitField != null)
@@ -101,6 +98,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampField;
             }
+
             set
             {
                 if (!timestampField.Equals(value))
@@ -118,6 +116,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampFieldSpecified;
             }
+
             set
             {
                 if (!timestampFieldSpecified.Equals(value))
@@ -135,6 +134,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return codeField;
             }
+
             set
             {
                 if (codeField != null)
@@ -154,10 +154,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

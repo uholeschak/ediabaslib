@@ -12,11 +12,8 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ProgrammingActionTypeChannel : INotifyPropertyChanged
     {
         private bool usedField;
-
         private bool usedFieldSpecified;
-
         private string valueField;
-
         [XmlAttribute]
         public bool Used
         {
@@ -24,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return usedField;
             }
+
             set
             {
                 if (!usedField.Equals(value))
@@ -41,6 +39,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return usedFieldSpecified;
             }
+
             set
             {
                 if (!usedFieldSpecified.Equals(value))
@@ -58,6 +57,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return valueField;
             }
+
             set
             {
                 if (valueField != null)
@@ -77,10 +77,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

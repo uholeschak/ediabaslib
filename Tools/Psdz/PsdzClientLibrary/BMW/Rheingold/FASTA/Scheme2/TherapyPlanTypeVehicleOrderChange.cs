@@ -13,9 +13,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TherapyPlanTypeVehicleOrderChange : INotifyPropertyChanged
     {
         private ObservableCollection<string> addField;
-
         private ObservableCollection<string> deleteField;
-
         [XmlElement("Add")]
         public ObservableCollection<string> Add
         {
@@ -23,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return addField;
             }
+
             set
             {
                 if (addField != null)
@@ -48,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return deleteField;
             }
+
             set
             {
                 if (deleteField != null)
@@ -67,7 +67,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TherapyPlanTypeVehicleOrderChange()
         {
             deleteField = new ObservableCollection<string>();
@@ -76,7 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

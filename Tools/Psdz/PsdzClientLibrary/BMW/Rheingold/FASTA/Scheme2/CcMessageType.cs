@@ -13,31 +13,22 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CcMessageType : INotifyPropertyChanged
     {
         private string ccmIdField;
-
         private ObservableCollection<CcMessageTypeDescription> descriptionField;
-
         private ObservableCollection<CcMessageTypeDescriptionLong> descriptionLongField;
-
         private decimal distanceField;
-
         private bool distanceFieldSpecified;
-
         private bool existentField;
-
         private bool existentFieldSpecified;
-
         private string occurrenceField;
-
         private DateTime timestampField;
-
         private bool timestampFieldSpecified;
-
         public string CcmId
         {
             get
             {
                 return ccmIdField;
             }
+
             set
             {
                 if (ccmIdField != null)
@@ -63,6 +54,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return descriptionField;
             }
+
             set
             {
                 if (descriptionField != null)
@@ -88,6 +80,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return descriptionLongField;
             }
+
             set
             {
                 if (descriptionLongField != null)
@@ -112,6 +105,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return distanceField;
             }
+
             set
             {
                 _ = distanceField;
@@ -130,6 +124,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return distanceFieldSpecified;
             }
+
             set
             {
                 if (!distanceFieldSpecified.Equals(value))
@@ -146,6 +141,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return existentField;
             }
+
             set
             {
                 if (!existentField.Equals(value))
@@ -163,6 +159,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return existentFieldSpecified;
             }
+
             set
             {
                 if (!existentFieldSpecified.Equals(value))
@@ -179,6 +176,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return occurrenceField;
             }
+
             set
             {
                 if (occurrenceField != null)
@@ -203,6 +201,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampField;
             }
+
             set
             {
                 if (!timestampField.Equals(value))
@@ -220,6 +219,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timestampFieldSpecified;
             }
+
             set
             {
                 if (!timestampFieldSpecified.Equals(value))
@@ -231,7 +231,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public CcMessageType()
         {
             descriptionLongField = new ObservableCollection<CcMessageTypeDescriptionLong>();
@@ -240,7 +239,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,23 +12,18 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EngineType : INotifyPropertyChanged
     {
         private string modellField;
-
         private string techniqueField;
-
         private string powerClassField;
-
         private string versionField;
-
         private string termField;
-
         private string positionField;
-
         public string Modell
         {
             get
             {
                 return modellField;
             }
+
             set
             {
                 if (modellField != null)
@@ -53,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return techniqueField;
             }
+
             set
             {
                 if (techniqueField != null)
@@ -77,6 +73,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return powerClassField;
             }
+
             set
             {
                 if (powerClassField != null)
@@ -101,6 +98,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return versionField;
             }
+
             set
             {
                 if (versionField != null)
@@ -125,6 +123,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return termField;
             }
+
             set
             {
                 if (termField != null)
@@ -149,6 +148,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return positionField;
             }
+
             set
             {
                 if (positionField != null)
@@ -168,10 +168,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,9 +12,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleDistance : INotifyPropertyChanged
     {
         private string unitField;
-
         private int valueField;
-
         [XmlAttribute]
         [DefaultValue("km")]
         public string Unit
@@ -23,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return unitField;
             }
+
             set
             {
                 if (unitField != null)
@@ -48,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return valueField;
             }
+
             set
             {
                 if (!valueField.Equals(value))
@@ -59,7 +59,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public CurrentContextTypeVehicleDistance()
         {
             unitField = "km";
@@ -67,7 +66,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

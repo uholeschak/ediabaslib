@@ -14,11 +14,8 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class MethodCallType : INotifyPropertyChanged
     {
         private ObservableCollection<ParameterType> parameterField;
-
         private string returnField;
-
         private string nameField;
-
         [XmlElement("Parameter")]
         public ObservableCollection<ParameterType> Parameter
         {
@@ -26,6 +23,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return parameterField;
             }
+
             set
             {
                 if (parameterField != null)
@@ -50,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return returnField;
             }
+
             set
             {
                 if (returnField != null)
@@ -75,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return nameField;
             }
+
             set
             {
                 if (nameField != null)
@@ -94,7 +94,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public MethodCallType()
         {
             parameterField = new ObservableCollection<ParameterType>();
@@ -102,7 +101,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

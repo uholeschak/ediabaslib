@@ -12,23 +12,18 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class WarningType : INotifyPropertyChanged
     {
         private string sourceField;
-
         private string categoryField;
-
         private string textField;
-
         private string originalValueField;
-
         private string substituteValueField;
-
         private string xLinkField;
-
         public string Source
         {
             get
             {
                 return sourceField;
             }
+
             set
             {
                 if (sourceField != null)
@@ -53,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return categoryField;
             }
+
             set
             {
                 if (categoryField != null)
@@ -77,6 +73,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return textField;
             }
+
             set
             {
                 if (textField != null)
@@ -101,6 +98,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return originalValueField;
             }
+
             set
             {
                 if (originalValueField != null)
@@ -125,6 +123,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return substituteValueField;
             }
+
             set
             {
                 if (substituteValueField != null)
@@ -150,6 +149,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return xLinkField;
             }
+
             set
             {
                 if (xLinkField != null)
@@ -169,10 +169,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

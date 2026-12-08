@@ -12,9 +12,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultPatternFaultlistTypeCode : INotifyPropertyChanged
     {
         private string languageField;
-
         private string valueField;
-
         [XmlAttribute(DataType = "language")]
         public string Language
         {
@@ -22,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return languageField;
             }
+
             set
             {
                 if (languageField != null)
@@ -47,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return valueField;
             }
+
             set
             {
                 if (valueField != null)
@@ -66,10 +66,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

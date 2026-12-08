@@ -17,27 +17,20 @@ namespace BMW.Rheingold.CoreFramework.Operation
     public class TestPlanType : INotifyPropertyChanged
     {
         private Vehicle vehicle;
-
         private ObservableCollection<TestPlanItem> itemField;
-
         private SynchronizedCollection<TestPlanItemDiagObject> testPlanDiagObjectField;
-
-        private object lockObject = new object();
-
+        private object lockObject = new object ();
         private readonly List<FaultFilter> faultFilters = new List<FaultFilter>();
-
         private bool selectedFaultsMode;
-
         private ObservableCollection<TestPlanItem> eslItems = new ObservableCollection<TestPlanItem>();
-
         private ConcurrentDictionary<decimal, string> diagnosticPathCache = new ConcurrentDictionary<decimal, string>();
-
         public ObservableCollection<TestPlanItem> Item
         {
             get
             {
                 return itemField;
             }
+
             set
             {
                 if (itemField != null)
@@ -62,6 +55,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return testPlanDiagObjectField;
             }
+
             set
             {
                 if (testPlanDiagObjectField != null)
@@ -81,7 +75,6 @@ namespace BMW.Rheingold.CoreFramework.Operation
         }
 
         public object LockObject => lockObject;
-
         public bool IsCalculated { get; set; }
 
         [XmlIgnore]
@@ -94,6 +87,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return selectedFaultsMode;
             }
+
             set
             {
                 if (selectedFaultsMode != value)
@@ -110,6 +104,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return eslItems;
             }
+
             set
             {
                 if (eslItems != value)
@@ -127,9 +122,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
         public IList<FaultFilter> FilterList => faultFilters;
 
         public event PropertyChangedEventHandler PropertyChanged;
-
-        public TestPlanType()
-            : this(null)
+        public TestPlanType() : this(null)
         {
         }
 
@@ -142,7 +135,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         [PreserveSource(Hint = "IDatabaseProvider replaced", SignatureModified = true)]
@@ -152,6 +145,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return;
             }
+
             ObservableCollection<TestPlanItem> item = Item;
             Item = new ObservableCollectionEx<TestPlanItem>();
             ESLItems = new ObservableCollection<TestPlanItem>();
@@ -181,12 +175,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
 
         public typeDiagObjectState? GetItemExecutionState(decimal controlId)
         {
-            return Item.FirstOrDefault(delegate (TestPlanItem i)
-            {
-                decimal? controlId2 = i.InfoObjectSource.XepInfoObject.ControlId;
-                decimal num = controlId;
-                return (controlId2.GetValueOrDefault() == num) & controlId2.HasValue;
-            })?.InfoObjectSource.State;
+            return Item.FirstOrDefault((TestPlanItem i) => i.InfoObjectSource.XepInfoObject.ControlId == (decimal? )controlId)?.InfoObjectSource.State;
         }
 
         public void AddToTestplan(InfoObject infoObj, IEnumerable<XEP_DIAGNOSISOBJECTSEX> searchTreeNode, IFFMDynamicResolver ffmResolver)
@@ -195,6 +184,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 throw new ArgumentNullException("infoObj");
             }
+
             AddItem(infoObj, CreateMDiagObj(searchTreeNode), new Collection<string>(), new Collection<double>(), ffmResolver);
             FastaOn = true;
         }
@@ -207,6 +197,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 GetOrCreateDiagObject(diagObj.Id, diagObj).Faults.AddIfNotContains(fault);
             }
+
             return AddItem(infoObj, diagObj, faultDescription, ffmResolver, faultMileage);
         }
 
@@ -223,11 +214,13 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 list.Add(faultDescription);
             }
+
             List<double> list2 = new List<double>();
             if (faultMileage.HasValue)
             {
                 list2.Add(faultMileage.Value);
             }
+
             return AddItem(infoObj, diagObj, list, list2, ffmResolver);
         }
 
@@ -242,10 +235,12 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 throw new ArgumentNullException("infoObj");
             }
+
             if (diagObj == null)
             {
                 throw new ArgumentNullException("diagObj");
             }
+
             decimal id = diagObj.Id;
             TestPlanItem testPlanItem = null;
             TestPlanItemDiagObject orCreateDiagObject = GetOrCreateDiagObject(id, diagObj);
@@ -256,6 +251,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                 {
                     xEP_DIAGNOSISOBJECTSEX = diagObj;
                 }
+
                 testPlanItem = GetItem(id, infoObj.Id);
                 if (testPlanItem == null)
                 {
@@ -274,9 +270,11 @@ namespace BMW.Rheingold.CoreFramework.Operation
                     Item.RemoveAt(Item.IndexOf(testPlanItem));
                     Item.Insert(0, testPlanItem);
                 }
+
                 orCreateDiagObject.FaultCodeDescription.AddRangeIfNotContains(faultDescription);
                 orCreateDiagObject.FaultCodeMileage.AddRangeIfNotContains(faultMileage);
             }
+
             BuildDiagnosticAncestorStructure(testPlanItem, ffmResolver);
             UpdateTestPlanItemWarningLights(testPlanItem, orCreateDiagObject);
             return testPlanItem;
@@ -293,6 +291,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                     list.AddIfNotContains(xepDiagObject);
                 }
             }
+
             return list;
         }
 
@@ -308,6 +307,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                     observableCollection.Add(item);
                 }
             }
+
             foreach (TestPlanItemDiagObject item2 in TestPlanDiagObject)
             {
                 if (string.Equals(item2.MainPriority, "M"))
@@ -315,6 +315,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                     observableCollection2.Add(item2);
                 }
             }
+
             ESLItems.Clear();
             Item.Clear();
             TestPlanDiagObject.Clear();
@@ -338,6 +339,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                     return item;
                 }
             }
+
             return null;
         }
 
@@ -349,8 +351,26 @@ namespace BMW.Rheingold.CoreFramework.Operation
             xEP_DIAGNOSISOBJECTSEX.MainPriority = new DiagObjPriority(DiagObjPrioritySymbol.M);
             IList<string> lang = new string[20]
             {
-            "de-DE", "en-GB", "en-US", "fr-FR", "es-ES", "th-TH", "tr-TR", "el-GR", "ja-JP", "ru-RU",
-            "id-ID", "it-IT", "nl-NL", "pl-PL", "cs-CZ", "pt-PT", "sv-SE", "zh-CN", "zh-TW", "ko-KR"
+                "de-DE",
+                "en-GB",
+                "en-US",
+                "fr-FR",
+                "es-ES",
+                "th-TH",
+                "tr-TR",
+                "el-GR",
+                "ja-JP",
+                "ru-RU",
+                "id-ID",
+                "it-IT",
+                "nl-NL",
+                "pl-PL",
+                "cs-CZ",
+                "pt-PT",
+                "sv-SE",
+                "zh-CN",
+                "zh-TW",
+                "ko-KR"
             }.ToList();
             IList<LocalizedText> list = new FormatedData("#ManualSelection").Localize(lang);
             xEP_DIAGNOSISOBJECTSEX.Title_dede = list[0].TextItem;
@@ -384,12 +404,15 @@ namespace BMW.Rheingold.CoreFramework.Operation
                 {
                     return new DiagObjPriority(DiagObjPrioritySymbol.F);
                 }
+
                 if (decimal.TryParse(prio, out var result))
                 {
                     return new DiagObjPriority(result);
                 }
+
                 return new DiagObjPriority();
             }
+
             return new DiagObjPriority(DiagObjPrioritySymbol.M);
         }
 
@@ -422,6 +445,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                         }
                     }
                 }
+
                 return testPlanItemDiagObject;
             }
         }
@@ -432,6 +456,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return;
             }
+
             IEnumerable<Fault> enumerable = diagObject?.Faults?.Where((Fault x) => x.DTC != null && x.DTC.StateWarningLight > 0);
             if (enumerable != null)
             {
@@ -454,10 +479,12 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return fault.FaultLabel;
             }
+
             if (!string.IsNullOrEmpty(fault.DTC?.FortAsHexString) && !string.IsNullOrEmpty(fault.FaultLabel))
             {
                 return fault.DTC.FortAsHexString + "  " + fault.FaultLabel;
             }
+
             return null;
         }
 
@@ -467,10 +494,12 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return fault.DTC.Mileage * 1000.0;
             }
+
             if (fault.DTC.F_UW_KM.HasValue)
             {
                 return fault.DTC.F_UW_KM.Value;
             }
+
             return null;
         }
 
@@ -480,12 +509,14 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return;
             }
+
             XEP_DIAGNOSISOBJECTSEX xEP_DIAGNOSISOBJECTSEX = item.DiagParent;
             if (!ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.Diagnostics.TestPlan.ShowFullDiagnosticPath", defaultValue: true))
             {
                 item.DiagnosticPath = xEP_DIAGNOSISOBJECTSEX.Title;
                 return;
             }
+
             decimal? controlId = xEP_DIAGNOSISOBJECTSEX.ControlId;
             string diagnosticPathFromCache = GetDiagnosticPathFromCache(controlId);
             if (!string.IsNullOrEmpty(diagnosticPathFromCache))
@@ -493,9 +524,13 @@ namespace BMW.Rheingold.CoreFramework.Operation
                 item.DiagnosticPath = diagnosticPathFromCache;
                 return;
             }
+
             try
             {
-                List<string> list = new List<string> { xEP_DIAGNOSISOBJECTSEX.Title };
+                List<string> list = new List<string>
+                {
+                    xEP_DIAGNOSISOBJECTSEX.Title
+                };
                 while (true)
                 {
                     //[-] ICollection<XEP_DIAGNOSISOBJECTSEX> parentDiagObjects = DatabaseProviderFactory.Instance.GetParentDiagObjects(xEP_DIAGNOSISOBJECTSEX, vehicle, ffmResolver, getHidden: false);
@@ -505,6 +540,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
                     {
                         break;
                     }
+
                     if (parentDiagObjects.Count > 1)
                     {
                         Log.Info(Log.CurrentMethod(), "Test plan item: '" + item.InfoObjectSource.Title + "' does not have a unique diagnostic root path.");
@@ -512,13 +548,16 @@ namespace BMW.Rheingold.CoreFramework.Operation
                         item.DiagnosticPath = item.DiagParent.Title;
                         return;
                     }
+
                     xEP_DIAGNOSISOBJECTSEX = parentDiagObjects.First();
                     list.Add(xEP_DIAGNOSISOBJECTSEX.Title);
                 }
+
                 if (list.Count > 1)
                 {
                     list.RemoveAt(list.Count - 1);
                 }
+
                 item.DiagnosticPath = string.Join(" > ", list);
             }
             finally
@@ -534,6 +573,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 diagnosticPathCache.TryGetValue(controlId.Value, out value);
             }
+
             return value;
         }
 

@@ -12,21 +12,17 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TherapyPlanTypeTAListTA : INotifyPropertyChanged
     {
         private string tANumberField;
-
         private TherapyPlanTypeTAListTATATitle tATitleField;
-
         private bool isDoneField;
-
         private TherapyPlanTypeTAListTAMinILevelList minILevelListField;
-
         private TherapyPlanTypeTAListTADiagnosisCodeList diagnosisCodeListField;
-
         public string TANumber
         {
             get
             {
                 return tANumberField;
             }
+
             set
             {
                 if (tANumberField != null)
@@ -51,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return tATitleField;
             }
+
             set
             {
                 if (tATitleField != null)
@@ -75,6 +72,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return isDoneField;
             }
+
             set
             {
                 if (!isDoneField.Equals(value))
@@ -91,6 +89,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return minILevelListField;
             }
+
             set
             {
                 if (minILevelListField != null)
@@ -115,6 +114,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisCodeListField;
             }
+
             set
             {
                 if (diagnosisCodeListField != null)
@@ -134,7 +134,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TherapyPlanTypeTAListTA()
         {
             diagnosisCodeListField = new TherapyPlanTypeTAListTADiagnosisCodeList();
@@ -144,7 +143,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

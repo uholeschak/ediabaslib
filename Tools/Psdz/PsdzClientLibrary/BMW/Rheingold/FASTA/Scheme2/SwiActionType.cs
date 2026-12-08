@@ -13,15 +13,10 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class SwiActionType : INotifyPropertyChanged
     {
         private ObservableCollection<string> linkedToField;
-
         private string linkField;
-
         private string nameField;
-
         private string categoryField;
-
         private bool visibleField;
-
         [XmlElement("LinkedTo")]
         public ObservableCollection<string> LinkedTo
         {
@@ -29,6 +24,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return linkedToField;
             }
+
             set
             {
                 if (linkedToField != null)
@@ -54,6 +50,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return linkField;
             }
+
             set
             {
                 if (linkField != null)
@@ -79,6 +76,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return nameField;
             }
+
             set
             {
                 if (nameField != null)
@@ -104,6 +102,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return categoryField;
             }
+
             set
             {
                 if (categoryField != null)
@@ -129,6 +128,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return visibleField;
             }
+
             set
             {
                 if (!visibleField.Equals(value))
@@ -140,7 +140,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public SwiActionType()
         {
             linkedToField = new ObservableCollection<string>();
@@ -148,8 +147,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
-
 }

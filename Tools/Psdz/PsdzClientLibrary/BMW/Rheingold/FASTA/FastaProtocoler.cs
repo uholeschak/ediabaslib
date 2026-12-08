@@ -21,19 +21,18 @@ namespace BMW.Rheingold.FASTA
     public abstract class FastaProtocoler
     {
         private readonly bool HideBogusFaults = ConfigSettings.OperationalMode == OperationalMode.ISTA || ConfigSettings.OperationalMode == OperationalMode.OPAPI || ConfigSettings.getConfigStringAsBoolean("TesterGUI.HideBogusFaults", defaultValue: true);
-
         private readonly bool HideUnknownFaults = ConfigSettings.OperationalMode == OperationalMode.ISTA || ConfigSettings.OperationalMode == OperationalMode.OPAPI || ConfigSettings.getConfigStringAsBoolean("TesterGUI.HideUnknownFaults", defaultValue: false);
-
-        private static readonly char[] VehicleOrderSeparationChars = new char[4] { '#', '*', '%', '&' };
-
+        private static readonly char[] VehicleOrderSeparationChars = new char[4]
+        {
+            '#',
+            '*',
+            '%',
+            '&'
+        };
         private const string UnknownEcuName = "UNKNOWN";
-
         protected readonly string Vin7Placeholder = "YYYYYYY";
-
         protected readonly string Vin17Placeholder = "YYYYYYYYYYYYYYYYY";
-
         public WarningManagement WarningManagement { get; }
-
         public Dealer Dealer { get; set; }
 
         protected string OutletNumber
@@ -44,6 +43,7 @@ namespace BMW.Rheingold.FASTA
                 {
                     return Dealer.DealerData?.OutletNumber;
                 }
+
                 Log.Error("Fasta2Service.OutletNumber", "No outlet available");
                 return ConfigSettings.getConfigString("BMW.Rheingold.FASTA.FASTACfgBtrNr", "XX");
             }
@@ -88,10 +88,12 @@ namespace BMW.Rheingold.FASTA
             {
                 Log.ErrorException(method, exception);
             }
+
             if ("XXXXX".Equals(text))
             {
                 return ConfigSettings.getConfigString("BMW.Rheingold.FASTA.FASTACfgHdlNr", "XXXXX");
             }
+
             return text;
         }
 
@@ -111,6 +113,7 @@ namespace BMW.Rheingold.FASTA
             {
                 return content;
             }
+
             return alternative;
         }
 
@@ -133,10 +136,7 @@ namespace BMW.Rheingold.FASTA
                 toEcu.DiagnosticAddress = ConvertEcuDiagnosisAddressToHex(fromEcu.ID_SG_ADR);
                 if (!string.IsNullOrEmpty(fromEcu.EcuFullName))
                 {
-                    toEcu.EcuFullName.AddIfNotContains(new EcuIdentShortTypeEcuFullName
-                    {
-                        Value = fromEcu.EcuFullName
-                    });
+                    toEcu.EcuFullName.AddIfNotContains(new EcuIdentShortTypeEcuFullName { Value = fromEcu.EcuFullName });
                 }
             }
             else
@@ -172,12 +172,25 @@ namespace BMW.Rheingold.FASTA
             }
             else if (string.IsNullOrEmpty(ecu.TITLE_ECUTREE) && !string.IsNullOrEmpty(ecu.ECU_SGBD))
             {
-                text = ((ecu.ECU_SGBD.Length <= 3) ? ecu.ECU_SGBD : ("CAN_".Equals(ecu.ECU_SGBD.Substring(0, 4), StringComparison.OrdinalIgnoreCase) ? "CANSYS" : ((!"MOST".Equals(ecu.ECU_SGBD.Substring(0, 4), StringComparison.OrdinalIgnoreCase)) ? ecu.ECU_SGBD : "MOST")));
+                if (ecu.ECU_SGBD.Length <= 3)
+                {
+                    text = ecu.ECU_SGBD;
+                }
+                else if ("CAN_".Equals(ecu.ECU_SGBD.Substring(0, 4), StringComparison.OrdinalIgnoreCase))
+                {
+                    text = "CANSYS";
+                }
+                else
+                {
+                    text = ((!"MOST".Equals(ecu.ECU_SGBD.Substring(0, 4), StringComparison.OrdinalIgnoreCase)) ? ecu.ECU_SGBD : "MOST");
+                }
             }
+
             if (string.IsNullOrEmpty(text) || string.CompareOrdinal(text, "UNKNOWN") == 0)
             {
                 Log.Warning("FastaProtocoler.RetrieveEcuName()", "No ECU name could be derived; falling back to '{0}'. VehicleTestType: '{1}'; ID_SG_ADR: '0x{2:X2}'; ECU_GROBNAME: '{3}'; ECU_GRUPPE: '{4}'; ECU_SGBD: '{5}'; VARIANTE: '{6}'; TITLE_ECUTREE: '{7}'; IDENT_SUCCESSFULLY: '{8}'.", text, type, ecu.ID_SG_ADR, ecu.ECU_GROBNAME, ecu.ECU_GRUPPE, ecu.ECU_SGBD, ecu.VARIANTE, ecu.TITLE_ECUTREE, ecu.IDENT_SUCCESSFULLY);
             }
+
             return text;
         }
 
@@ -198,6 +211,7 @@ namespace BMW.Rheingold.FASTA
                 Log.Warning("FastaProtocoler.ConvertDistance()", "The distance value: {0} is not valid. The value '0' will be returned instead.", distance.ToString(CultureInfo.InvariantCulture));
                 result = 0;
             }
+
             return result;
         }
 
@@ -209,8 +223,10 @@ namespace BMW.Rheingold.FASTA
                 {
                     return string.Format(CultureInfo.InvariantCulture, "0x{0}", numberToConvert.ToUpper());
                 }
+
                 return numberToConvert;
             }
+
             return "0x0";
         }
 
@@ -254,6 +270,7 @@ namespace BMW.Rheingold.FASTA
                         return CurrentContextTypeVehicleBnGeneration.UNKNOWN;
                 }
             }
+
             return sourceBoardNet;
         }
 
@@ -270,21 +287,17 @@ namespace BMW.Rheingold.FASTA
                     {
                         num = (int)result;
                     }
+
                     string number = string.Format(CultureInfo.InvariantCulture, "{0:X8}", sgbmIdParser.Id);
                     string version = string.Format(CultureInfo.InvariantCulture, "{0:D3}.{1:D3}.{2:D3}", sgbmIdParser.MainVersion, sgbmIdParser.SubVersion, sgbmIdParser.PatchVersion);
-                    list.Add(new SgbmType
-                    {
-                        ClassId = string.Format(CultureInfo.InvariantCulture, "0x{0:X2}", num),
-                        Class = sgbmIdParser.ProcessClass,
-                        Number = number,
-                        Version = version
-                    });
+                    list.Add(new SgbmType { ClassId = string.Format(CultureInfo.InvariantCulture, "0x{0:X2}", num), Class = sgbmIdParser.ProcessClass, Number = number, Version = version });
                 }
                 else
                 {
                     Log.Warning("FastaProtocoler.AddSgbmIds()", "'{0}' is not a valid SGBMID.", sgbmId);
                 }
             }
+
             return list;
         }
 
@@ -319,21 +332,23 @@ namespace BMW.Rheingold.FASTA
                     fastaVfc.VfcPositionVehicle.VfcPositionCode = ContentOrDefault(vfcCode);
                     break;
                 case "FL_B":
-                    {
-                        VfcTypeVfcPositionComponent vfcTypeVfcPositionComponent = new VfcTypeVfcPositionComponent();
-                        vfcTypeVfcPositionComponent.VfcPositionType = vfcType;
-                        vfcTypeVfcPositionComponent.VfcPositionCode = ContentOrDefault(vfcCode);
-                        fastaVfc.VfcPositionComponentList.Add(vfcTypeVfcPositionComponent);
-                        break;
-                    }
+                {
+                    VfcTypeVfcPositionComponent vfcTypeVfcPositionComponent = new VfcTypeVfcPositionComponent();
+                    vfcTypeVfcPositionComponent.VfcPositionType = vfcType;
+                    vfcTypeVfcPositionComponent.VfcPositionCode = ContentOrDefault(vfcCode);
+                    fastaVfc.VfcPositionComponentList.Add(vfcTypeVfcPositionComponent);
+                    break;
+                }
+
                 case "FB":
-                    {
-                        VfcTypeVfcBackground vfcTypeVfcBackground = new VfcTypeVfcBackground();
-                        vfcTypeVfcBackground.VfcBackgroundType = vfcType;
-                        vfcTypeVfcBackground.VfcBackgroundCode = ContentOrDefault(vfcCode);
-                        fastaVfc.VfcBackgroundList.Add(vfcTypeVfcBackground);
-                        break;
-                    }
+                {
+                    VfcTypeVfcBackground vfcTypeVfcBackground = new VfcTypeVfcBackground();
+                    vfcTypeVfcBackground.VfcBackgroundType = vfcType;
+                    vfcTypeVfcBackground.VfcBackgroundCode = ContentOrDefault(vfcCode);
+                    fastaVfc.VfcBackgroundList.Add(vfcTypeVfcBackground);
+                    break;
+                }
+
                 default:
                     Log.Warning("FastaProtocoler.FillVfcData()", "For vfc-type '{0}' doesn't exist a FASTA tag.", vfcType);
                     break;
@@ -359,6 +374,7 @@ namespace BMW.Rheingold.FASTA
             {
                 result = true;
             }
+
             return result;
         }
 
@@ -430,9 +446,10 @@ namespace BMW.Rheingold.FASTA
             {
                 return false;
             }
-            return !(from x in vehicleOrder.ToCharArray()
-                     where !VehicleOrderSeparationChars.Contains(x)
-                     select x).All((char y) => y == '\0');
+
+            return !(
+                from x in vehicleOrder.ToCharArray()
+                where !VehicleOrderSeparationChars.Contains(x)select x).All((char y) => y == '\0');
         }
 
         protected void Clone(PropertyInfo[] source, PropertyInfo[] target, object sourceObj, object targetObj)

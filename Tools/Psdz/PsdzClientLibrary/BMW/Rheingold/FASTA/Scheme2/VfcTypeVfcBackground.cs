@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class VfcTypeVfcBackground : INotifyPropertyChanged
     {
         private string vfcBackgroundCodeField;
-
         private string vfcBackgroundTypeField;
-
         public string VfcBackgroundCode
         {
             get
             {
                 return vfcBackgroundCodeField;
             }
+
             set
             {
                 if (vfcBackgroundCodeField != null)
@@ -46,6 +45,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vfcBackgroundTypeField;
             }
+
             set
             {
                 if (vfcBackgroundTypeField != null)
@@ -65,10 +65,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

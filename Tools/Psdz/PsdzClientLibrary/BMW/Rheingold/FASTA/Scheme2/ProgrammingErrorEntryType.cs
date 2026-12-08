@@ -13,23 +13,18 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ProgrammingErrorEntryType : INotifyPropertyChanged
     {
         private string textField;
-
         private string sourceField;
-
         private ObservableCollection<ProgrammingErrorEntryTypeContextItem> contextInfoField;
-
         private string codeField;
-
         private string errorIdField;
-
         private string causeField;
-
         public string Text
         {
             get
             {
                 return textField;
             }
+
             set
             {
                 if (textField != null)
@@ -54,6 +49,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sourceField;
             }
+
             set
             {
                 if (sourceField != null)
@@ -79,6 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return contextInfoField;
             }
+
             set
             {
                 if (contextInfoField != null)
@@ -104,6 +101,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return codeField;
             }
+
             set
             {
                 if (codeField != null)
@@ -129,6 +127,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return errorIdField;
             }
+
             set
             {
                 if (errorIdField != null)
@@ -154,6 +153,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return causeField;
             }
+
             set
             {
                 if (causeField != null)
@@ -173,7 +173,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public ProgrammingErrorEntryType()
         {
             contextInfoField = new ObservableCollection<ProgrammingErrorEntryTypeContextItem>();
@@ -181,7 +180,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

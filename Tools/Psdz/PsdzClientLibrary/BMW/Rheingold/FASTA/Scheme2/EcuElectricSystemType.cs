@@ -12,7 +12,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuElectricSystemType : INotifyPropertyChanged
     {
         private object itemField;
-
         [XmlElement("Bn2000", typeof(EcuBn2000Type))]
         [XmlElement("Bn2020", typeof(EcuBn2020Type))]
         [XmlElement("Unknown", typeof(object))]
@@ -22,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return itemField;
             }
+
             set
             {
                 if (itemField != null)
@@ -41,10 +41,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

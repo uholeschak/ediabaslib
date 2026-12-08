@@ -245,8 +245,6 @@ namespace BMW.Rheingold.CoreFramework.SessionController
 
         public static string GetPsdzVersion()
         {
-            //IL_005e: Unknown result type (might be due to invalid IL or missing references)
-            //IL_0065: Expected O, but got Unknown
             try
             {
                 ZipArchive val = ZipFile.OpenRead(GetWebServiceJar());

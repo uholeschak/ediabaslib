@@ -13,9 +13,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultMemoryDisplayTypeEnvironmentalCondition : INotifyPropertyChanged
     {
         private ObservableCollection<FaultMemoryDisplayTypeEnvironmentalConditionCondition> conditionField;
-
         private ObservableCollection<FaultMemoryDisplayTypeEnvironmentalConditionFaultMemoryEntry> faultMemoryEntryField;
-
         [XmlElement("Condition")]
         public ObservableCollection<FaultMemoryDisplayTypeEnvironmentalConditionCondition> Condition
         {
@@ -23,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return conditionField;
             }
+
             set
             {
                 if (conditionField != null)
@@ -48,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultMemoryEntryField;
             }
+
             set
             {
                 if (faultMemoryEntryField != null)
@@ -67,7 +67,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public FaultMemoryDisplayTypeEnvironmentalCondition()
         {
             faultMemoryEntryField = new ObservableCollection<FaultMemoryDisplayTypeEnvironmentalConditionFaultMemoryEntry>();
@@ -76,7 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

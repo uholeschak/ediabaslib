@@ -12,15 +12,10 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuUifType : INotifyPropertyChanged
     {
         private DateTime? dateLastProgrammedField;
-
         private bool dateLastProgrammedFieldSpecified;
-
         private int? countProgrammedField;
-
         private int? countFreeField;
-
         private bool? allowedField;
-
         [XmlElement(IsNullable = true)]
         public DateTime? DateLastProgrammed
         {
@@ -28,6 +23,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return dateLastProgrammedField;
             }
+
             set
             {
                 if (dateLastProgrammedField.HasValue)
@@ -53,6 +49,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return dateLastProgrammedFieldSpecified;
             }
+
             set
             {
                 if (!dateLastProgrammedFieldSpecified.Equals(value))
@@ -70,6 +67,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return countProgrammedField;
             }
+
             set
             {
                 if (countProgrammedField.HasValue)
@@ -95,6 +93,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return countFreeField;
             }
+
             set
             {
                 if (countFreeField.HasValue)
@@ -120,6 +119,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return allowedField;
             }
+
             set
             {
                 if (allowedField.HasValue)
@@ -139,10 +139,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

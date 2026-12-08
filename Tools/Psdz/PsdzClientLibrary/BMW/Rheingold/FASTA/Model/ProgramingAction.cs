@@ -14,17 +14,15 @@ namespace BMW.Rheingold.FASTA.Model
     internal class ProgramingAction : FastaProtocoler, IProgramingAction, IProtocolTransaction
     {
         private static readonly Dictionary<string, string> ProgrammingActionType2Name;
-
         private static readonly string[] NotPerformedResult;
-
         private readonly BMW.Rheingold.FASTA.Scheme2.ProgrammingActionType fastaProgrammingActionType;
-
         public string ActionAdded
         {
             get
             {
                 return fastaProgrammingActionType.ActionAdded;
             }
+
             set
             {
                 fastaProgrammingActionType.ActionAdded = value;
@@ -37,6 +35,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.Comment;
             }
+
             set
             {
                 fastaProgrammingActionType.Comment = value;
@@ -49,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.EndTime;
             }
+
             set
             {
                 fastaProgrammingActionType.EndTime = value;
@@ -62,6 +62,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.Id;
             }
+
             set
             {
                 fastaProgrammingActionType.Id = value;
@@ -74,6 +75,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.IsarId;
             }
+
             set
             {
                 fastaProgrammingActionType.IsarId = value;
@@ -86,6 +88,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.Name;
             }
+
             set
             {
                 fastaProgrammingActionType.Name = value;
@@ -98,6 +101,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.Actionresult.ToString();
             }
+
             set
             {
                 string value2 = ConvertActionResultType(value);
@@ -111,6 +115,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.Protocol;
             }
+
             set
             {
                 fastaProgrammingActionType.Protocol = value;
@@ -123,6 +128,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.Reason;
             }
+
             set
             {
                 fastaProgrammingActionType.Reason = value;
@@ -135,6 +141,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return ActionResultMapper(fastaProgrammingActionType.Actionresult);
             }
+
             set
             {
                 fastaProgrammingActionType.Actionresult = ActionResultMapper(value);
@@ -147,6 +154,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.StartTime;
             }
+
             set
             {
                 fastaProgrammingActionType.StartTime = value;
@@ -160,15 +168,12 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return new List<LocalizedText>(fastaProgrammingActionType.Text.Select((ProgrammingActionTypeText x) => new LocalizedText(x.Value, x.Language)));
             }
+
             set
             {
                 if (value != null)
                 {
-                    fastaProgrammingActionType.Text.AddRangeIfNotContains(value.Select((LocalizedText x) => new ProgrammingActionTypeText
-                    {
-                        Value = x.TextItem,
-                        Language = x.Language
-                    }));
+                    fastaProgrammingActionType.Text.AddRangeIfNotContains(value.Select((LocalizedText x) => new ProgrammingActionTypeText { Value = x.TextItem, Language = x.Language }));
                 }
             }
         }
@@ -179,6 +184,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return int.Parse(fastaProgrammingActionType.Tries, CultureInfo.InvariantCulture);
             }
+
             set
             {
                 fastaProgrammingActionType.Tries = value.ToString(CultureInfo.InvariantCulture);
@@ -191,6 +197,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return fastaProgrammingActionType.Visible;
             }
+
             set
             {
                 fastaProgrammingActionType.Visible = value;
@@ -203,9 +210,9 @@ namespace BMW.Rheingold.FASTA.Model
         {
             NotPerformedResult = new string[3]
             {
-            ActionresultType.TODO.ToString(),
-            ActionresultType.Suspected.ToString(),
-            ActionresultType.SKIPPED.ToString()
+                ActionresultType.TODO.ToString(),
+                ActionresultType.Suspected.ToString(),
+                ActionresultType.SKIPPED.ToString()
             };
             ProgrammingActionType2Name = new Dictionary<string, string>();
             ProgrammingActionType2Name.Add("PRG", "Flash");
@@ -239,6 +246,7 @@ namespace BMW.Rheingold.FASTA.Model
                 Log.Warning("ProgramingAction.ProgramingAction()", "Unsupported programming action type \"{0}\".", programmingActionType);
                 Name = programmingActionType;
             }
+
             Tries = 0;
             ProgrammingResult = programmingResult;
             ActionAdded = Convert(actionAdded);
@@ -279,6 +287,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 ProgrammingResult = therapyPlanAction.StateProgramming.ToString();
             }
+
             Tries = ((!NotPerformedResult.Contains(ProgrammingResult)) ? 1 : 0);
             IProgrammingAction programmingAction = action as IProgrammingAction;
             IServiceProgramProgramming serviceProgramProgramming = action as IServiceProgramProgramming;
@@ -291,6 +300,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 Fill(serviceProgramProgramming);
             }
+
             if (action is BMW.Rheingold.CoreFramework.Contracts.Programming.ISwiAction swiAction)
             {
                 fastaProgrammingActionType.Id = swiAction.XepSwiAction.Name;
@@ -320,14 +330,17 @@ namespace BMW.Rheingold.FASTA.Model
                     AddDescription("SGBM-ID", item.Actual, item.Target);
                 }
             }
+
             if (programmingAction.Type == BMW.Rheingold.CoreFramework.Contracts.Programming.ProgrammingActionType.FscActivate || programmingAction.Type == BMW.Rheingold.CoreFramework.Contracts.Programming.ProgrammingActionType.FscDeactivate)
             {
                 AddFscDescriptionField(programmingAction, enablingCodes);
             }
+
             if (programmingAction.Type == BMW.Rheingold.CoreFramework.Contracts.Programming.ProgrammingActionType.SFAWrite || programmingAction.Type == BMW.Rheingold.CoreFramework.Contracts.Programming.ProgrammingActionType.SFADelete)
             {
                 AddSfaDescriptionField(programmingAction, targetSecureFeatures, currentSecureFeatures);
             }
+
             Start = programmingAction.StartExecution;
             End = programmingAction.EndExecution;
             ICollection<IEscalationStep> escalationSteps = programmingAction.EscalationSteps;
@@ -335,6 +348,7 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 return;
             }
+
             Tries = escalationSteps.Count;
             int num = 0;
             foreach (IEscalationStep item2 in escalationSteps)
@@ -345,6 +359,7 @@ namespace BMW.Rheingold.FASTA.Model
                     Log.Error("ProgramingAction.Fill()", "Skip escalation step {1}/{2} of programming action \"{0}\", because it is null.", programmingAction.Title, num, Tries);
                     continue;
                 }
+
                 ProgrammingActionTypeEscalationStep programmingActionTypeEscalationStep = new ProgrammingActionTypeEscalationStep();
                 programmingActionTypeEscalationStep.ErrorList = FillErrorList(item2);
                 programmingActionTypeEscalationStep.StartTime = item2.StartTime;
@@ -363,11 +378,13 @@ namespace BMW.Rheingold.FASTA.Model
                 Log.Warning(Log.CurrentMethod(), "Protocolling an FSC action, but enablingCodes is null. Skipping SWID description tag.");
                 return;
             }
+
             if (enablingCodes.Count() == 0)
             {
                 Log.Warning(Log.CurrentMethod(), "Protocolling an FSC action, but enablingCodes is empty. Skipping SWID description tag.");
                 return;
             }
+
             foreach (EnablingCodeData item in enablingCodes.Where((EnablingCodeData x) => x != null && programmingAction.AffectedEcuDiagAddr.Contains(x.DiagAddrAsInt)))
             {
                 string text = string.Format(CultureInfo.InvariantCulture, $"0x{item.ApplicationNumber:X4}{item.SoftwareUpdateIndex:X4}");
@@ -393,6 +410,7 @@ namespace BMW.Rheingold.FASTA.Model
                     Log.Warning(Log.CurrentMethod(), "Protocolling an SFA action, but targetSecureFeatures is null. Skipping Feature ID description tag.");
                     return;
                 }
+
                 if (targetSecureFeatures.Count != 0)
                 {
                     foreach (int item in programmingAction.AffectedEcuDiagAddr)
@@ -412,8 +430,10 @@ namespace BMW.Rheingold.FASTA.Model
                             }
                         }
                     }
+
                     return;
                 }
+
                 Log.Warning(Log.CurrentMethod(), "Protocolling an SFA action, but targetSecureFeatures is empty. Skipping Feature ID description tag.");
             }
             else
@@ -422,11 +442,13 @@ namespace BMW.Rheingold.FASTA.Model
                 {
                     return;
                 }
+
                 if (currentSecureFeatures == null)
                 {
                     Log.Warning(Log.CurrentMethod(), "Protocolling an SFA action, but currentSecureFeatures is null. Skipping Feature ID description tag.");
                     return;
                 }
+
                 if (currentSecureFeatures.Count != 0)
                 {
                     foreach (int item2 in programmingAction.AffectedEcuDiagAddr)
@@ -446,8 +468,10 @@ namespace BMW.Rheingold.FASTA.Model
                             }
                         }
                     }
+
                     return;
                 }
+
                 Log.Warning(Log.CurrentMethod(), "Protocolling an SFA action, but currentSecureFeatures is empty. Skipping Feature ID description tag.");
             }
         }
@@ -456,7 +480,7 @@ namespace BMW.Rheingold.FASTA.Model
         {
             if (swiActions != null && swiActions.Any())
             {
-                swiActions.ForEach(delegate (ISwiActionReport x)
+                swiActions.ForEach((ISwiActionReport x) =>
                 {
                     AddSwiAction(linkType, x);
                 });
@@ -483,10 +507,12 @@ namespace BMW.Rheingold.FASTA.Model
             {
                 Start = serviceProgramProgramming.StartExecution.Value;
             }
+
             if (serviceProgramProgramming.EndExecution.HasValue)
             {
                 End = serviceProgramProgramming.EndExecution.Value;
             }
+
             fastaProgrammingActionType.Id = serviceProgramProgramming.Identifier;
             AddSwiActions(serviceProgramProgramming.LinkType.ToString(), serviceProgramProgramming.SwiActionReport);
         }
@@ -512,6 +538,7 @@ namespace BMW.Rheingold.FASTA.Model
                     actionOrigin = ActionOrigin.unknown;
                     break;
             }
+
             return actionOrigin.ToString();
         }
 
@@ -567,6 +594,7 @@ namespace BMW.Rheingold.FASTA.Model
                     observableCollection.Add(programmingErrorEntryType);
                 }
             }
+
             return observableCollection;
         }
     }

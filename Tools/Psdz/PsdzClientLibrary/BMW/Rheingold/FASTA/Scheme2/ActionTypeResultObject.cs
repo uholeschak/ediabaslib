@@ -12,9 +12,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ActionTypeResultObject : INotifyPropertyChanged
     {
         private object itemField;
-
         private DateTime startTimeField;
-
         [XmlElement("CalculatedTherapyPlan", typeof(ActionTypeResultObjectCalculatedTherapyPlan))]
         [XmlElement("CurrentContext", typeof(CurrentContextType))]
         [XmlElement("EcuLcSwitchList", typeof(LcSwitchResultType))]
@@ -27,6 +25,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return itemField;
             }
+
             set
             {
                 if (itemField != null)
@@ -52,6 +51,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return startTimeField;
             }
+
             set
             {
                 if (!startTimeField.Equals(value))
@@ -63,10 +63,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

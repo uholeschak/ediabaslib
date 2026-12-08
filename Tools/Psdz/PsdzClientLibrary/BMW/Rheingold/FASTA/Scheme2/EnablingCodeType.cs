@@ -14,13 +14,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EnablingCodeType : INotifyPropertyChanged
     {
         private string[] itemsField;
-
         private ItemsChoiceType[] itemsElementNameField;
-
         private ObservableCollection<EnablingCodeTypeDescription> descriptionField;
-
         private string codeField;
-
         [XmlElement("ApplicationId", typeof(string))]
         [XmlElement("FeatureId", typeof(string))]
         [XmlElement("UpgradeIndex", typeof(string))]
@@ -31,6 +27,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return itemsField;
             }
+
             set
             {
                 if (itemsField != null)
@@ -57,6 +54,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return itemsElementNameField;
             }
+
             set
             {
                 if (itemsElementNameField != null)
@@ -82,6 +80,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return descriptionField;
             }
+
             set
             {
                 if (descriptionField != null)
@@ -106,6 +105,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return codeField;
             }
+
             set
             {
                 if (codeField != null)
@@ -125,7 +125,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EnablingCodeType()
         {
             descriptionField = new ObservableCollection<EnablingCodeTypeDescription>();
@@ -135,7 +134,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

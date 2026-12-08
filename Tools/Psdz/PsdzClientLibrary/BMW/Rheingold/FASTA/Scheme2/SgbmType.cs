@@ -12,13 +12,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class SgbmType : INotifyPropertyChanged
     {
         private string classIdField;
-
         private string classField;
-
         private string numberField;
-
         private string versionField;
-
         [XmlElement(IsNullable = true)]
         public string ClassId
         {
@@ -26,6 +22,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return classIdField;
             }
+
             set
             {
                 if (classIdField != null)
@@ -51,6 +48,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return classField;
             }
+
             set
             {
                 if (classField != null)
@@ -76,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return numberField;
             }
+
             set
             {
                 if (numberField != null)
@@ -101,6 +100,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return versionField;
             }
+
             set
             {
                 if (versionField != null)
@@ -120,10 +120,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

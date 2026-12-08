@@ -15,27 +15,20 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultMemoryType : INotifyPropertyChanged
     {
         private string errorCodeField;
-
         private ObservableCollection<FaultMemoryTypeDescription> descriptionField;
-
         private decimal distanceField;
-
         private bool distanceFieldSpecified;
-
         private string faultClassField;
-
         private FaultClassType faultClassificationField;
-
         private bool visibleField;
-
         private bool visibleFieldSpecified;
-
         public string ErrorCode
         {
             get
             {
                 return errorCodeField;
             }
+
             set
             {
                 if (errorCodeField != null)
@@ -61,6 +54,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return descriptionField;
             }
+
             set
             {
                 if (descriptionField != null)
@@ -85,6 +79,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return distanceField;
             }
+
             set
             {
                 _ = distanceField;
@@ -103,6 +98,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return distanceFieldSpecified;
             }
+
             set
             {
                 if (!distanceFieldSpecified.Equals(value))
@@ -119,6 +115,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultClassField;
             }
+
             set
             {
                 if (faultClassField != null)
@@ -143,6 +140,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return faultClassificationField;
             }
+
             set
             {
                 if (faultClassificationField != null)
@@ -168,6 +166,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return visibleField;
             }
+
             set
             {
                 if (!visibleField.Equals(value))
@@ -185,6 +184,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return visibleFieldSpecified;
             }
+
             set
             {
                 if (!visibleFieldSpecified.Equals(value))
@@ -196,7 +196,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public FaultMemoryType()
         {
             faultClassificationField = new FaultClassType();
@@ -205,7 +204,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

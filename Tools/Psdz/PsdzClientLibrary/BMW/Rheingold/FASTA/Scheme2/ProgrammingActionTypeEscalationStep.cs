@@ -13,19 +13,12 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ProgrammingActionTypeEscalationStep : INotifyPropertyChanged
     {
         private ObservableCollection<ProgrammingErrorEntryType> errorListField;
-
         private ActionresultType actionresultField;
-
         private int stepField;
-
         private DateTime startTimeField;
-
         private bool startTimeFieldSpecified;
-
         private DateTime endTimeField;
-
         private bool endTimeFieldSpecified;
-
         [XmlArrayItem("Error", IsNullable = false)]
         public ObservableCollection<ProgrammingErrorEntryType> ErrorList
         {
@@ -33,6 +26,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return errorListField;
             }
+
             set
             {
                 if (errorListField != null)
@@ -58,6 +52,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return actionresultField;
             }
+
             set
             {
                 if (!actionresultField.Equals(value))
@@ -75,6 +70,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return stepField;
             }
+
             set
             {
                 if (!stepField.Equals(value))
@@ -92,6 +88,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return startTimeField;
             }
+
             set
             {
                 if (!startTimeField.Equals(value))
@@ -109,6 +106,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return startTimeFieldSpecified;
             }
+
             set
             {
                 if (!startTimeFieldSpecified.Equals(value))
@@ -126,6 +124,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return endTimeField;
             }
+
             set
             {
                 if (!endTimeField.Equals(value))
@@ -143,6 +142,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return endTimeFieldSpecified;
             }
+
             set
             {
                 if (!endTimeFieldSpecified.Equals(value))
@@ -154,7 +154,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public ProgrammingActionTypeEscalationStep()
         {
             errorListField = new ObservableCollection<ProgrammingErrorEntryType>();
@@ -162,8 +161,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
-

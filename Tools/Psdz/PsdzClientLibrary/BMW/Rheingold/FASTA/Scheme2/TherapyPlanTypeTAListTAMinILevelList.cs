@@ -13,7 +13,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TherapyPlanTypeTAListTAMinILevelList : INotifyPropertyChanged
     {
         private ObservableCollection<string> minILevelField;
-
         [XmlElement("MinILevel")]
         public ObservableCollection<string> MinILevel
         {
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return minILevelField;
             }
+
             set
             {
                 if (minILevelField != null)
@@ -40,7 +40,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TherapyPlanTypeTAListTAMinILevelList()
         {
             minILevelField = new ObservableCollection<string>();
@@ -48,7 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

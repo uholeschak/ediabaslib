@@ -13,33 +13,23 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuDetailsType : INotifyPropertyChanged
     {
         private string ecuGroupNameField;
-
         private string baseVariantField;
-
         private string eccoNameField;
-
         private string logisticsTypeField;
-
         private EcuDetailsTypeEnablingCodeList enablingCodeListField;
-
         private ObservableCollection<LcSwitchListTypeLcSwitch> lcSwitchListField;
-
         private EcuDetailsTypeEcuType ecuTypeField;
-
         private string ecuCategoryNameField;
-
         private string ecuRepresentativeNameField;
-
         private string diagnosticIndexField;
-
         private string ecuDFVersionField;
-
         public string EcuGroupName
         {
             get
             {
                 return ecuGroupNameField;
             }
+
             set
             {
                 if (ecuGroupNameField != null)
@@ -64,6 +54,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return baseVariantField;
             }
+
             set
             {
                 if (baseVariantField != null)
@@ -88,6 +79,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return eccoNameField;
             }
+
             set
             {
                 if (eccoNameField != null)
@@ -112,6 +104,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return logisticsTypeField;
             }
+
             set
             {
                 if (logisticsTypeField != null)
@@ -136,6 +129,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return enablingCodeListField;
             }
+
             set
             {
                 if (enablingCodeListField != null)
@@ -161,6 +155,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return lcSwitchListField;
             }
+
             set
             {
                 if (lcSwitchListField != null)
@@ -185,6 +180,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuTypeField;
             }
+
             set
             {
                 if (!ecuTypeField.Equals(value))
@@ -201,6 +197,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuCategoryNameField;
             }
+
             set
             {
                 if (ecuCategoryNameField != null)
@@ -225,6 +222,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuRepresentativeNameField;
             }
+
             set
             {
                 if (ecuRepresentativeNameField != null)
@@ -250,6 +248,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosticIndexField;
             }
+
             set
             {
                 if (diagnosticIndexField != null)
@@ -275,6 +274,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuDFVersionField;
             }
+
             set
             {
                 if (ecuDFVersionField != null)
@@ -294,7 +294,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EcuDetailsType()
         {
             lcSwitchListField = new ObservableCollection<LcSwitchListTypeLcSwitch>();
@@ -303,7 +302,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,9 +12,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleBatteryInfoBatteryBatteryVoltage : INotifyPropertyChanged
     {
         private string unitField;
-
         private string valueField;
-
         [XmlAttribute]
         public string Unit
         {
@@ -22,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return unitField;
             }
+
             set
             {
                 if (unitField != null)
@@ -47,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return valueField;
             }
+
             set
             {
                 if (valueField != null)
@@ -66,10 +66,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

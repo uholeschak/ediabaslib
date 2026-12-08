@@ -13,9 +13,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultMemoryDisplayTypeFaultProperty : INotifyPropertyChanged
     {
         private ObservableCollection<FaultMemoryDisplayTypeFaultPropertyName> nameField;
-
         private ObservableCollection<FaultMemoryDisplayTypeFaultPropertyValue> valueField;
-
         [XmlElement("name")]
         public ObservableCollection<FaultMemoryDisplayTypeFaultPropertyName> name
         {
@@ -23,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return nameField;
             }
+
             set
             {
                 if (nameField != null)
@@ -48,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return valueField;
             }
+
             set
             {
                 if (valueField != null)
@@ -67,7 +67,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public FaultMemoryDisplayTypeFaultProperty()
         {
             valueField = new ObservableCollection<FaultMemoryDisplayTypeFaultPropertyValue>();
@@ -76,8 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
-
 }

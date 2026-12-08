@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TargetContextTypeVehicle : INotifyPropertyChanged
     {
         private string iLevelTargetField;
-
         private VehicleOrderType vehicleOrderField;
-
         public string ILevelTarget
         {
             get
             {
                 return iLevelTargetField;
             }
+
             set
             {
                 if (iLevelTargetField != null)
@@ -45,6 +44,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vehicleOrderField;
             }
+
             set
             {
                 if (vehicleOrderField != null)
@@ -64,7 +64,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TargetContextTypeVehicle()
         {
             vehicleOrderField = new VehicleOrderType();
@@ -72,7 +71,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

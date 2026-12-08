@@ -13,37 +13,25 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class VfcType : INotifyPropertyChanged
     {
         private VfcTypeVfcLocation vfcLocationField;
-
         private VfcTypeVfcObservation vfcObservationField;
-
         private ObservableCollection<VfcTypeVfcBackground> vfcBackgroundListField;
-
         private VfcTypeVfcPositionVehicle vfcPositionVehicleField;
-
         private ObservableCollection<VfcTypeVfcPositionComponent> vfcPositionComponentListField;
-
         private VfcTypeDiagnosisrelevanceShown diagnosisrelevanceShownField;
-
         private bool diagnosisrelevanceShownFieldSpecified;
-
         private VfcTypeDiagnosisrelevanceCase diagnosisrelevanceCaseField;
-
         private bool diagnosisrelevanceCaseFieldSpecified;
-
         private VfcTypeDiagnosisrelevanceDataFound diagnosisrelevanceDataFoundField;
-
         private bool diagnosisrelevanceDataFoundFieldSpecified;
-
         private VfcTypeDiagnosisrelevanceExceptionsFound diagnosisrelevanceExceptionsFoundField;
-
         private bool diagnosisrelevanceExceptionsFoundFieldSpecified;
-
         public VfcTypeVfcLocation VfcLocation
         {
             get
             {
                 return vfcLocationField;
             }
+
             set
             {
                 if (vfcLocationField != null)
@@ -68,6 +56,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vfcObservationField;
             }
+
             set
             {
                 if (vfcObservationField != null)
@@ -93,6 +82,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vfcBackgroundListField;
             }
+
             set
             {
                 if (vfcBackgroundListField != null)
@@ -117,6 +107,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vfcPositionVehicleField;
             }
+
             set
             {
                 if (vfcPositionVehicleField != null)
@@ -142,6 +133,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vfcPositionComponentListField;
             }
+
             set
             {
                 if (vfcPositionComponentListField != null)
@@ -167,6 +159,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceShownField;
             }
+
             set
             {
                 if (!diagnosisrelevanceShownField.Equals(value))
@@ -184,6 +177,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceShownFieldSpecified;
             }
+
             set
             {
                 if (!diagnosisrelevanceShownFieldSpecified.Equals(value))
@@ -201,6 +195,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceCaseField;
             }
+
             set
             {
                 if (!diagnosisrelevanceCaseField.Equals(value))
@@ -218,6 +213,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceCaseFieldSpecified;
             }
+
             set
             {
                 if (!diagnosisrelevanceCaseFieldSpecified.Equals(value))
@@ -235,6 +231,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceDataFoundField;
             }
+
             set
             {
                 if (!diagnosisrelevanceDataFoundField.Equals(value))
@@ -252,6 +249,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceDataFoundFieldSpecified;
             }
+
             set
             {
                 if (!diagnosisrelevanceDataFoundFieldSpecified.Equals(value))
@@ -269,6 +267,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceExceptionsFoundField;
             }
+
             set
             {
                 if (!diagnosisrelevanceExceptionsFoundField.Equals(value))
@@ -286,6 +285,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosisrelevanceExceptionsFoundFieldSpecified;
             }
+
             set
             {
                 if (!diagnosisrelevanceExceptionsFoundFieldSpecified.Equals(value))
@@ -297,7 +297,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public VfcType()
         {
             vfcPositionComponentListField = new ObservableCollection<VfcTypeVfcPositionComponent>();
@@ -309,7 +308,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

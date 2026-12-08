@@ -12,13 +12,13 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleElectricEngine : EngineType, INotifyPropertyChanged
     {
         private string torqueField;
-
         public string Torque
         {
             get
             {
                 return torqueField;
             }
+
             set
             {
                 if (torqueField != null)
@@ -38,10 +38,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

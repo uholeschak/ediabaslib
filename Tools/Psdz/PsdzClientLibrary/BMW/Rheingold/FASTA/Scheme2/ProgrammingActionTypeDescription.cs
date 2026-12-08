@@ -12,11 +12,8 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class ProgrammingActionTypeDescription : INotifyPropertyChanged
     {
         private string criterionField;
-
         private string currentField;
-
         private string targetField;
-
         [XmlAttribute]
         public string Criterion
         {
@@ -24,6 +21,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return criterionField;
             }
+
             set
             {
                 if (criterionField != null)
@@ -49,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return currentField;
             }
+
             set
             {
                 if (currentField != null)
@@ -74,6 +73,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return targetField;
             }
+
             set
             {
                 if (targetField != null)
@@ -93,10 +93,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

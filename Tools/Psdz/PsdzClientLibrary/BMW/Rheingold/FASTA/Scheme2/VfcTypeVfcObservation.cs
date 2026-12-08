@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class VfcTypeVfcObservation : INotifyPropertyChanged
     {
         private string vfcObservationCodeField;
-
         private string vfcObservationTypeField;
-
         public string VfcObservationCode
         {
             get
             {
                 return vfcObservationCodeField;
             }
+
             set
             {
                 if (vfcObservationCodeField != null)
@@ -46,6 +45,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vfcObservationTypeField;
             }
+
             set
             {
                 if (vfcObservationTypeField != null)
@@ -65,10 +65,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,17 +12,15 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleVpc : INotifyPropertyChanged
     {
         private int vpcVersionField;
-
         private bool vpcVersionFieldSpecified;
-
         private string vpcChecksumField;
-
         public int VpcVersion
         {
             get
             {
                 return vpcVersionField;
             }
+
             set
             {
                 if (!vpcVersionField.Equals(value))
@@ -40,6 +38,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vpcVersionFieldSpecified;
             }
+
             set
             {
                 if (!vpcVersionFieldSpecified.Equals(value))
@@ -56,6 +55,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vpcChecksumField;
             }
+
             set
             {
                 if (vpcChecksumField != null)
@@ -75,10 +75,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

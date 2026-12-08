@@ -13,15 +13,10 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TestplanTypeNodeInfoObject : INotifyPropertyChanged
     {
         private ObservableCollection<TestplanTypeNodeInfoObjectTitle> titleField;
-
         private string identifierField;
-
         private string infoTypeField;
-
         private string stateField;
-
         private string nameField;
-
         [XmlElement("Title")]
         public ObservableCollection<TestplanTypeNodeInfoObjectTitle> Title
         {
@@ -29,6 +24,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return titleField;
             }
+
             set
             {
                 if (titleField != null)
@@ -53,6 +49,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return identifierField;
             }
+
             set
             {
                 if (identifierField != null)
@@ -77,6 +74,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return infoTypeField;
             }
+
             set
             {
                 if (infoTypeField != null)
@@ -101,6 +99,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return stateField;
             }
+
             set
             {
                 if (stateField != null)
@@ -126,6 +125,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return nameField;
             }
+
             set
             {
                 if (nameField != null)
@@ -145,7 +145,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TestplanTypeNodeInfoObject()
         {
             titleField = new ObservableCollection<TestplanTypeNodeInfoObjectTitle>();
@@ -153,7 +152,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

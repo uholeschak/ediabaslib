@@ -13,13 +13,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuDetailsTypeEnablingCodeList : INotifyPropertyChanged
     {
         private ObservableCollection<EnablingCodeStatusType> enablingCodeField;
-
         private string rootCertStatusField;
-
         private string sigCertStatusField;
-
         private string swSigStatusField;
-
         [XmlElement("EnablingCode")]
         public ObservableCollection<EnablingCodeStatusType> EnablingCode
         {
@@ -27,6 +23,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return enablingCodeField;
             }
+
             set
             {
                 if (enablingCodeField != null)
@@ -52,6 +49,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return rootCertStatusField;
             }
+
             set
             {
                 if (rootCertStatusField != null)
@@ -77,6 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sigCertStatusField;
             }
+
             set
             {
                 if (sigCertStatusField != null)
@@ -102,6 +101,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return swSigStatusField;
             }
+
             set
             {
                 if (swSigStatusField != null)
@@ -121,7 +121,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EcuDetailsTypeEnablingCodeList()
         {
             enablingCodeField = new ObservableCollection<EnablingCodeStatusType>();
@@ -129,7 +128,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

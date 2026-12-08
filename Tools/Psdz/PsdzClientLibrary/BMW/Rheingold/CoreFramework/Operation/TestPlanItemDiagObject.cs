@@ -9,27 +9,20 @@ namespace BMW.Rheingold.CoreFramework.Operation
     public class TestPlanItemDiagObject : INotifyPropertyChanged
     {
         private ObservableCollection<string> faultCodeDescriptionField;
-
         private string mainPriorityField;
-
         private decimal idField;
-
         private bool isSuspiciousField;
-
         private List<XEP_PERCEIVEDSYMPTOMSEX> symptoms = new List<XEP_PERCEIVEDSYMPTOMSEX>();
-
         private Collection<Fault> faults = new Collection<Fault>();
-
         private ObservableCollection<double> faultCodeMileageField = new ObservableCollection<double>();
-
-        private object lockObj = new object();
-
+        private object lockObj = new object ();
         public ObservableCollection<string> FaultCodeDescription
         {
             get
             {
                 return faultCodeDescriptionField;
             }
+
             set
             {
                 if (faultCodeDescriptionField != null)
@@ -54,6 +47,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return mainPriorityField;
             }
+
             set
             {
                 if (mainPriorityField != null)
@@ -78,6 +72,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return idField;
             }
+
             set
             {
                 _ = idField;
@@ -96,6 +91,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return isSuspiciousField;
             }
+
             set
             {
                 if (!isSuspiciousField.Equals(value))
@@ -120,6 +116,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return faultCodeMileageField;
             }
+
             set
             {
                 if (faultCodeMileageField != null)
@@ -139,7 +136,6 @@ namespace BMW.Rheingold.CoreFramework.Operation
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TestPlanItemDiagObject()
         {
             faultCodeDescriptionField = new ObservableCollection<string>();
@@ -148,11 +144,10 @@ namespace BMW.Rheingold.CoreFramework.Operation
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public TestPlanItemDiagObject(decimal id)
-            : this()
+        public TestPlanItemDiagObject(decimal id) : this()
         {
             idField = id;
         }
@@ -163,6 +158,7 @@ namespace BMW.Rheingold.CoreFramework.Operation
             {
                 return testPlanItemDiagObject.ID == ID;
             }
+
             return false;
         }
 

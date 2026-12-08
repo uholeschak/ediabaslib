@@ -12,7 +12,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class FaultPatternFaultlistTypeVfc : VfcType, INotifyPropertyChanged
     {
         private string sourceField;
-
         [XmlAttribute]
         public string Source
         {
@@ -20,6 +19,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sourceField;
             }
+
             set
             {
                 if (sourceField != null)
@@ -39,10 +39,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

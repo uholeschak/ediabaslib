@@ -15,21 +15,17 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuIdentShortType : INotifyPropertyChanged
     {
         private string ecuDFVariantField;
-
         private string ecuVariantField;
-
         private string diagnosticAddressField;
-
         private string diagnosticSubAddressField;
-
         private ObservableCollection<EcuIdentShortTypeEcuFullName> ecuFullNameField;
-
         public string EcuDFVariant
         {
             get
             {
                 return ecuDFVariantField;
             }
+
             set
             {
                 if (ecuDFVariantField != null)
@@ -54,6 +50,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuVariantField;
             }
+
             set
             {
                 if (ecuVariantField != null)
@@ -78,6 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosticAddressField;
             }
+
             set
             {
                 if (diagnosticAddressField != null)
@@ -102,6 +100,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return diagnosticSubAddressField;
             }
+
             set
             {
                 if (diagnosticSubAddressField != null)
@@ -127,6 +126,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return ecuFullNameField;
             }
+
             set
             {
                 if (ecuFullNameField != null)
@@ -146,7 +146,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EcuIdentShortType()
         {
             ecuFullNameField = new ObservableCollection<EcuIdentShortTypeEcuFullName>();
@@ -154,7 +153,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,15 +12,14 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicleEngine : EngineType, INotifyPropertyChanged
     {
         private string cubicCapacityField;
-
         private string fuelField;
-
         public string CubicCapacity
         {
             get
             {
                 return cubicCapacityField;
             }
+
             set
             {
                 if (cubicCapacityField != null)
@@ -45,6 +44,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return fuelField;
             }
+
             set
             {
                 if (fuelField != null)
@@ -64,10 +64,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public new event PropertyChangedEventHandler PropertyChanged;
-
         public new virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -12,21 +12,17 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class HeaderTypeSessionInfoBackendRequestListBackendRequestStatus : INotifyPropertyChanged
     {
         private string statusCodeField;
-
         private string statusDescriptionField;
-
         private int numberOfCallsField;
-
         private string objectField;
-
         private HeaderTypeSessionInfoBackendRequestListBackendRequestStatusElementList elementListField;
-
         public string StatusCode
         {
             get
             {
                 return statusCodeField;
             }
+
             set
             {
                 if (statusCodeField != null)
@@ -51,6 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return statusDescriptionField;
             }
+
             set
             {
                 if (statusDescriptionField != null)
@@ -75,6 +72,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return numberOfCallsField;
             }
+
             set
             {
                 if (!numberOfCallsField.Equals(value))
@@ -91,6 +89,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return objectField;
             }
+
             set
             {
                 if (objectField != null)
@@ -115,6 +114,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return elementListField;
             }
+
             set
             {
                 if (elementListField != null)
@@ -134,7 +134,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public HeaderTypeSessionInfoBackendRequestListBackendRequestStatus()
         {
             elementListField = new HeaderTypeSessionInfoBackendRequestListBackendRequestStatusElementList();
@@ -142,7 +141,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

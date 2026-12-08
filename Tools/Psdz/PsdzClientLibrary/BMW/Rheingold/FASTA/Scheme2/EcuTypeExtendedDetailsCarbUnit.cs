@@ -12,9 +12,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuTypeExtendedDetailsCarbUnit : INotifyPropertyChanged
     {
         private string cvnField;
-
         private string calIdField;
-
         [XmlAttribute]
         public string Cvn
         {
@@ -22,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return cvnField;
             }
+
             set
             {
                 if (cvnField != null)
@@ -47,6 +46,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return calIdField;
             }
+
             set
             {
                 if (calIdField != null)
@@ -66,10 +66,9 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

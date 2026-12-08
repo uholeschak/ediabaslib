@@ -13,37 +13,25 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class VehicleOrderType : INotifyPropertyChanged
     {
         private string vOValueField;
-
         private string zcsField;
-
         private string vOeSerieField;
-
         private string typeField;
-
         private string timeCriteriaField;
-
         private string paintCodeField;
-
         private string cushionCodeField;
-
         private ObservableCollection<string> equipmentListField;
-
         private ObservableCollection<string> unitListField;
-
         private ObservableCollection<string> eWordListField;
-
         private ObservableCollection<string> hoWordListField;
-
         private ObservableCollection<string> sxCodeListField;
-
         private bool interpretableField;
-
         public string VOValue
         {
             get
             {
                 return vOValueField;
             }
+
             set
             {
                 if (vOValueField != null)
@@ -68,6 +56,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return zcsField;
             }
+
             set
             {
                 if (zcsField != null)
@@ -92,6 +81,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vOeSerieField;
             }
+
             set
             {
                 if (vOeSerieField != null)
@@ -116,6 +106,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return typeField;
             }
+
             set
             {
                 if (typeField != null)
@@ -140,6 +131,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return timeCriteriaField;
             }
+
             set
             {
                 if (timeCriteriaField != null)
@@ -164,6 +156,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return paintCodeField;
             }
+
             set
             {
                 if (paintCodeField != null)
@@ -188,6 +181,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return cushionCodeField;
             }
+
             set
             {
                 if (cushionCodeField != null)
@@ -213,6 +207,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return equipmentListField;
             }
+
             set
             {
                 if (equipmentListField != null)
@@ -238,6 +233,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return unitListField;
             }
+
             set
             {
                 if (unitListField != null)
@@ -263,6 +259,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return eWordListField;
             }
+
             set
             {
                 if (eWordListField != null)
@@ -288,6 +285,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return hoWordListField;
             }
+
             set
             {
                 if (hoWordListField != null)
@@ -313,6 +311,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sxCodeListField;
             }
+
             set
             {
                 if (sxCodeListField != null)
@@ -338,6 +337,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return interpretableField;
             }
+
             set
             {
                 if (!interpretableField.Equals(value))
@@ -349,7 +349,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public VehicleOrderType()
         {
             sxCodeListField = new ObservableCollection<string>();
@@ -361,7 +360,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

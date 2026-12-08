@@ -13,91 +13,52 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class CurrentContextTypeVehicle : INotifyPropertyChanged
     {
         private string typField;
-
         private string baseTypeField;
-
         private string brandField;
-
         private CurrentContextTypeVehicleProdart prodartField;
-
         private string eSeriesField;
-
         private string serieField;
-
         private string modelField;
-
         private string bodyTypeField;
-
         private string driveUnitField;
-
         private CurrentContextTypeVehicleEngine engineField;
-
         private ObservableCollection<CurrentContextTypeVehicleElectricEngine> electricEngineField;
-
         private string countryField;
-
         private string steeringField;
-
         private string transmissionField;
-
         private string driveField;
-
         private DateTime productionDateField;
-
         private string buildLevelYearField;
-
         private string buildLevelMonthField;
-
         private string iLevelHOField;
-
         private string iLevelHOBackupField;
-
         private string iLevelBuildField;
-
         private CurrentContextTypeVehicleDistance distanceField;
-
         private VehicleOrderType vehicleOrderField;
-
         private DateTime registrationDateField;
-
         private bool registrationDateFieldSpecified;
-
         private string modelGroupField;
-
         private CurrentContextTypeVehicleBnGeneration bnGenerationField;
-
         private string vehicleCommunicationTypeField;
-
         private string basicFeatureField;
-
         private string countryOfAssemblyField;
-
         private string hybridField;
-
         private CurrentContextTypeVehicleRxSwinList rxSwinListField;
-
         private string hmiVersionField;
-
         private CurrentContextTypeVehicleTransmissionData transmissionDataField;
-
         private string remoteDiagnosisCapabilityField;
-
         private CurrentContextTypeVehicleTvvData tvvDataField;
-
         private CurrentContextTypeVehicleVpc vpcField;
-
         private CurrentContextTypeVehicleBatteryInfo batteryInfoField;
-
         private CurrentContextTypeVehicleFuelTankInfo fuelTankInfoField;
-
         private string naviMapVersionField;
-
         public string Typ
         {
             get
             {
                 return typField;
             }
+
             set
             {
                 if (typField != null)
@@ -122,6 +83,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return baseTypeField;
             }
+
             set
             {
                 if (baseTypeField != null)
@@ -146,6 +108,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return brandField;
             }
+
             set
             {
                 if (brandField != null)
@@ -170,6 +133,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return prodartField;
             }
+
             set
             {
                 if (prodartField != null)
@@ -194,6 +158,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return eSeriesField;
             }
+
             set
             {
                 if (eSeriesField != null)
@@ -218,6 +183,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return serieField;
             }
+
             set
             {
                 if (serieField != null)
@@ -242,6 +208,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return modelField;
             }
+
             set
             {
                 if (modelField != null)
@@ -266,6 +233,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return bodyTypeField;
             }
+
             set
             {
                 if (bodyTypeField != null)
@@ -290,6 +258,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return driveUnitField;
             }
+
             set
             {
                 if (driveUnitField != null)
@@ -314,6 +283,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return engineField;
             }
+
             set
             {
                 if (engineField != null)
@@ -339,6 +309,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return electricEngineField;
             }
+
             set
             {
                 if (electricEngineField != null)
@@ -363,6 +334,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return countryField;
             }
+
             set
             {
                 if (countryField != null)
@@ -387,6 +359,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return steeringField;
             }
+
             set
             {
                 if (steeringField != null)
@@ -411,6 +384,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return transmissionField;
             }
+
             set
             {
                 if (transmissionField != null)
@@ -435,6 +409,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return driveField;
             }
+
             set
             {
                 if (driveField != null)
@@ -460,6 +435,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return productionDateField;
             }
+
             set
             {
                 if (!productionDateField.Equals(value))
@@ -476,6 +452,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return buildLevelYearField;
             }
+
             set
             {
                 if (buildLevelYearField != null)
@@ -500,6 +477,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return buildLevelMonthField;
             }
+
             set
             {
                 if (buildLevelMonthField != null)
@@ -524,6 +502,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return iLevelHOField;
             }
+
             set
             {
                 if (iLevelHOField != null)
@@ -548,6 +527,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return iLevelHOBackupField;
             }
+
             set
             {
                 if (iLevelHOBackupField != null)
@@ -572,6 +552,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return iLevelBuildField;
             }
+
             set
             {
                 if (iLevelBuildField != null)
@@ -596,6 +577,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return distanceField;
             }
+
             set
             {
                 if (distanceField != null)
@@ -620,6 +602,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vehicleOrderField;
             }
+
             set
             {
                 if (vehicleOrderField != null)
@@ -645,6 +628,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return registrationDateField;
             }
+
             set
             {
                 if (!registrationDateField.Equals(value))
@@ -662,6 +646,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return registrationDateFieldSpecified;
             }
+
             set
             {
                 if (!registrationDateFieldSpecified.Equals(value))
@@ -678,6 +663,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return modelGroupField;
             }
+
             set
             {
                 if (modelGroupField != null)
@@ -702,6 +688,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return bnGenerationField;
             }
+
             set
             {
                 if (!bnGenerationField.Equals(value))
@@ -718,6 +705,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vehicleCommunicationTypeField;
             }
+
             set
             {
                 if (vehicleCommunicationTypeField != null)
@@ -742,6 +730,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return basicFeatureField;
             }
+
             set
             {
                 if (basicFeatureField != null)
@@ -766,6 +755,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return countryOfAssemblyField;
             }
+
             set
             {
                 if (countryOfAssemblyField != null)
@@ -790,6 +780,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return hybridField;
             }
+
             set
             {
                 if (hybridField != null)
@@ -814,6 +805,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return rxSwinListField;
             }
+
             set
             {
                 if (rxSwinListField != null)
@@ -838,6 +830,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return hmiVersionField;
             }
+
             set
             {
                 if (hmiVersionField != null)
@@ -862,6 +855,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return transmissionDataField;
             }
+
             set
             {
                 if (transmissionDataField != null)
@@ -886,6 +880,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return remoteDiagnosisCapabilityField;
             }
+
             set
             {
                 if (remoteDiagnosisCapabilityField != null)
@@ -910,6 +905,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return tvvDataField;
             }
+
             set
             {
                 if (tvvDataField != null)
@@ -934,6 +930,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vpcField;
             }
+
             set
             {
                 if (vpcField != null)
@@ -958,6 +955,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return batteryInfoField;
             }
+
             set
             {
                 if (batteryInfoField != null)
@@ -982,6 +980,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return fuelTankInfoField;
             }
+
             set
             {
                 if (fuelTankInfoField != null)
@@ -1006,6 +1005,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return naviMapVersionField;
             }
+
             set
             {
                 if (naviMapVersionField != null)
@@ -1025,7 +1025,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public CurrentContextTypeVehicle()
         {
             fuelTankInfoField = new CurrentContextTypeVehicleFuelTankInfo();
@@ -1042,7 +1041,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

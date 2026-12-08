@@ -13,7 +13,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class HeaderTypeSessionInfoBackendRequestListBackendRequestStatusElementList : INotifyPropertyChanged
     {
         private ObservableCollection<string> elementField;
-
         [XmlElement("Element")]
         public ObservableCollection<string> Element
         {
@@ -21,6 +20,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return elementField;
             }
+
             set
             {
                 if (elementField != null)
@@ -40,7 +40,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public HeaderTypeSessionInfoBackendRequestListBackendRequestStatusElementList()
         {
             elementField = new ObservableCollection<string>();
@@ -48,7 +47,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

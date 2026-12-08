@@ -14,25 +14,19 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class TherapyPlanType : INotifyPropertyChanged
     {
         private TherapyPlanTypeReferences referencesField;
-
         private string therapyPlanIdField;
-
         private string planTypeField;
-
         private ObservableCollection<ProgrammingActionType> programmingActionListField;
-
         private TherapyPlanTypeVehicleOrderChange vehicleOrderChangeField;
-
         private string currentILevelField;
-
         private TherapyPlanTypeTAList tAListField;
-
         public TherapyPlanTypeReferences References
         {
             get
             {
                 return referencesField;
             }
+
             set
             {
                 if (referencesField != null)
@@ -57,6 +51,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return therapyPlanIdField;
             }
+
             set
             {
                 if (therapyPlanIdField != null)
@@ -81,6 +76,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return planTypeField;
             }
+
             set
             {
                 if (planTypeField != null)
@@ -106,6 +102,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return programmingActionListField;
             }
+
             set
             {
                 if (programmingActionListField != null)
@@ -130,6 +127,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return vehicleOrderChangeField;
             }
+
             set
             {
                 if (vehicleOrderChangeField != null)
@@ -154,6 +152,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return currentILevelField;
             }
+
             set
             {
                 if (currentILevelField != null)
@@ -178,6 +177,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return tAListField;
             }
+
             set
             {
                 if (tAListField != null)
@@ -197,7 +197,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TherapyPlanType()
         {
             tAListField = new TherapyPlanTypeTAList();
@@ -208,7 +207,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

@@ -14,11 +14,8 @@ namespace BMW.Rheingold.FASTA.Scheme2
     public class EcuBn2020Type : INotifyPropertyChanged
     {
         private string busField;
-
         private string fingerprintField;
-
         private ObservableCollection<SgbmType> sgbmIdListField;
-
         [XmlElement(IsNullable = true)]
         public string Bus
         {
@@ -26,6 +23,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return busField;
             }
+
             set
             {
                 if (busField != null)
@@ -51,6 +49,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return fingerprintField;
             }
+
             set
             {
                 if (fingerprintField != null)
@@ -76,6 +75,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
             {
                 return sgbmIdListField;
             }
+
             set
             {
                 if (sgbmIdListField != null)
@@ -95,7 +95,6 @@ namespace BMW.Rheingold.FASTA.Scheme2
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public EcuBn2020Type()
         {
             sgbmIdListField = new ObservableCollection<SgbmType>();
@@ -103,7 +102,7 @@ namespace BMW.Rheingold.FASTA.Scheme2
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
