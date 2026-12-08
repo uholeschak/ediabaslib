@@ -2,6 +2,7 @@
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
+using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
@@ -43,7 +44,7 @@ namespace BMW.Rheingold.FASTA
 
         internal ActionNop<IObjectCalculation> CurrentTherapyPlanCalculation { get; private set; }
 
-        //internal ActionNop<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CurrentTherapyPlanExecution { get; private set; }
+        internal ActionNop<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CurrentTherapyPlanExecution { get; private set; }
 
         public string MacAddressForRequests
         {
@@ -203,6 +204,14 @@ namespace BMW.Rheingold.FASTA
             {
                 CurrentTherapyPlanCalculation = actionNop;
             }
+            return actionNop;
+        }
+
+        public IAction<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CreateAndAddTherapyPlanExecution(DateTime startTimeTP, DateTime endTimeTP, string reason, ITherapyPlanReport report)
+        {
+            ActionNop<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> actionNop = new ActionNop<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan>();
+            actionNop.SpecialAction = new TherapyPlanNop();
+            CurrentTherapyPlanExecution = actionNop;
             return actionNop;
         }
 

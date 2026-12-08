@@ -38,6 +38,15 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer
             return false;
         }
 
+        public BMW.Rheingold.CoreFramework.DatabaseProvider.Contract GetValidContract(string outletNumber, BrandName brandName, string salesBranch)
+        {
+            if (dealerDataLogic == null)
+            {
+                return null;
+            }
+            return dealerDataLogic.GetValidContract(outletNumber, brandName, salesBranch);
+        }
+
         public bool HasOutlet()
         {
             if (dealerDataLogic != null)

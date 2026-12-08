@@ -3,6 +3,7 @@ using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using System;
 using System.Collections.Generic;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
+using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using PsdzClient;
 
@@ -75,7 +76,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
 
         IAction<IObjectCalculation> CreateAndAddObjectCalculation(ObjectCalculationObjectType objectType, LayoutGroup layoutGroup);
 
-        //IAction<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CreateAndAddTherapyPlanExecution(DateTime startTimeTP, DateTime endTimeTP, string reason, ITherapyPlanReport report);
+        IAction<BMW.Rheingold.CoreFramework.Contracts.FASTA.ITherapyPlan> CreateAndAddTherapyPlanExecution(DateTime startTimeTP, DateTime endTimeTP, string reason, ITherapyPlanReport report);
 
         //void FillTherapyPlanExecution(string therapyPlanId, StateTypeOfTherapyPlan? stateType, TypeOfTherapyPlan? planType, string basedOnTherapyPlanId, ActionResult result, IEnumerable<ITherapyPlanEntry> therapyPlanEntries, ITherapyPlanReport report, IList<string> lang, IList<SecureFeatureData> sfaTarget = null, IList<SecureFeatureData> sfaCurrent = null, IEnumerable<EnablingCodeData> enablingCodes = null);
 
