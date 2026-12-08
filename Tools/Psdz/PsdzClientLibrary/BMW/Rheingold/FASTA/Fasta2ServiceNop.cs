@@ -34,7 +34,7 @@ namespace BMW.Rheingold.FASTA
 
         public bool Pannenfall { get; set; }
 
-        //public FbmPingData PingData { get; set; }
+        public FbmPingData PingData { get; set; }
 
         public IProtocolBasic ProtocolingInstance => this;
 

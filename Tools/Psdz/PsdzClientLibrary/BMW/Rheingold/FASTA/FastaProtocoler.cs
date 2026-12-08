@@ -15,7 +15,7 @@ using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.UnitConverter;
 using BMW.Rheingold.FASTA.Model;
 
-#pragma warning disable CS0218, CS0219
+#pragma warning disable CS0218, CS0219, CS0618
 namespace BMW.Rheingold.FASTA
 {
     public abstract class FastaProtocoler
