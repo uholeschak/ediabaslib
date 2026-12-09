@@ -72,7 +72,7 @@
     </ItemGroup>
     <ItemGroup Condition="$(TargetFramework.Contains('windows'))">
         <PackageReference Include="System.ServiceModel.NetNamedPipe" Version="10.1.0" />
-        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.0" />
+        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
     </ItemGroup>
     <ItemGroup>
     <PackageReference Include="log4net" Version="3.6.0" />

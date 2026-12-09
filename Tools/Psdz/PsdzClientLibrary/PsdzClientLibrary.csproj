@@ -38,7 +38,7 @@
         <PackageReference Include="HtmlTextWriter" Version="3.0.3" />
         <PackageReference Include="System.ServiceModel.NetNamedPipe" Version="10.1.0" />
         <PackageReference Include="System.Runtime.Serialization.Formatters" Version="11.0.1" />
-        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.0" />
+        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
         <PackageReference Include="SaxonCS-HE" Version="13.1.0" />
     </ItemGroup>
   <ItemGroup>
