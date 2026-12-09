@@ -18,7 +18,7 @@ namespace BMW.Rheingold.CoreFramework
     [PreserveSource(Hint = "Simplified", SuppressWarning = true)]
     public interface ILogic : ISession, INotifyPropertyChanged
     {
-        //IList<ISdpPatchBomContent> SdpPatchBomContents { get; set; }
+        IList<ISdpPatchBomContent> SdpPatchBomContents { get; set; }
 
         //IstaOperationOwnerData OperationOwnerData { get; set; }
 
