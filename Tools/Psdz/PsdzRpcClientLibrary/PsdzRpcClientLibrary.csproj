@@ -19,7 +19,7 @@
     <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
   </ItemGroup>
   <ItemGroup Condition="!$(TargetFramework.Contains('android'))">
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\EdiabasLib\EdiabasLib\EdiabasLib.csproj" />
