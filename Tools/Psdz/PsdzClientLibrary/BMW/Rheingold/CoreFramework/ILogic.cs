@@ -10,6 +10,7 @@ using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
+using BMW.Rheingold.CoreFramework.Interaction.Models;
 using BMW.Rheingold.CoreFramework.SessionController;
 using PsdzClient;
 
@@ -22,7 +23,7 @@ namespace BMW.Rheingold.CoreFramework
 
         //IstaOperationOwnerData OperationOwnerData { get; set; }
 
-        //List<VinNotSendDataModel> RestrictedVins { get; set; }
+        List<VinNotSendDataModel> RestrictedVins { get; set; }
 
         bool IsSendFastaDataForbidden { get; }
 
