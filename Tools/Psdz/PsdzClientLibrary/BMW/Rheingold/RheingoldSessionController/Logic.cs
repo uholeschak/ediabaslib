@@ -25,6 +25,7 @@ using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.ImportantLogging;
 using BMW.Rheingold.CoreFramework.Interaction;
+using BMW.Rheingold.CoreFramework.Interaction.Models;
 using BMW.Rheingold.CoreFramework.Localization;
 using BMW.Rheingold.CoreFramework.Metrics;
 using BMW.Rheingold.CoreFramework.SessionController;
@@ -103,7 +104,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private bool isSendFastaDataForbiddenBitsQueueFullField;
 
-        //private List<VinNotSendDataModel> restrictedVins = new List<VinNotSendDataModel>();
+        private List<VinNotSendDataModel> restrictedVins = new List<VinNotSendDataModel>();
 
         public bool operationIsBeingCreated;
 
@@ -124,7 +125,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         public bool IsPrintPopupOpen { get; set; }
 
         //public IstaOperationOwnerData OperationOwnerData { get; set; }
-#if false
+
         public List<VinNotSendDataModel> RestrictedVins
         {
             get
@@ -142,7 +143,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 }
             }
         }
-#endif
+
         public bool IsSendFastaDataForbidden => true;
 
         public bool IsSendOBFCMDataForbidden
@@ -354,7 +355,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public IList<ISdpPatchResult> SdpPatchResults { get; set; }
 
-        //public IList<ISdpPatchBomContent> SdpPatchBomContents { get; set; }
+        public IList<ISdpPatchBomContent> SdpPatchBomContents { get; set; }
 
         public virtual IProgrammingSessionData ProgrammingSessionDataContext
         {
