@@ -21,7 +21,7 @@ namespace BMW.Rheingold.CoreFramework
     {
         IList<ISdpPatchBomContent> SdpPatchBomContents { get; set; }
 
-        //IstaOperationOwnerData OperationOwnerData { get; set; }
+        IstaOperationOwnerData OperationOwnerData { get; set; }
 
         List<VinNotSendDataModel> RestrictedVins { get; set; }
 

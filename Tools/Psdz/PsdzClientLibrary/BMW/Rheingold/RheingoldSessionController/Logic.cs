@@ -124,7 +124,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public bool IsPrintPopupOpen { get; set; }
 
-        //public IstaOperationOwnerData OperationOwnerData { get; set; }
+        public IstaOperationOwnerData OperationOwnerData { get; set; }
 
         public List<VinNotSendDataModel> RestrictedVins
         {
