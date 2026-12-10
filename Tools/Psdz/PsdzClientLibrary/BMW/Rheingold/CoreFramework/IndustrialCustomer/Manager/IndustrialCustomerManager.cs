@@ -2,7 +2,9 @@
 using BMW.Rheingold.CoreFramework.Contracts;
 using System.Reflection;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer.Common;
 
+#pragma warning disable CS0618
 namespace BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager
 {
     public class IndustrialCustomerManager : IIndustrialCustomerManager

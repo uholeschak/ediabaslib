@@ -63,7 +63,7 @@ namespace BMW.Rheingold.CoreFramework
 
         new IFFMDynamicResolver FFMResolver { get; }
 
-        //IVehicleDataLogic VehicleDataLogic { get; }
+        IVehicleDataLogic VehicleDataLogic { get; }
 
         new IFasta2Service Fasta2Service { get; }
 

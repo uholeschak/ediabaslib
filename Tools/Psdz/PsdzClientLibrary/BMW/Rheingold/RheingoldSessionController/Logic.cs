@@ -23,6 +23,7 @@ using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.EcuTree.Bordnet;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
+using BMW.Rheingold.CoreFramework.DatabaseProvider.PowerTrainSystem;
 using BMW.Rheingold.CoreFramework.ImportantLogging;
 using BMW.Rheingold.CoreFramework.Interaction;
 using BMW.Rheingold.CoreFramework.Interaction.Models;
@@ -86,7 +87,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private IProgrammingSessionExt programmingSession;
 
-        //private IVehicleDataLogic vehicleDataLogic;
+        private IVehicleDataLogic vehicleDataLogic;
 
         private IProgrammingSessionData programmingSessionDataContext;
 
@@ -397,7 +398,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         public IFasta2Service Fasta2Service { get; private set; }
 
         internal bool SimulationFileWasSent { get; set; }
-#if false
+
         public IVehicleDataLogic VehicleDataLogic
         {
             get
@@ -409,7 +410,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 return vehicleDataLogic;
             }
         }
-
+#if false
         protected bool IsFastaAndTransactionEnabledForSimulation
         {
             get
