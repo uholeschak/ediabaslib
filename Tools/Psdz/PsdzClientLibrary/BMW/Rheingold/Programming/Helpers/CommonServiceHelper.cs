@@ -46,7 +46,7 @@ namespace BMW.Rheingold.Programming.Helpers
                 int productPrivatePart = versionInfo.ProductPrivatePart;
                 string format = "{0}.{1:00}.{2:00}.{3}";
                 //[-] return new VersionInformation(string.Format(CultureInfo.InvariantCulture, format, fileMajorPart, fileMinorPart, productBuildPart, productPrivatePart), ConfigSettings.GetIstaConfigString("ProductVersion", null), ConfigSettings.GetIstaConfigString("DataVersion", null), ConfigSettings.GetIstaConfigString("MainProductVersion", null), ConfigSettings.GetIstaConfigString("SWIData", null), DatabaseProviderFactory.Instance, ConfigSettings.GetIstaConfigString("SWIVersionQueue", null)).FastaSystemVersion;
-                //[+] format;
+                //[+] return format;
                 return format;
             }
             catch (Exception exception)

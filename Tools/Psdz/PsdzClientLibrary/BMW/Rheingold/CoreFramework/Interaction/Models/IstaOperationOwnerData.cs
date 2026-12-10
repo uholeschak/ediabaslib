@@ -7,11 +7,8 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
     public class IstaOperationOwnerData : INotifyPropertyChanged
     {
         private string owner;
-
         private string accessToken;
-
         private string tokenValidDate;
-
         [DataMember]
         public string Owner
         {
@@ -19,6 +16,7 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
             {
                 return owner;
             }
+
             set
             {
                 owner = value;
@@ -33,6 +31,7 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
             {
                 return accessToken;
             }
+
             set
             {
                 accessToken = value;
@@ -47,6 +46,7 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
             {
                 return tokenValidDate;
             }
+
             set
             {
                 tokenValidDate = value;
@@ -55,7 +55,6 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public IstaOperationOwnerData(string owner, string accessToken, string tokenValidDate)
         {
             Owner = owner;
@@ -65,7 +64,7 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
 
         protected void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

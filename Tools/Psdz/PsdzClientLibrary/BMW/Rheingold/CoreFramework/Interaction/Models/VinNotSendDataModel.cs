@@ -5,9 +5,7 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
     public class VinNotSendDataModel : INotifyPropertyChanged
     {
         private bool isTransferFuelConsumption;
-
         private bool isTransferVehicleData;
-
         public string VIN { get; set; }
 
         public bool IsTransferFuelConsumptionDataForbidden
@@ -16,6 +14,7 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
             {
                 return isTransferFuelConsumption;
             }
+
             set
             {
                 if (isTransferFuelConsumption != value)
@@ -32,6 +31,7 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
             {
                 return isTransferVehicleData;
             }
+
             set
             {
                 if (isTransferVehicleData != value)
@@ -43,10 +43,9 @@ namespace BMW.Rheingold.CoreFramework.Interaction.Models
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         protected void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

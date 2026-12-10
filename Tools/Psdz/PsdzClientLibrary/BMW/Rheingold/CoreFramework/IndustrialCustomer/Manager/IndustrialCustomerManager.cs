@@ -183,6 +183,8 @@ namespace BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager
         public IndustrialCustomerManager()
         {
             isIndustrialCustomer = false;
+            //[+] Initialized = true;
+            Initialized = true;
         }
 
         public bool IsIndustrialCustomerBrand(string brandName)
@@ -201,8 +203,6 @@ namespace BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager
 
         public void Initialize()
         {
-            //[+] Initialized = true;
-            Initialized = true;
             if (!Initialized)
             {
                 Initialize(ConfigSettings.getConfigString("TesterGUI.SelectedBrand", string.Empty));
