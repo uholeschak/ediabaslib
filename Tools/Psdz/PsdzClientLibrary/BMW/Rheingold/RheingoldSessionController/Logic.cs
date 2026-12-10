@@ -198,7 +198,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public bool RunNativeMeasurePlan { get; set; }
 
-        //public IInfoObjectFactory Factory { get; internal set; }
+        public IInfoObjectFactory Factory { get; internal set; }
 
         public VersionInformation VersionInfo { get; }
 

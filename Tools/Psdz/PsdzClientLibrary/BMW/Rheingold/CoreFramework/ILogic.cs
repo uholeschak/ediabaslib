@@ -96,7 +96,7 @@ namespace BMW.Rheingold.CoreFramework
 
         bool IsFaultMemoryExistent { get; }
 
-        //IInfoObjectFactory Factory { get; }
+        IInfoObjectFactory Factory { get; }
 
         bool NewsDisclaimerDone { get; set; }
 
