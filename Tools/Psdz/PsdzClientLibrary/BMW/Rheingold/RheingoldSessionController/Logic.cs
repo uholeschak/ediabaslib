@@ -53,7 +53,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private readonly bool hideUnknownFaults;
 
-        //private readonly FaultFilter faultFilterSettings;
+        private readonly FaultFilter faultFilterSettings;
 
         [PreserveSource(Added = true)]
         private readonly ClientContext clientContext;
@@ -352,7 +352,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             }
         }
 
-        //public FaultFilter FaultFilterSettings => faultFilterSettings;
+        public FaultFilter FaultFilterSettings => faultFilterSettings;
 
         public IProgrammingService ProgrammingService => ServiceLocator.Current.GetService<IProgrammingService>();
 

@@ -71,7 +71,7 @@ namespace BMW.Rheingold.CoreFramework
 
         IEcuKom EcuKomInterface { get; }
 
-        //FaultFilter FaultFilterSettings { get; }
+        FaultFilter FaultFilterSettings { get; }
 
         IProgrammingSessionData ProgrammingSessionDataContext { get; }
 
