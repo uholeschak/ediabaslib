@@ -90,7 +90,7 @@ namespace BMW.Rheingold.CoreFramework
 
         IKmmService KmmService { get; }
 
-        //IApplicationState ApplicationState { get; }
+        IApplicationState ApplicationState { get; }
 
         bool IsVehicleCommunicationRunning { get; }
 
@@ -134,7 +134,7 @@ namespace BMW.Rheingold.CoreFramework
 
         //void ClearErrorMemory(IJobServices services);
 
-        //void ChangeApplicationState(IApplicationState stateNew);
+        void ChangeApplicationState(IApplicationState stateNew);
 
         bool IsModuleExecutionRunning();
 

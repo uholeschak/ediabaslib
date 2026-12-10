@@ -65,7 +65,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private readonly PsdzDatabase database;
 
-        //protected MultidimensionalApplicationState applicationState;
+        protected MultidimensionalApplicationState applicationState;
 
         //private readonly VehicleDataConverter vdc;
 
@@ -319,7 +319,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 }
             }
         }
-#if false
+
         public virtual IApplicationState ApplicationState
         {
             get
@@ -327,7 +327,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 throw new NotSupportedException("ApplicationState only available from operation.");
             }
         }
-#endif
+
         public EnumVCIConnectionType VciConnType => EnumVCIConnectionType.ediabas;
 
         public Dealer Dealer
@@ -616,12 +616,11 @@ namespace BMW.Rheingold.RheingoldSessionController
             }
         }
 
-#if false
         public void ChangeApplicationState(IApplicationState stateNew)
         {
             applicationState.SetState(stateNew);
         }
-#endif
+
         public virtual bool IsModuleExecutionMinimized()
         {
             return false;
