@@ -7,6 +7,7 @@ using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.Diagnostics;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
+using BMW.Rheingold.CoreFramework.Contracts.KMM;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
@@ -87,7 +88,7 @@ namespace BMW.Rheingold.CoreFramework
         [PreserveSource(Added = true)]
         ProgrammingJobs ProgrammingJobs { get; }
 
-        //IKmmService KmmService { get; }
+        IKmmService KmmService { get; }
 
         //IApplicationState ApplicationState { get; }
 

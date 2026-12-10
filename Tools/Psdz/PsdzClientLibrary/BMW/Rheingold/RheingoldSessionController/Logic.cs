@@ -23,6 +23,7 @@ using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.EcuTree.Bordnet;
 using BMW.Rheingold.CoreFramework.Contracts.Diagnostics;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
+using BMW.Rheingold.CoreFramework.Contracts.KMM;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.PowerTrainSystems;
 using BMW.Rheingold.CoreFramework.ImportantLogging;
@@ -395,9 +396,9 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         [PreserveSource(Added = true)]
         public ProgrammingJobs ProgrammingJobs => programmingJobs;
-#if false
+
         public IKmmService KmmService => ServiceLocator.Current.GetService<IKmmService>();
-#endif
+
         public IFasta2Service Fasta2Service { get; private set; }
 
         internal bool SimulationFileWasSent { get; set; }
