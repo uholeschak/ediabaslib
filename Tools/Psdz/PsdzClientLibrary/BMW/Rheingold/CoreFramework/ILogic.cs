@@ -126,7 +126,7 @@ namespace BMW.Rheingold.CoreFramework
 
         IEcuKom EcuKom { get; }
 
-        //void ExportDocument(IProgressMonitor monitor, IXepInfoObject infoObject);
+        void ExportDocument(IProgressMonitor monitor, IXepInfoObject infoObject);
 
         void FillVehicleEcusFromDatabaseIfAllowed();
 
