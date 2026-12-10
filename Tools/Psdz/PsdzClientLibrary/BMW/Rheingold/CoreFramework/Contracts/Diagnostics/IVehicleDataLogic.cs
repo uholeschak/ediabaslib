@@ -9,11 +9,8 @@ namespace BMW.Rheingold.CoreFramework.Contracts.Diagnostics
         bool HasOemSpecificData { get; }
 
         bool IsKnownVinOem(string vin);
-
-        bool UpdateVehicle(DatabaseProvider.Vehicle vehicle, IEcuKom ecuKom);
-
-        bool? IsRelevantDtc(DatabaseProvider.Vehicle vehicle, long dtc);
-
+        bool UpdateVehicle(BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle vehicle, IEcuKom ecuKom);
+        bool? IsRelevantDtc(BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle vehicle, long dtc);
         bool IsModifiableVehicle(string vin17);
     }
 }
