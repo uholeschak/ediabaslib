@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -12,6 +12,7 @@ using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager;
 using BMW.Rheingold.CoreFramework.Metrics;
 
 namespace BMW.Rheingold.VehicleCommunication
@@ -1110,7 +1111,7 @@ namespace BMW.Rheingold.VehicleCommunication
                     {
                         string currentlyRunningModuleName = TimeMetricsUtility.Instance.GetCurrentlyRunningModuleName();
                         string value = "Source: " + currentlyRunningModuleName + ", ecu: " + EcuName + ", job: " + JobName + ", args: " + JobParam + ", result name: " + resultName + ", requested type: " + requestedType + ", actual type: " + actualType + ". Error: " + ex.Message;
-                        //[-]if (!IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
+                        if (!IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
                         {
                             service.AddServiceCode(ServiceCodes.ANA09_ResultSetFailed_nu_LF, value, LayoutGroup.D, allowMultipleEntries: true);
                         }

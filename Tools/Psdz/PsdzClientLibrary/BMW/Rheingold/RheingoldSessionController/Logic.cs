@@ -25,6 +25,8 @@ using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.PowerTrainSystem;
 using BMW.Rheingold.CoreFramework.ImportantLogging;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager;
 using BMW.Rheingold.CoreFramework.Interaction;
 using BMW.Rheingold.CoreFramework.Interaction.Models;
 using BMW.Rheingold.CoreFramework.Localization;
@@ -177,7 +179,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         //public IDatabaseProvider DatabaseProvider => database;
 
-        //public IIndustrialCustomerManager IndustrialCustomer => IndustrialCustomerManager.Instance;
+        public IIndustrialCustomerManager IndustrialCustomer => IndustrialCustomerManager.Instance;
 
         public IBackendCallsWatchDog BackendCallWatchDog => backendCallsWatchDogLogic;
 

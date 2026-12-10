@@ -11,6 +11,7 @@ using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager;
 using BMW.Rheingold.InfoProvider.HDD.HDDLookup;
 using BMW.Rheingold.InfoProvider.SWT.DTOs;
 using PsdzClient;
@@ -132,11 +133,11 @@ namespace BMW.Rheingold.Module.ISTA
         public string GetInternationalDealerNumber(string brand, string product)
         {
             Log.Info("NavigationMapProcessor.GetInternationalDealerNumber()", "Input Brand: " + brand + " Product: " + product);
-            //[-] if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
-            //[-] {
-            //[-] Log.Info("NavigationMapProcessor.GetInternationalDealerNumber()", "Running Toyota ISTA instance, so the brand provided will be ignored and used Toyota instead");
-            //[-] brand = "TOYOTA";
-            //[-] }
+            if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
+            {
+                Log.Info("NavigationMapProcessor.GetInternationalDealerNumber()", "Running Toyota ISTA instance, so the brand provided will be ignored and used Toyota instead");
+                brand = "TOYOTA";
+            }
             try
             {
                 //[-] Dealer dealerInstance = Dealer.DealerInstance;

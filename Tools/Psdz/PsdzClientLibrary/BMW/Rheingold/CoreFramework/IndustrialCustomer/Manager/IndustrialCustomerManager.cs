@@ -201,6 +201,8 @@ namespace BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager
 
         public void Initialize()
         {
+            //[+] Initialized = true;
+            Initialized = true;
             if (!Initialized)
             {
                 Initialize(ConfigSettings.getConfigString("TesterGUI.SelectedBrand", string.Empty));

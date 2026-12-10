@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using BMW.ISPI.TRIC.ISTA.Common;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager;
 using PsdzClient;
 
 #pragma warning disable CS0649
@@ -178,10 +179,10 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer
                 hasDistributionPartner = false;
                 Log.Warning("DealerDataLogic.Initialize()", "No element 'distributionPartner' in dealer master data found!");
             }
-        //[-] if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA") && (string.IsNullOrEmpty(distributionPartnerNumber) || distributionPartnerNumber == "0"))
-        //[-] {
-        //[-] distributionPartnerNumber = "-1";
-        //[-] }
+            if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA") && (string.IsNullOrEmpty(distributionPartnerNumber) || distributionPartnerNumber == "0"))
+            {
+                distributionPartnerNumber = "-1";
+            }
         }
 
         private bool IsValidServiceContract(Contract contract)

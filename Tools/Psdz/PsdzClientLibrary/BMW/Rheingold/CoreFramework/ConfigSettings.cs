@@ -12,6 +12,7 @@ using System.Threading;
 using System.Xml;
 using System.Xml.Serialization;
 using BMW.ISPI.IstaServices.Client;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager;
 using BMW.Rheingold.CoreFramework.Print;
 using Microsoft.Win32;
 using PsdzClient;
@@ -184,10 +185,10 @@ namespace BMW.Rheingold.CoreFramework
         {
             get
             {
-                //[-] if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
-                //[-] {
-                //[-]     return UiBrand.TOYOTA;
-                //[-] }
+                if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
+                {
+                    return UiBrand.TOYOTA;
+                }
                 string configString = getConfigString("TesterGUI.SelectedBrand", "");
                 if (Enum.TryParse<UiBrand>(configString, ignoreCase: true, out var result))
                 {
@@ -256,9 +257,7 @@ namespace BMW.Rheingold.CoreFramework
         {
             isMaster = true;
             runIstaRsuRepairMode = true;
-            //[-] sendFastaProtToAsstActive = new Lazy<bool>(() => !IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA") && GetFeatureEnabledStatus("SendFastaProtToAsst").IsActive, isThreadSafe: true);
-            //[+] sendFastaProtToAsstActive = new Lazy<bool>(() => GetFeatureEnabledStatus("SendFastaProtToAsst").IsActive, isThreadSafe: true);
-            sendFastaProtToAsstActive = new Lazy<bool>(() => GetFeatureEnabledStatus("SendFastaProtToAsst").IsActive, isThreadSafe: true);
+            sendFastaProtToAsstActive = new Lazy<bool>(() => !IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA") && GetFeatureEnabledStatus("SendFastaProtToAsst").IsActive, isThreadSafe: true);
             firstLogging = new BlockingCollection<LogValue>();
             currentConfigValues = new ConcurrentDictionary<string, ConfigValue>();
             LogInfo("ConfigSettings.ConfigSettings()", "OperationalMode is {0}", OperationalMode);
@@ -1394,10 +1393,10 @@ namespace BMW.Rheingold.CoreFramework
 
         public static (bool IsActive, string Message) GetFeatureEnabledStatus(string feature)
         {
-            //[-] if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
-            //[-] {
-            //[-] return (IsActive: false, Message: "No ICS for TOYOTA");
-            //[-] }
+            if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
+            {
+                return (IsActive: false, Message: "No ICS for TOYOTA");
+            }
 
             using (IstaIcsServiceClient istaIcsServiceClient = new IstaIcsServiceClient())
             {
