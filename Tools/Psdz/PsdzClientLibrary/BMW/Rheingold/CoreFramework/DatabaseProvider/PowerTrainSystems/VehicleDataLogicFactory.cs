@@ -1,4 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts;
+﻿using BMW.Rheingold.CoreFramework.Contracts.Diagnostics;
 using BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager;
 
 namespace BMW.Rheingold.CoreFramework.DatabaseProvider.PowerTrainSystems

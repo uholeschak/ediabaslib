@@ -1,6 +1,6 @@
 ﻿using System;
-using BMW.Rheingold.CoreFramework.Contracts;
 using System.Reflection;
+using BMW.Rheingold.CoreFramework.Contracts.Diagnostics;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.IndustrialCustomer.Common;
 

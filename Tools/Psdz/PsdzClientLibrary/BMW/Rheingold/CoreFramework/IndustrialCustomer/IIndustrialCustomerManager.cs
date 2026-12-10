@@ -1,5 +1,5 @@
 ﻿using System;
-using BMW.Rheingold.CoreFramework.Contracts;
+using BMW.Rheingold.CoreFramework.Contracts.Diagnostics;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 
 namespace BMW.Rheingold.CoreFramework.IndustrialCustomer

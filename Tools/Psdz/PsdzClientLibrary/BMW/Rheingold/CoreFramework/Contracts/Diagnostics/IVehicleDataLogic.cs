@@ -1,6 +1,6 @@
 ﻿using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 
-namespace BMW.Rheingold.CoreFramework.Contracts
+namespace BMW.Rheingold.CoreFramework.Contracts.Diagnostics
 {
     public interface IVehicleDataLogic
     {
