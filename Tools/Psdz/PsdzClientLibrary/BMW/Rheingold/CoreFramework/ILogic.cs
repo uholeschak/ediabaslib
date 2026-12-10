@@ -11,6 +11,7 @@ using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
+using BMW.Rheingold.CoreFramework.IndustrialCustomer;
 using BMW.Rheingold.CoreFramework.Interaction.Models;
 using BMW.Rheingold.CoreFramework.SessionController;
 using PsdzClient;
@@ -114,7 +115,7 @@ namespace BMW.Rheingold.CoreFramework
 
         ICollection<string> PukCaseInfoGuid { get; }
 
-        //IIndustrialCustomerManager IndustrialCustomer { get; }
+        IIndustrialCustomerManager IndustrialCustomer { get; }
 
         //TransactionMetaData OperationContinued { get; }
 
