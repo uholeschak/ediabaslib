@@ -132,7 +132,7 @@ namespace BMW.Rheingold.CoreFramework
 
         void ClearTestplan();
 
-        //void ClearErrorMemory(IJobServices services);
+        void ClearErrorMemory(IJobServices services);
 
         void ChangeApplicationState(IApplicationState stateNew);
 

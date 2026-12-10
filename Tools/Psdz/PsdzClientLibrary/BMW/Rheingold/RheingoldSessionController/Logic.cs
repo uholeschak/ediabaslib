@@ -884,11 +884,11 @@ namespace BMW.Rheingold.RheingoldSessionController
         private void FillVehicleEcusFromDatabase()
         {
         }
-#if false
+
         public virtual void ClearErrorMemory(IJobServices services)
         {
         }
-#endif
+
         private void CheckILevelAgainstLatestPossibleInKisIfNotAlreadyDone()
         {
             if (checkILevelAgainstLatestPossibleInKisAlreadyCarriedOut)
