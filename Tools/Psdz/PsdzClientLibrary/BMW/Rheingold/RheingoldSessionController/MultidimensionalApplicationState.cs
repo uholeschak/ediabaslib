@@ -9,9 +9,7 @@ namespace BMW.Rheingold.RheingoldSessionController
     public class MultidimensionalApplicationState : IApplicationState, INotifyPropertyChanged
     {
         private IApplicationState diagnosisState;
-
         private IApplicationState programmingstate;
-
         public ApplicationStateType Type
         {
             get
@@ -21,7 +19,6 @@ namespace BMW.Rheingold.RheingoldSessionController
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public MultidimensionalApplicationState(ILogic logic)
         {
             diagnosisState = new UniversalDiagnosisState(logic);
@@ -40,8 +37,10 @@ namespace BMW.Rheingold.RheingoldSessionController
                 {
                     return programmingstate.CanExecuteTransition(transition);
                 }
+
                 return false;
             }
+
             return false;
         }
 
@@ -52,6 +51,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 Log.Warning("MultidimensionalApplicationState.ExecuteTransition()", "CanExecuteTransition() returns false. State \"{0}\", type \"{1}\", transition \"{2}\")", this, type, transition);
                 return;
             }
+
             IApplicationState applicationState;
             switch (type)
             {
@@ -64,6 +64,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 default:
                     throw new ArgumentException($"Unsupported type \"{type}\" (transition \"{transition}\", state \"{this}\").");
             }
+
             applicationState.ExecuteTransition(type, transition);
         }
 
@@ -78,6 +79,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             {
                 throw new ArgumentNullException("state");
             }
+
             string text;
             switch (state.Type)
             {
@@ -96,15 +98,16 @@ namespace BMW.Rheingold.RheingoldSessionController
                 default:
                     throw new ArgumentException(string.Format(CultureInfo.InvariantCulture, "Application state of type \"{0}\" is not supported. (State: \"{1}\")", state.Type, this));
             }
+
             Log.Info("MultidimensionalApplicationState.SetState()", "Change application state to \"{0}\" (from \"{1}\").", this, text);
             CanExecuteTransition(ApplicationStateTransition.AbortCalculatingTherapyPlan);
         }
 
         private void OnPropertyChanged(string property)
         {
-            if (this.PropertyChanged != null)
+            if (PropertyChanged != null)
             {
-                this.PropertyChanged(this, new PropertyChangedEventArgs(property));
+                PropertyChanged(this, new PropertyChangedEventArgs(property));
             }
         }
 
@@ -119,6 +122,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             {
                 return null;
             }
+
             return string.Format(CultureInfo.InvariantCulture, "{0}-{1}", state.Type, state.GetType().Name);
         }
     }
