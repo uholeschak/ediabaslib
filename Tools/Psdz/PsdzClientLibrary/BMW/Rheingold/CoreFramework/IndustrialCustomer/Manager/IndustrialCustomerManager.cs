@@ -183,6 +183,8 @@ namespace BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager
         public IndustrialCustomerManager()
         {
             isIndustrialCustomer = false;
+            //[+] Brand = string.Empty;
+            Brand = string.Empty;
             //[+] Initialized = true;
             Initialized = true;
         }
