@@ -1,7 +1,7 @@
 ﻿using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.IndustrialCustomer.Manager;
 
-namespace BMW.Rheingold.CoreFramework.DatabaseProvider.PowerTrainSystem
+namespace BMW.Rheingold.CoreFramework.DatabaseProvider.PowerTrainSystems
 {
     public static class VehicleDataLogicFactory
     {
