@@ -650,7 +650,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             throw new NotImplementedException();
         }
-
+#endif
         public virtual void AddFaultPattern(XEP_PERCEIVEDSYMPTOMSEX add)
         {
         }
@@ -658,7 +658,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         public virtual void RemoveFaultPattern(XEP_PERCEIVEDSYMPTOMSEX perceivedSymptom)
         {
         }
-#endif
+
         public virtual bool IsInTestplan(decimal infoObjId)
         {
             return true;

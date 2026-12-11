@@ -175,9 +175,9 @@ namespace BMW.Rheingold.CoreFramework
 
         bool IsInfoObjectExecutable(InfoObject infoObj);
 
-        //void AddFaultPattern(XEP_PERCEIVEDSYMPTOMSEX add);
+        void AddFaultPattern(XEP_PERCEIVEDSYMPTOMSEX add);
 
-        //void RemoveFaultPattern(XEP_PERCEIVEDSYMPTOMSEX perceivedSymptom);
+        void RemoveFaultPattern(XEP_PERCEIVEDSYMPTOMSEX perceivedSymptom);
 
         bool IsInTestplan(decimal infoObjId);
 
