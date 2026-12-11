@@ -1,6 +1,6 @@
 ﻿using System.Threading;
 
-namespace BMW.Rheingold.CoreFramework.Contracts
+namespace BMW.Rheingold.CoreFramework
 {
     public interface ITaskService
     {
