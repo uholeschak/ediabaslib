@@ -1338,11 +1338,11 @@ namespace BMW.Rheingold.RheingoldSessionController
         private void UpdatePatchServicePrograms()
         {
         }
-#if false
+
         public virtual void SaveAndSendFstdat(VehicleTestResult vehicleTest)
         {
         }
-#endif
+
         public virtual bool ActivateKL15()
         {
             return true;

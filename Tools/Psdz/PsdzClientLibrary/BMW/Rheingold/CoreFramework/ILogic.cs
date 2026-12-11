@@ -202,7 +202,7 @@ namespace BMW.Rheingold.CoreFramework
 
         TransferStateType UploadFilesToPUK(IEnumerable<PukFile> files);
 
-        //void SaveAndSendFstdat(VehicleTestResult vehicleTest);
+        void SaveAndSendFstdat(VehicleTestResult vehicleTest);
 
         void EvaluateRulesFromExecutionBreak();
 
