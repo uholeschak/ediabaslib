@@ -5,29 +5,21 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class typeServiceHistoryDetailEntry : INotifyPropertyChanged
     {
         private string positionNumberField;
-
         private string jobNumberField;
-
         private string flatRateTextField;
-
         private string flatRateField;
-
         private string flatRateValueField;
-
         private string localFlatRateField;
-
         private string partField;
-
         private string localPartField;
-
         private string partTextField;
-
         public string PositionNumber
         {
             get
             {
                 return positionNumberField;
             }
+
             set
             {
                 if (positionNumberField != null)
@@ -52,6 +44,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return jobNumberField;
             }
+
             set
             {
                 if (jobNumberField != null)
@@ -76,6 +69,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return flatRateTextField;
             }
+
             set
             {
                 if (flatRateTextField != null)
@@ -100,6 +94,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return flatRateField;
             }
+
             set
             {
                 if (flatRateField != null)
@@ -124,6 +119,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return flatRateValueField;
             }
+
             set
             {
                 if (flatRateValueField != null)
@@ -148,6 +144,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return localFlatRateField;
             }
+
             set
             {
                 if (localFlatRateField != null)
@@ -172,6 +169,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return partField;
             }
+
             set
             {
                 if (partField != null)
@@ -196,6 +194,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return localPartField;
             }
+
             set
             {
                 if (localPartField != null)
@@ -220,6 +219,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return partTextField;
             }
+
             set
             {
                 if (partTextField != null)
@@ -239,10 +239,9 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public void SetFlatRate(bool local, string number)

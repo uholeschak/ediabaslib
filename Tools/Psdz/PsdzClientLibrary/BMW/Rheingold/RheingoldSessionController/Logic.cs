@@ -18,7 +18,6 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using BMW.ISPI.IstaServices.Client;
-using BMW.ISPI.IstaServices.Contract.PUK;
 using BMW.ISPI.IstaServices.Contract.PUK.Data;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
