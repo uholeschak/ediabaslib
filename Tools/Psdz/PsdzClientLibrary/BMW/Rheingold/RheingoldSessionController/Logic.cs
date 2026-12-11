@@ -1715,7 +1715,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             return true;
         }
-#if false
+
         public bool FilterDTCRelevance(DTC dtc, ICollection<ZFSResult> zfs)
         {
             return FilterDTCRelevance(dtc, zfs, FaultFilterSettings);
@@ -1725,7 +1725,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             return false;
         }
-#endif
+
         public bool CheckVinNotXXX(VCIDeviceType deviceType, string vin)
         {
             return false;

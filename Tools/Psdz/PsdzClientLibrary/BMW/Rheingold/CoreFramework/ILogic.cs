@@ -149,9 +149,9 @@ namespace BMW.Rheingold.CoreFramework
 
         bool ActivateKL15();
 
-        //bool FilterDTCRelevance(DTC dtc, ICollection<ZFSResult> zfs);
+        bool FilterDTCRelevance(DTC dtc, ICollection<ZFSResult> zfs);
 
-        //bool FilterDTCRelevance(DTC dtc, ICollection<ZFSResult> zfs, FaultFilter faultFilter);
+        bool FilterDTCRelevance(DTC dtc, ICollection<ZFSResult> zfs, FaultFilter faultFilter);
 
         void SwitchToInfoSession();
 
