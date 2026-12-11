@@ -18,6 +18,7 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using BMW.ISPI.IstaServices.Client;
+using BMW.ISPI.IstaServices.Contract.PUK.Data;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.EcuTree.Bordnet;
@@ -77,7 +78,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         protected internal IEcuKom ecuKom;
 
-        //protected TransactionMetaData metaData;
+        protected TransactionMetaData metaData;
 
         //protected ModuleLoader moduleLoader;
 
@@ -177,7 +178,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public IFeedbackViewHeaderTitleHelper FeedbackViewHeaderTitleHelper { get; private set; }
 
-        //public TransactionMetaData OperationContinued { get; set; }
+        public TransactionMetaData OperationContinued { get; set; }
 
         //public IDatabaseProvider DatabaseProvider => database;
 
@@ -262,7 +263,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         }
 
         public IEcuKom EcuKomInterface => EcuKom;
-#if false
+
         public TransactionMetaData MetaData
         {
             get
@@ -279,7 +280,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 }
             }
         }
-#endif
+
         public IOperationServices Services
         {
             get
@@ -586,12 +587,12 @@ namespace BMW.Rheingold.RheingoldSessionController
         private void GlobalSettingsPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
         }
-#if false
+
         public virtual void AcceptOperation(TransactionMetaData metaDataAccepted, VCIDevice infoSession = null)
         {
             throw new NotImplementedException("AcceptOperation is only in IstaOperationLogic available.");
         }
-#endif
+
         public void SetLauncherLangVersion(string lang)
         {
         }
@@ -1045,12 +1046,12 @@ namespace BMW.Rheingold.RheingoldSessionController
             }
             return false;
         }
-#if false
+
         private TransactionMetaData FindNewest(string vin17, IEnumerable<TransactionMetaData> metaDataList)
         {
             throw new NotImplementedException();
         }
-#endif
+
         private void WaitWhileFunctionEqualRunning(IProgressMonitor monitor)
         {
         }
@@ -1267,12 +1268,10 @@ namespace BMW.Rheingold.RheingoldSessionController
         public virtual void StartOperation(IdentificationLevel? identification)
         {
         }
-
-#if false
         public void ReadContinuedOperationProgrammingData(TransactionMetaData continuedOperation)
         {
         }
-#endif
+
         public void UpdatePatchDataFromOnlineServices()
         {
             if (ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.OnlinePatch.Serviceprogram.IsActive", defaultValue: true))
@@ -1493,7 +1492,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             device.PwfState = vciDevice.PwfState;
             device.IsDoIP = vciDevice.IsDoIP;
         }
-#if false
+
         private void SetVehicleCommunication(TransactionMetaData meta, VCIDeviceType vci)
         {
         }
@@ -1501,7 +1500,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         public void SetVehicleCommunication(TransactionMetaData meta, VCIDeviceType vci, bool enableSim)
         {
         }
-#endif
+
         public bool ReadVehicleTags()
         {
             return true;

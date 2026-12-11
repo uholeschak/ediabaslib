@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using BMW.ISPI.IstaServices.Contract.PUK.Data;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework.Contracts;
@@ -118,7 +119,7 @@ namespace BMW.Rheingold.CoreFramework
 
         IIndustrialCustomerManager IndustrialCustomer { get; }
 
-        //TransactionMetaData OperationContinued { get; }
+        TransactionMetaData OperationContinued { get; }
 
         int OpenedRepairManualsCount { get; set; }
 
