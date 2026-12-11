@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using BMW.ISPI.IstaServices.Contract.PUK;
 using BMW.ISPI.IstaServices.Contract.PUK.Data;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
@@ -199,7 +200,7 @@ namespace BMW.Rheingold.CoreFramework
 
         void StartOperation(IdentificationLevel? identification);
 
-        //TransferStateType UploadFilesToPUK(IEnumerable<PukFile> files);
+        TransferStateType UploadFilesToPUK(IEnumerable<PukFile> files);
 
         //void SaveAndSendFstdat(VehicleTestResult vehicleTest);
 

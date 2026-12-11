@@ -18,6 +18,7 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using BMW.ISPI.IstaServices.Client;
+using BMW.ISPI.IstaServices.Contract.PUK;
 using BMW.ISPI.IstaServices.Contract.PUK.Data;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
@@ -1881,12 +1882,12 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             return false;
         }
-
+#endif
         public virtual TransferStateType UploadFilesToPUK(IEnumerable<PukFile> files)
         {
             throw new NotImplementedException();
         }
-
+#if false
         protected internal IEnumerable<FastaPukVfc> ConvertPerceivedSymptoms(IEnumerable<XEP_PERCEIVEDSYMPTOMSEX> perceivedSymptoms)
         {
             throw new NotImplementedException();
