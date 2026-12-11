@@ -68,7 +68,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         protected MultidimensionalApplicationState applicationState;
 
-        //private readonly VehicleDataConverter vdc;
+        private readonly VehicleDataConverter vdc;
 
         public bool fastaRunningBackground;
 
@@ -565,7 +565,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             {
                 //swtProcessor = new SwtProcessorV3Service(new SWTProcessorV3Impl(this));
             }
-            //vdc = new VehicleDataConverter(this.database);
+            vdc = new VehicleDataConverter(this.database);
             ConnectionPort = -1;
             ZgwRepairEscalation = 0;
             diagnosticsBusinessData = ServiceLocator.Current.GetService<IDiagnosticsBusinessData>();

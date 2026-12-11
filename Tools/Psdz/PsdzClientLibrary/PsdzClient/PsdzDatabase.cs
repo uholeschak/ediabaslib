@@ -2507,6 +2507,12 @@ namespace PsdzClient
             return ecuVarList;
         }
 
+        public ICollection<XEP_ECUVARIANTS> GetEcuVariantsByEcuGroupId(decimal ecuGroupId, Vehicle vehicle, IFFMDynamicResolver ffmResolver)
+        {
+            // ToDo: Implement GetEcuVariantsByEcuGroupId
+            return null;
+        }
+
         public ICollection<XEP_EFUSE> GetEFusesById(IEnumerable<string> ids, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
         {
             List<XEP_EFUSE> list = new List<XEP_EFUSE>();
@@ -3122,6 +3128,12 @@ namespace PsdzClient
             return GetEcuClique(ecuRefClique.EcuCliqueId);
         }
 
+        public XEP_ECUCLIQUES GetEcuCliquesByEcuVariantsId(decimal ecuVariantId)
+        {
+            // ToDo: Implement GetEcuCliquesByEcuVariantsId
+            return null;
+        }
+
         public CharacteristicRoots GetCharacteristicRootsById(string characteristicRootsId)
         {
             if (string.IsNullOrEmpty(characteristicRootsId))
@@ -3257,6 +3269,12 @@ namespace PsdzClient
 
             log.InfoFormat("GetCharacteristicsByTypeKeyId Count: {0}", characteristicsList.Count);
             return characteristicsList;
+        }
+
+        public ICollection<XEP_CHARACTERISTICS> GetCharacteristicsByName(string name)
+        {
+            // ToDo: Implement GetCharacteristicsByName
+            return null;
         }
 
         public VinRanges GetVinRangesByVin(string vin)
