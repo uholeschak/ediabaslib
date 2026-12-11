@@ -13,67 +13,40 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
     public class TransactionMetaData : INotifyPropertyChanged, ICloneable, IMetaData
     {
         private string vIN17Field;
-
         private string distributionPartnerNumberField;
-
         private string outletNumberField;
-
         private string dealerNumberField;
-
         private ObservableCollection<TransferType> transferListField;
-
         private typeTransferUnit programmingDataField;
-
         private typeTransferUnit transactionField;
-
         private typeTransferUnit fASTAField;
-
         private typeTransferUnit oBFCMFeld;
-
         private typeTransferUnit eCUKomField;
-
         private typeTransferUnit mIBKomField;
-
         private DateTime startDateField;
-
         private DateTime endDateField;
-
         private typeBasicFeatures basicFeaturesField;
-
         private string computerNameField;
-
         private string userNameField;
-
         private string vIN17_OEMField;
-
         private string istaCaseIdField;
-
         private DateTime? dateOfFastaReadField;
-
         private decimal? distanceOfFastaReadField;
-
         private string workStateField;
-
         private string vehicleCommunicationField;
-
         private string schemaRefField;
-
         private string schemaVersionField;
-
         private originType originField;
-
         private TransferStateType transferStateField;
-
         private bool transferStateFieldSpecified;
-
         private static XmlSerializer serializer;
-
         public string VIN17
         {
             get
             {
                 return vIN17Field;
             }
+
             set
             {
                 if (vIN17Field != null)
@@ -98,6 +71,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return distributionPartnerNumberField;
             }
+
             set
             {
                 if (distributionPartnerNumberField != null)
@@ -122,6 +96,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return outletNumberField;
             }
+
             set
             {
                 if (outletNumberField != null)
@@ -146,6 +121,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return dealerNumberField;
             }
+
             set
             {
                 if (dealerNumberField != null)
@@ -172,8 +148,10 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 {
                     transferListField = new ObservableCollection<TransferType>();
                 }
+
                 return transferListField;
             }
+
             set
             {
                 if (transferListField != null)
@@ -200,6 +178,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return programmingDataField;
             }
+
             set
             {
                 if (programmingDataField != null)
@@ -224,6 +203,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return transactionField;
             }
+
             set
             {
                 if (transactionField != null)
@@ -248,6 +228,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return fASTAField;
             }
+
             set
             {
                 if (fASTAField != null)
@@ -272,6 +253,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return oBFCMFeld;
             }
+
             set
             {
                 if (oBFCMFeld != null && !oBFCMFeld.Equals(value))
@@ -293,6 +275,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return eCUKomField;
             }
+
             set
             {
                 if (eCUKomField != null)
@@ -317,6 +300,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return mIBKomField;
             }
+
             set
             {
                 if (mIBKomField != null)
@@ -341,6 +325,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return startDateField;
             }
+
             set
             {
                 if (!startDateField.Equals(value))
@@ -357,6 +342,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return endDateField;
             }
+
             set
             {
                 if (!endDateField.Equals(value))
@@ -373,6 +359,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return basicFeaturesField;
             }
+
             set
             {
                 if (basicFeaturesField != null)
@@ -397,6 +384,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return computerNameField;
             }
+
             set
             {
                 if (computerNameField != null)
@@ -421,6 +409,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return userNameField;
             }
+
             set
             {
                 if (userNameField != null)
@@ -445,6 +434,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return vIN17_OEMField;
             }
+
             set
             {
                 if (vIN17_OEMField != null)
@@ -469,6 +459,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return istaCaseIdField;
             }
+
             set
             {
                 if (istaCaseIdField != null)
@@ -493,6 +484,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return dateOfFastaReadField;
             }
+
             set
             {
                 if (dateOfFastaReadField.HasValue)
@@ -517,6 +509,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return distanceOfFastaReadField;
             }
+
             set
             {
                 if (distanceOfFastaReadField.HasValue)
@@ -541,6 +534,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return workStateField;
             }
+
             set
             {
                 if (workStateField != null)
@@ -565,6 +559,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return vehicleCommunicationField;
             }
+
             set
             {
                 if (vehicleCommunicationField != null)
@@ -589,6 +584,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return schemaRefField;
             }
+
             set
             {
                 if (schemaRefField != null)
@@ -613,6 +609,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return schemaVersionField;
             }
+
             set
             {
                 if (schemaVersionField != null)
@@ -638,6 +635,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return originField;
             }
+
             set
             {
                 if (!originField.Equals(value))
@@ -654,6 +652,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return transferStateField;
             }
+
             set
             {
                 if (!transferStateField.Equals(value))
@@ -671,6 +670,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return transferStateFieldSpecified;
             }
+
             set
             {
                 if (!transferStateFieldSpecified.Equals(value))
@@ -689,12 +689,12 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 {
                     serializer = new XmlSerializer(typeof(TransactionMetaData));
                 }
+
                 return serializer;
             }
         }
 
         public TransferStateType SccTransferState { get; set; } = TransferStateType.WaitingForTransfer;
-
         public DateTime? SccLastAttemptDate { get; set; }
 
         [XmlIgnore]
@@ -712,6 +712,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 {
                     return WorkState == WorkStateValues.FurtherActionNecessary.ToString();
                 }
+
                 return true;
             }
         }
@@ -725,6 +726,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 {
                     return VIN17_OEM;
                 }
+
                 return VIN17;
             }
         }
@@ -732,7 +734,6 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
         public bool IsVehicleCommunicationDone => VehicleCommunication != null;
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TransactionMetaData()
         {
             basicFeaturesField = new typeBasicFeatures();
@@ -751,7 +752,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public virtual string Serialize()
@@ -884,9 +885,10 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
 
         public ICollection<string> GetVehicleCaseFiles()
         {
-            return (from y in TransferList
-                    where y.TypedTarget == MetaFileTarget.IPS
-                    select y.FilePath).ToList();
+            return (
+                from y in TransferList
+                where y.TypedTarget == MetaFileTarget.IPS
+                select y.FilePath).ToList();
         }
 
         public string FastaFilePath(string fastaDirPath)
@@ -900,6 +902,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return null;
             }
+
             if (uri.Contains('/'))
             {
                 string text = uri.Replace("file:///", string.Empty);
@@ -907,6 +910,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 text = text.Replace("/", "\\");
                 return text.Replace("%20", " ");
             }
+
             return Path.Combine(dir, uri);
         }
 
@@ -916,6 +920,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return string.Format(CultureInfo.InvariantCulture, "RG_{0}_{1}{2}{3}", type, vin17, start.ToString("yyyyMMdd", CultureInfo.InvariantCulture), start.ToString("HHmmss", CultureInfo.InvariantCulture));
             }
+
             return null;
         }
 
@@ -937,6 +942,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                     transactionMetaData.ProgrammingData.RetryIndex = ProgrammingData.RetryIndex;
                     transactionMetaData.ProgrammingData.LastTransferDate = ProgrammingData.LastTransferDate;
                 }
+
                 if (FASTA != null)
                 {
                     transactionMetaData.FASTA = new typeTransferUnit();
@@ -945,20 +951,16 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                     transactionMetaData.FASTA.RetryIndex = FASTA.RetryIndex;
                     transactionMetaData.FASTA.LastTransferDate = FASTA.LastTransferDate;
                 }
+
                 if (TransferList != null)
                 {
                     transactionMetaData.TransferList = new ObservableCollection<TransferType>();
                     foreach (TransferType transfer in TransferList)
                     {
-                        transactionMetaData.TransferList.Add(new TransferType
-                        {
-                            Name = transfer.Name,
-                            LastTransferDate = transfer.LastTransferDate,
-                            State = transfer.State,
-                            Target = transfer.Target
-                        });
+                        transactionMetaData.TransferList.Add(new TransferType { Name = transfer.Name, LastTransferDate = transfer.LastTransferDate, State = transfer.State, Target = transfer.Target });
                     }
                 }
+
                 if (ECUKom != null)
                 {
                     transactionMetaData.ECUKom = new typeTransferUnit();
@@ -967,6 +969,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                     transactionMetaData.ECUKom.RetryIndex = ECUKom.RetryIndex;
                     transactionMetaData.ECUKom.LastTransferDate = ECUKom.LastTransferDate;
                 }
+
                 if (MIBKom != null)
                 {
                     transactionMetaData.MIBKom = new typeTransferUnit();
@@ -975,6 +978,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                     transactionMetaData.MIBKom.RetryIndex = MIBKom.RetryIndex;
                     transactionMetaData.MIBKom.LastTransferDate = MIBKom.LastTransferDate;
                 }
+
                 if (Transaction != null)
                 {
                     transactionMetaData.Transaction = new typeTransferUnit();
@@ -984,6 +988,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                     transactionMetaData.Transaction.LastTransferDate = Transaction.LastTransferDate;
                 }
             }
+
             return transactionMetaData;
         }
 
@@ -993,6 +998,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return BuildBitsJobName("META") + ".xml";
             }
+
             return null;
         }
 
@@ -1007,6 +1013,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return true;
             }
+
             return false;
         }
 
@@ -1016,42 +1023,50 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return null;
             }
+
             return string.Format(CultureInfo.InvariantCulture, "{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}", BasicFeatures.Baureihe, BasicFeatures.Ereihe, BasicFeatures.Karosserie, BasicFeatures.VerkaufsBezeichnung, BasicFeatures.Motor, BasicFeatures.Getriebe, BasicFeatures.Land, BasicFeatures.Lenkung, BasicFeatures.Modelljahr, BasicFeatures.Modellmonat);
         }
 
         public override int GetHashCode()
         {
-            decimal num = default(decimal);
+            decimal num = 0m;
             if (VIN17 != null)
             {
                 num += (decimal)VIN17.GetHashCode();
             }
+
             num += (decimal)StartDate.GetHashCode();
             num += (decimal)EndDate.GetHashCode();
             if (distributionPartnerNumber != null)
             {
                 num += (decimal)distributionPartnerNumber.GetHashCode();
             }
+
             if (ECUKom != null)
             {
                 num += (decimal)ECUKom.GetHashCode();
             }
+
             if (FASTA != null)
             {
                 num += (decimal)FASTA.GetHashCode();
             }
+
             if (Transaction != null)
             {
                 num += (decimal)Transaction.GetHashCode();
             }
+
             if (ComputerName != null)
             {
                 num += (decimal)ComputerName.GetHashCode();
             }
+
             if (distributionPartnerNumber != null)
             {
                 num += (decimal)distributionPartnerNumber.GetHashCode();
             }
+
             return num.GetHashCode();
         }
 
@@ -1076,28 +1091,26 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                     result = TransferStateType.WaitingForTransfer;
                     break;
             }
+
             return result;
         }
 
         public bool AddPrivateDataFile(string fileNameP)
         {
             string fileName = Path.GetFileName(fileNameP);
-            if ((from y in TransferList
-                 where y.TypedTarget == MetaFileTarget.IPS
-                 select y.Name).ToList().Contains(fileName))
+            if ((
+                from y in TransferList
+                where y.TypedTarget == MetaFileTarget.IPS
+                select y.Name).ToList().Contains(fileName))
             {
                 return false;
             }
+
             if (File.Exists(fileNameP))
             {
-                TransferList.Add(new TransferType
-                {
-                    Name = fileName,
-                    TypedTarget = MetaFileTarget.IPS,
-                    FilePath = fileNameP,
-                    State = TransferStateType.WaitingForTransfer
-                });
+                TransferList.Add(new TransferType { Name = fileName, TypedTarget = MetaFileTarget.IPS, FilePath = fileNameP, State = TransferStateType.WaitingForTransfer });
             }
+
             return true;
         }
     }

@@ -9,21 +9,17 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
     public class TransferType : INotifyPropertyChanged, IEquatable<TransferType>
     {
         private string nameField;
-
         private string targetField;
-
         private DateTime? lastTransferDateField;
-
         private TransferStateType stateField;
-
         private static XmlSerializer serializer;
-
         public string Name
         {
             get
             {
                 return nameField;
             }
+
             set
             {
                 if (nameField != null)
@@ -48,6 +44,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return targetField;
             }
+
             set
             {
                 if (targetField != null)
@@ -72,6 +69,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return lastTransferDateField;
             }
+
             set
             {
                 if (lastTransferDateField.HasValue)
@@ -96,6 +94,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return stateField;
             }
+
             set
             {
                 if (!stateField.Equals(value))
@@ -114,6 +113,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 {
                     serializer = new XmlSerializer(typeof(TransferType));
                 }
+
                 return serializer;
             }
         }
@@ -125,24 +125,29 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return State.ToString();
             }
+
             set
             {
                 if (value.Equals("Error"))
                 {
                     State = TransferStateType.Error;
                 }
+
                 if (value.Equals("Succcessful"))
                 {
                     State = TransferStateType.Successful;
                 }
+
                 if (value.Equals("Succccessful"))
                 {
                     State = TransferStateType.Successful;
                 }
+
                 if (value.Equals("Transferring"))
                 {
                     State = TransferStateType.Transferring;
                 }
+
                 if (value.Equals("WaitingForTransfer"))
                 {
                     State = TransferStateType.WaitingForTransfer;
@@ -162,8 +167,10 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 {
                     Target = Convert(MetaFileTarget.IPS);
                 }
+
                 return Convert(Target);
             }
+
             set
             {
                 Target = Convert(value);
@@ -171,10 +178,9 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public virtual string Serialize()
@@ -316,6 +322,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return x.Target.Equals(y.Target);
             }
+
             return false;
         }
 
@@ -330,6 +337,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return MetaFileTarget.IPS;
             }
+
             return MetaFileTarget.BMW;
         }
 

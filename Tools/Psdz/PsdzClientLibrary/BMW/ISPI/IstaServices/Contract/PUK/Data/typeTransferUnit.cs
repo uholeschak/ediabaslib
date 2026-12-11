@@ -9,21 +9,17 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
     public class typeTransferUnit : INotifyPropertyChanged
     {
         private string uriField;
-
         private typeTransferState transferStateField;
-
         private uint retryIndexField;
-
         private DateTime? lastTransferDateField;
-
         private static XmlSerializer serializer;
-
         public string Uri
         {
             get
             {
                 return uriField;
             }
+
             set
             {
                 if (uriField != null)
@@ -48,6 +44,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return transferStateField;
             }
+
             set
             {
                 if (!transferStateField.Equals(value))
@@ -64,6 +61,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return retryIndexField;
             }
+
             set
             {
                 _ = retryIndexField;
@@ -81,6 +79,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
             {
                 return lastTransferDateField;
             }
+
             set
             {
                 if (lastTransferDateField.HasValue)
@@ -107,12 +106,12 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
                 {
                     serializer = new XmlSerializer(typeof(typeTransferUnit));
                 }
+
                 return serializer;
             }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public typeTransferUnit()
         {
             transferStateField = typeTransferState.Unknown;
@@ -121,7 +120,7 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
 
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public virtual string Serialize()
@@ -254,15 +253,17 @@ namespace BMW.ISPI.IstaServices.Contract.PUK.Data
 
         public override int GetHashCode()
         {
-            decimal num = default(decimal);
+            decimal num = 0m;
             if (LastTransferDate.HasValue)
             {
                 num += (decimal)LastTransferDate.GetHashCode();
             }
+
             if (Uri != null)
             {
                 num += (decimal)Uri.GetHashCode();
             }
+
             num += (decimal)TransferState.GetHashCode();
             return (num + (decimal)RetryIndex.GetHashCode()).GetHashCode();
         }
