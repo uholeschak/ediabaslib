@@ -788,13 +788,13 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             return true;
         }
-#if false
+
         public IBoolResultObject CheckIfNVIIsEnabled(IProgressMonitor monitor, VCIDevice device, bool continueVecInfo, IdentificationLevel idLev, ObjectCalculationObjectType? fastaNode)
         {
             BoolResultObject boolResultObject = new BoolResultObject();
             return boolResultObject;
         }
-#endif
+
         public IBoolResultObject PerformNugetIdent(IProgressMonitor monitor)
         {
             BoolResultObject boolResultObject = new BoolResultObject();

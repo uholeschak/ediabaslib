@@ -228,7 +228,7 @@ namespace BMW.Rheingold.CoreFramework
 
         IBoolResultObject CheckVinAndConnectOverConnectionManager(IProgressMonitor progressMonitor, VCIDevice vciDevice);
 
-        //IBoolResultObject CheckIfNVIIsEnabled(IProgressMonitor monitor, VCIDevice device, bool continueVecInfo, IdentificationLevel idLev, ObjectCalculationObjectType? fastaNode);
+        IBoolResultObject CheckIfNVIIsEnabled(IProgressMonitor monitor, VCIDevice device, bool continueVecInfo, IdentificationLevel idLev, ObjectCalculationObjectType? fastaNode);
 
         IEnumerable<IEcuJob> ClearErrorInfoMemory();
 
