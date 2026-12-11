@@ -185,7 +185,7 @@ namespace BMW.Rheingold.CoreFramework
 
         void UpdateVehicle();
 
-        //void DoVehicleTest(IProgressMonitor monitor, VehicleTestMode testMode);
+        void DoVehicleTest(IProgressMonitor monitor, VehicleTestMode testMode);
 
         ObservableCollectionEx<VCIDevice> FindConnections();
 

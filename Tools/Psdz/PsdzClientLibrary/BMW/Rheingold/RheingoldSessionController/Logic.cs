@@ -1059,11 +1059,11 @@ namespace BMW.Rheingold.RheingoldSessionController
         public virtual void UpdateVehicle()
         {
         }
-#if false
+
         public virtual void DoVehicleTest(IProgressMonitor monitor, VehicleTestMode testMode)
         {
         }
-#endif
+
         private void EvaluateOverallTestModules(IProgressMonitor monitor)
         {
         }
