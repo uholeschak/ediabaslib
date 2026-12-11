@@ -1812,12 +1812,12 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             throw new NotImplementedException();
         }
-
+#endif
         public TransactionMetaData CreateMetaData(TransactionMetaData metaDataAccepted = null)
         {
             throw new NotImplementedException();
         }
-
+#if false
         public PukVehicleData CreateVehicleData()
         {
             throw new NotImplementedException();
