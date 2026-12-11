@@ -1589,7 +1589,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         public virtual void ExportDocument(IProgressMonitor monitor, IXepInfoObject infoObject)
         {
         }
-#if false
+
         public IEnumerable<typeServiceHistoryDetailEntry> GetRepairHistoryDetail(string serviceHistoryOrderHeaderId)
         {
             throw new NotImplementedException();
@@ -1613,7 +1613,7 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             return string.Empty;
         }
-#endif
+
         protected void ResetSearchCache()
         {
             Log.Info("Logic.ResetSearchCache()", "reset search cache");
