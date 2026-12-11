@@ -1,4 +1,6 @@
-﻿namespace BMW.Rheingold.CoreFramework.Contracts
+﻿using BMW.Rheingold.CoreFramework.Contracts;
+
+namespace BMW.Rheingold.CoreFramework
 {
     public interface IInteractionJobService : IInteractionService
     {
