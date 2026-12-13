@@ -22,85 +22,58 @@ namespace BMW.ISPI.IstaOperation.Contract
     {
         [DataMember]
         private SessionInfo sessionInfo;
-
         [DataMember]
         private IDocumentDataContextModel documentDataContextModel;
-
         [DataMember]
         private bool isImibConnected;
-
         [DataMember]
         private bool isConnectionManangerShown;
-
         [DataMember]
         public bool isBitsQueueFull;
-
         [DataMember]
         private IVehicle vecInfo;
-
         [DataMember]
         private IIstaOperationState operationState;
-
         [DataMember]
         private IInteractionDataContext interactionDataContext;
-
         [DataMember]
         private IInteractionProgressModel interactionModelBackground;
-
         [DataMember]
         private IEnumerable<IModule> activeModules;
-
         [DataMember]
         private IModule currentExecutingModule;
-
         [DataMember]
         private IIstaNavigationDataContext navigationDataContext;
-
         [DataMember]
         private IProgrammingSessionData programmingSessionDataContext;
-
         [DataMember]
         private MeasurementState measurementState;
-
         [DataMember]
         private readonly ITreeSearchResults treeSearchResults;
-
         [DataMember]
         private ObservableCollection<ServiceConsultingModel> serviceConsultings;
-
         [DataMember]
         private StiModel stiModel;
-
         [DataMember]
         private DmmModel dmmModel;
-
         [DataMember]
         private CommonMeasurementData commonMeasurementData;
-
         [DataMember]
         private DsoModel dsoModel;
-
         [DataMember]
         private bool isProblemHandlingTraceRunning;
-
         [DataMember]
         private ObservableCollection<string> infoObjIdentifikatorQDM;
-
         [DataMember]
         private ObservableCollection<int?> infoObjPriorityQDM;
-
         [DataMember]
         private bool isQDMModeEnabled;
-
         [DataMember]
         private bool isQDMDataContext;
-
         [DataMember]
         private bool testPlanUpdateTrigger;
-
         [DataMember]
         private TestAutomationData testAutomationData;
-
         [DataMember]
         public SessionInfo SessionInfo
         {
@@ -108,6 +81,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return sessionInfo;
             }
+
             set
             {
                 sessionInfo = value;
@@ -121,6 +95,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return documentDataContextModel;
             }
+
             set
             {
                 documentDataContextModel = value;
@@ -134,6 +109,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return isImibConnected;
             }
+
             set
             {
                 isImibConnected = value;
@@ -147,6 +123,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return isConnectionManangerShown;
             }
+
             set
             {
                 isConnectionManangerShown = value;
@@ -160,6 +137,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return isBitsQueueFull;
             }
+
             set
             {
                 isBitsQueueFull = value;
@@ -173,6 +151,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return isProblemHandlingTraceRunning;
             }
+
             set
             {
                 isProblemHandlingTraceRunning = value;
@@ -186,6 +165,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return isQDMModeEnabled;
             }
+
             set
             {
                 isQDMModeEnabled = value;
@@ -199,6 +179,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return isQDMDataContext;
             }
+
             set
             {
                 isQDMDataContext = value;
@@ -212,6 +193,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return programmingSessionDataContext;
             }
+
             set
             {
                 programmingSessionDataContext = value;
@@ -225,6 +207,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return vecInfo;
             }
+
             set
             {
                 if (vecInfo != value)
@@ -241,6 +224,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return operationState;
             }
+
             set
             {
                 if (operationState != value)
@@ -257,6 +241,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return interactionDataContext;
             }
+
             set
             {
                 interactionDataContext = value;
@@ -270,6 +255,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return interactionModelBackground;
             }
+
             set
             {
                 interactionModelBackground = value;
@@ -283,6 +269,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return activeModules;
             }
+
             set
             {
                 activeModules = value;
@@ -296,6 +283,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return serviceConsultings;
             }
+
             set
             {
                 serviceConsultings = value;
@@ -309,6 +297,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return navigationDataContext;
             }
+
             set
             {
                 navigationDataContext = value;
@@ -322,6 +311,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return currentExecutingModule;
             }
+
             set
             {
                 currentExecutingModule = value;
@@ -335,6 +325,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return measurementState;
             }
+
             set
             {
                 measurementState = value;
@@ -350,6 +341,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return stiModel;
             }
+
             set
             {
                 stiModel = value;
@@ -363,6 +355,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return dmmModel;
             }
+
             set
             {
                 dmmModel = value;
@@ -376,6 +369,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return commonMeasurementData;
             }
+
             set
             {
                 commonMeasurementData = value;
@@ -389,6 +383,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return dsoModel;
             }
+
             set
             {
                 dsoModel = value;
@@ -402,6 +397,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return testPlanUpdateTrigger;
             }
+
             set
             {
                 testPlanUpdateTrigger = value;
@@ -415,6 +411,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return testAutomationData;
             }
+
             set
             {
                 testAutomationData = value;
@@ -423,7 +420,6 @@ namespace BMW.ISPI.IstaOperation.Contract
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public IstaOperationDataContext()
         {
             operationState = new IstaOperationIdleState();
@@ -441,7 +437,7 @@ namespace BMW.ISPI.IstaOperation.Contract
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

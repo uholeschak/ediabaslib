@@ -1,7 +1,7 @@
 ﻿using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using System.ComponentModel;
 
-namespace BMW.ISPI.IstaOperation.Contract
+namespace BMW.ISPI.IstaOperation.Contract.Document
 {
     public interface IHistory : INotifyPropertyChanged
     {
