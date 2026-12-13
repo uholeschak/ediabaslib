@@ -17,6 +17,7 @@ using System.Linq;
 using System.Net;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using BMW.ISPI.IstaOperation;
 using BMW.ISPI.IstaServices.Client;
 using BMW.ISPI.IstaServices.Contract.PUK.Data;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
@@ -84,7 +85,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         protected ModuleLoader moduleLoader;
 
-        //protected readonly IstaOperationDataContext operationDataContext;
+        protected readonly IstaOperationDataContext operationDataContext;
 
         private VehicleIdent vecIdent;
 
