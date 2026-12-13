@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Text;
-using BmwFileReader.Common;
 
 public static class EnetAdapterMapper
 {
