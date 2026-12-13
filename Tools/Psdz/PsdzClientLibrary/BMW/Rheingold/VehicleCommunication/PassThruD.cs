@@ -8,7 +8,6 @@ namespace BMW.Rheingold.VehicleCommunication
     public class PassThruD
     {
         private static readonly PtdXCtrl ptdCtrl;
-
         static PassThruD()
         {
             try
@@ -35,6 +34,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.InitPttDeviceRplus", exception);
             }
+
             return -1;
         }
 
@@ -52,6 +52,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.GetPttDeviceEnetCapability", exception);
             }
+
             enetCapability = 0;
             return -1;
         }
@@ -70,6 +71,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.InitPttDeviceEnet", exception);
             }
+
             return -1;
         }
 
@@ -91,6 +93,7 @@ namespace BMW.Rheingold.VehicleCommunication
                 Console.WriteLine(ex.Message);
                 Console.WriteLine(ex.HResult.ToString("X"));
             }
+
             return -1;
         }
 
@@ -101,12 +104,12 @@ namespace BMW.Rheingold.VehicleCommunication
                 if (ptdCtrl != null)
                 {
                     Log.Info("PassThruD.GetPttDeviceEnetAdapterInfo", "Initializing PTT device");
-                    object pInfo;
-                    int pttDeviceEnetAdapterInfo = ptdCtrl.GetPttDeviceEnetAdapterInfo(out pInfo);
+                    int pttDeviceEnetAdapterInfo = ptdCtrl.GetPttDeviceEnetAdapterInfo(out var pInfo);
                     if (pInfo is byte[] bytesReceived)
                     {
                         RetrieveEnetAdapterObjectData(bytesReceived);
                     }
+
                     return pttDeviceEnetAdapterInfo;
                 }
             }
@@ -114,6 +117,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.GetPttDeviceEnetAdapterInfo", exception);
             }
+
             return -1;
         }
 
@@ -131,6 +135,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.DeInitPttDevice()", exception);
             }
+
             return -1;
         }
 
@@ -147,6 +152,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.GetClamp15Voltage()", exception);
             }
+
             return -1;
         }
 
@@ -163,6 +169,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.GetClamp30Voltage()", exception);
             }
+
             return -1;
         }
 
@@ -172,6 +179,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 return null;
             }
+
             IEcuJob ecuJob = ecuKom.ApiJob("OPPS", "STATUS_CAN_KL_15", string.Empty, string.Empty);
             string text = string.Empty;
             if (ecuJob.IsOkay())
@@ -181,6 +189,7 @@ namespace BMW.Rheingold.VehicleCommunication
                 {
                     Log.Info("PassThruD.GetPwfState()", "The current Pwf-State is {0}.", stringResult);
                 }
+
                 switch (stringResult)
                 {
                     case "Reserviert:0x00":
@@ -220,12 +229,15 @@ namespace BMW.Rheingold.VehicleCommunication
                         text = "15";
                         break;
                 }
+
                 if (text.Length == 0)
                 {
                     return null;
                 }
+
                 return text;
             }
+
             return null;
         }
 
@@ -239,6 +251,7 @@ namespace BMW.Rheingold.VehicleCommunication
             {
                 Log.WarningException("PassThruD.GetDeviceName()", exception);
             }
+
             return null;
         }
 

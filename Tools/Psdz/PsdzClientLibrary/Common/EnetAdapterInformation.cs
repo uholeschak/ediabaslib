@@ -1,6 +1,4 @@
-﻿namespace BmwFileReader.Common;
-
-public class EnetAdapterInformation
+﻿public class EnetAdapterInformation
 {
     public string AdapterUniqueID { get; set; }
 
