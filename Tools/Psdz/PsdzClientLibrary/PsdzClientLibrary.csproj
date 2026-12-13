@@ -31,7 +31,7 @@
         <Content Include="$(PkgSQLite3MC_PCLRaw_lib)\runtimes\win-arm64\native\sqlite3mc.dll" Link="runtimes\win-arm64\native\sqlite3mc.dll" CopyToOutputDirectory="PreserveNewest" Pack="false" />
     </ItemGroup>
     <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
-        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="[10.0.15]" />
+        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="[10.0.16]" />
         <PackageReference Include="Saxon-HE" Version="10.9.0" />
     </ItemGroup>
     <ItemGroup Condition="$(TargetFramework.Contains('windows'))">

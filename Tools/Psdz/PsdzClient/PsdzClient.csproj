@@ -68,7 +68,7 @@
         <Reference Include="WindowsBase" />
     </ItemGroup>
     <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
-        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="[10.0.15]" />
+        <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="[10.0.16]" />
     </ItemGroup>
     <ItemGroup Condition="$(TargetFramework.Contains('windows'))">
         <PackageReference Include="System.ServiceModel.NetNamedPipe" Version="10.1.0" />
