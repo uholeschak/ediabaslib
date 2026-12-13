@@ -1,7 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 
-namespace BMW.ISPI.IstaOperation.Contract.Document
+namespace BMW.Rheingold.CoreFramework.Document
 {
     public interface IBaseDocumentModel : INotifyPropertyChanged
     {
