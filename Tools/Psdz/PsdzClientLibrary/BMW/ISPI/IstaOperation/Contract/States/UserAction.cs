@@ -1,4 +1,4 @@
-﻿namespace BmwFileReader.BMW.ISPI.IstaOperation.Contract.States
+﻿namespace BMW.ISPI.IstaOperation.Contract.States
 {
     public enum UserAction
     {

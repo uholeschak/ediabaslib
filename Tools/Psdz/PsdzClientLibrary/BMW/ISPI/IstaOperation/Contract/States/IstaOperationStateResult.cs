@@ -1,6 +1,6 @@
 ﻿using System.Runtime.Serialization;
 
-namespace BmwFileReader.BMW.ISPI.IstaOperation.Contract.States
+namespace BMW.ISPI.IstaOperation.Contract.States
 {
     [DataContract]
     public class IstaOperationStateResult

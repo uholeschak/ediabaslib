@@ -1,5 +1,4 @@
-﻿using AngleSharp.Browser.Dom;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace BMW.ISPI.IstaOperation.Contract.Document
 {
