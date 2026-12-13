@@ -50,7 +50,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             VehicleVinNotMatch
         }
 
-        //private readonly ConnectionLogic logicConnection = new ConnectionLogic();
+        private readonly ConnectionLogic logicConnection = new ConnectionLogic();
 
         private readonly bool hideBogusFaults;
 
