@@ -35,6 +35,8 @@ using BMW.Rheingold.CoreFramework.Interaction.Models;
 using BMW.Rheingold.CoreFramework.Localization;
 using BMW.Rheingold.CoreFramework.Metrics;
 using BMW.Rheingold.CoreFramework.SessionController;
+using BMW.Rheingold.Diagnostics;
+using BMW.Rheingold.RheingoldSessionController.Module;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
 
 #pragma warning disable CS0649, CS0618, CS0169
@@ -80,11 +82,11 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         protected TransactionMetaData metaData;
 
-        //protected ModuleLoader moduleLoader;
+        protected ModuleLoader moduleLoader;
 
         //protected readonly IstaOperationDataContext operationDataContext;
 
-        //private VehicleIdent vecIdent;
+        private VehicleIdent vecIdent;
 
         private readonly ISWTProcessor swtProcessor;
 
