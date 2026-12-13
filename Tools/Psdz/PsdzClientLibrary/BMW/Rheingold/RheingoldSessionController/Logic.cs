@@ -39,6 +39,7 @@ using BMW.Rheingold.CoreFramework.Metrics;
 using BMW.Rheingold.CoreFramework.SessionController;
 using BMW.Rheingold.Diagnostics;
 using BMW.Rheingold.RheingoldSessionController.Module;
+using BMW.Rheingold.RheingoldSessionController.Utilities;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
 
 #pragma warning disable CS0649, CS0618, CS0169
@@ -106,7 +107,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private bool checkILevelAgainstLatestPossibleInKisAlreadyCarriedOut;
 
-        //private EslProtocoller eslProtocoller;
+        private EslProtocoller eslProtocoller;
 
         private bool ablGesPreptime;
 
