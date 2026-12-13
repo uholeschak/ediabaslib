@@ -1,6 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Module;
-
-namespace BMW.Rheingold.RheingoldSessionController.Module
+﻿namespace BMW.Rheingold.CoreFramework.Module
 {
     public interface IModuleLoader
     {
