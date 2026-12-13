@@ -196,7 +196,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public ISessionLogic SessionLogic { get; protected set; }
 
-        //public PukVehicleCaseData VehicleCase { get; set; }
+        public PukVehicleCaseData VehicleCase { get; set; }
 
         public ICollection<string> PukCaseInfoGuid { get; }
 
