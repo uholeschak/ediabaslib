@@ -9,14 +9,13 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.Serialization;
-using BMW.ISPI.IstaOperation.Contract;
 using BMW.ISPI.IstaOperation.Contract.Document;
 using BMW.ISPI.IstaOperation.Contract.States;
 using BMW.ISPI.IstaServices.Contract.PUK.Data;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.Navigation;
 
-namespace BMW.ISPI.IstaOperation
+namespace BMW.ISPI.IstaOperation.Contract
 {
     [DataContract]
     public class IstaOperationDataContext : IIstaOperationDataContext, INotifyPropertyChanged

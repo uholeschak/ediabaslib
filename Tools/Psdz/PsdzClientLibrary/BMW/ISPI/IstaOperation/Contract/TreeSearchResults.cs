@@ -14,19 +14,14 @@ namespace BMW.ISPI.IstaOperation.Contract
     {
         [DataMember]
         private readonly IList<SingleTreeSearchResult> singleTreeSearchResults = new ObservableCollection<SingleTreeSearchResult>();
-
         public IEnumerable<SingleTreeSearchResult> SingleTreeSearchResults => singleTreeSearchResults;
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public TreeSearchResults()
         {
             foreach (InfoBrowserTreeType value in Enum.GetValues(typeof(InfoBrowserTreeType)))
             {
-                singleTreeSearchResults.Add(new SingleTreeSearchResult
-                {
-                    TreeType = value
-                });
+                singleTreeSearchResults.Add(new SingleTreeSearchResult { TreeType = value });
             }
         }
 
@@ -37,7 +32,7 @@ namespace BMW.ISPI.IstaOperation.Contract
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

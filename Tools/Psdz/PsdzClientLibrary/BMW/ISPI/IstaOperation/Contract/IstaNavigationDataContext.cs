@@ -10,9 +10,7 @@ namespace BMW.ISPI.IstaOperation.Contract
     public class IstaNavigationDataContext : IIstaNavigationDataContext, INotifyPropertyChanged
     {
         private TabName currentTab;
-
         private TabName tabRequest;
-
         [DataMember]
         public TabName CurrentTab
         {
@@ -20,6 +18,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return currentTab;
             }
+
             set
             {
                 if (currentTab != value)
@@ -37,6 +36,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return tabRequest;
             }
+
             set
             {
                 if (tabRequest != value)
@@ -48,7 +48,6 @@ namespace BMW.ISPI.IstaOperation.Contract
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public IstaNavigationDataContext()
         {
             CurrentTab = TabName.None;
@@ -57,7 +56,7 @@ namespace BMW.ISPI.IstaOperation.Contract
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

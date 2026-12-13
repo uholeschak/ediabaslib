@@ -12,21 +12,18 @@ namespace BMW.ISPI.IstaOperation.Contract
     {
         [DataMember]
         private readonly ObservableCollection<InfoObject> infoObjResult = new ObservableCollection<InfoObject>();
-
         [DataMember]
         private string searchString;
-
-        public readonly object SyncLock = new object();
-
+        public readonly object SyncLock = new object ();
         [DataMember]
         private InfoBrowserTreeType treeType;
-
         public InfoBrowserTreeType TreeType
         {
             get
             {
                 return treeType;
             }
+
             set
             {
                 treeType = value;
@@ -42,6 +39,7 @@ namespace BMW.ISPI.IstaOperation.Contract
             {
                 return searchString;
             }
+
             set
             {
                 searchString = value;
@@ -50,7 +48,6 @@ namespace BMW.ISPI.IstaOperation.Contract
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public void Update(IEnumerable<InfoObject> newItems)
         {
             lock (SyncLock)
@@ -60,6 +57,7 @@ namespace BMW.ISPI.IstaOperation.Contract
                 {
                     return;
                 }
+
                 foreach (InfoObject newItem in newItems)
                 {
                     infoObjResult.Add(newItem);
@@ -69,7 +67,7 @@ namespace BMW.ISPI.IstaOperation.Contract
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public void Add(InfoObject infoObject)
