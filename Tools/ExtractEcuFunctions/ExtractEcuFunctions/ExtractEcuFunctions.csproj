@@ -27,7 +27,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
     <PackageReference Include="SharpZipLib" Version="1.4.2" />
-    <PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.6.1" />
+    <PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.8.0" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Properties\" />
