@@ -33,6 +33,8 @@
     <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
         <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="[10.0.16]" />
         <PackageReference Include="Saxon-HE" Version="10.9.0" />
+        <!-- Override vulnerable transitive version from RestSharp (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89) -->
+        <PackageReference Include="System.Text.Json" Version="11.0.1" />
     </ItemGroup>
     <ItemGroup Condition="$(TargetFramework.Contains('windows'))">
         <PackageReference Include="HtmlTextWriter" Version="3.0.3" />

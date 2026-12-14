@@ -21,6 +21,10 @@
   <ItemGroup Condition="!$(TargetFramework.Contains('android'))">
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.1" />
   </ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
+    <!-- Override vulnerable transitive version from StreamJsonRpc (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89) -->
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\EdiabasLib\EdiabasLib\EdiabasLib.csproj" />
   </ItemGroup>
