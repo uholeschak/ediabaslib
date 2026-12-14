@@ -1266,7 +1266,31 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             }
         }
 
-        public TestPlanType Testplan;
+        public TestPlanType Testplan
+        {
+            get
+            {
+                return testplanField;
+            }
+
+            set
+            {
+                if (testplanField != null)
+                {
+                    if (!testplanField.Equals(value))
+                    {
+                        testplanField = value;
+                        OnPropertyChanged("Testplan");
+                    }
+                }
+                else
+                {
+                    testplanField = value;
+                    OnPropertyChanged("Testplan");
+                }
+            }
+        }
+
         [IgnoreDataMember]
         [XmlIgnore]
         public TestPlanCache TestPlanCache => testPlanCache;
@@ -1305,6 +1329,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return technicalCampaignsField;
             }
+
             set
             {
                 if (technicalCampaignsField != null)
@@ -1386,6 +1411,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return serviceHistoryField;
             }
+
             set
             {
                 if (serviceHistoryField != null)
@@ -1403,6 +1429,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
                 }
             }
         }
+
         public ObservableCollection<typeDiagCode> DiagCodes
         {
             get
@@ -1985,6 +2012,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return backendsAvailabilityIndicator;
             }
+
             set
             {
                 if (backendsAvailabilityIndicator != value)
@@ -2628,6 +2656,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return checkControlMessages;
             }
+
             set
             {
                 if (checkControlMessages != value)
@@ -3546,7 +3575,6 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         {
         }
 
-        public TestPlanType TestPlanType;
         [PreserveSource(Added = true)]
         public Reactor Reactor { get; private set; }
 
