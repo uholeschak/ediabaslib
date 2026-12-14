@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
+using BMW.Rheingold.CoreFramework.Operation;
 using PsdzClient;
 
 namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
@@ -88,7 +89,7 @@ namespace BMW.Rheingold.CoreFramework.Contracts.FASTA
 
         void AddECUValidationAction(object ecuValidationAction);
 
-        //void JournalizeTestplan(DateTime start, DateTime end, TestPlanType testplan);
+        void JournalizeTestplan(DateTime start, DateTime end, TestPlanType testplan);
 
         void AddLogStatement(string headlineValue, Dictionary<string, string> logStatementEntries, DateTime startTime);
 

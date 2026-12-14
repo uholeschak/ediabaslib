@@ -2,16 +2,16 @@
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
+using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
+using BMW.Rheingold.CoreFramework.Operation;
 using BMW.Rheingold.CoreFramework.TableDataHelper;
-using BMW.Rheingold.Module.ISTA;
 using PsdzClient;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using BMW.Rheingold.CoreFramework.Contracts.Programming;
 
 #pragma warning disable CS0649
 namespace BMW.Rheingold.FASTA.Model
@@ -227,6 +227,10 @@ namespace BMW.Rheingold.FASTA.Model
         public IAction<IObjectCalculation> CreateAndAddObjectCalculation(ObjectCalculationObjectType objectType, LayoutGroup layoutGroup)
         {
             return null;
+        }
+
+        public void JournalizeTestplan(DateTime start, DateTime end, TestPlanType testplan)
+        {
         }
 
         public void ProtocolDialog(DateTime start, string dialog, IList<LocalizedText> titleTextList, IList<LocalizedText> messageTextList, string[] buttonId, string buttonPressed, LayoutGroup layoutGroup, IList<LocalizedText> answerList = null, bool display = true)

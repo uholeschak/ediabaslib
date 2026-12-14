@@ -15,6 +15,7 @@ using BMW.Rheingold.CoreFramework.DatabaseProvider.EcuClique;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.SmartMaintenance;
 using BMW.Rheingold.CoreFramework.Enums;
 using BMW.Rheingold.CoreFramework.FusionReactor;
+using BMW.Rheingold.CoreFramework.Operation;
 using BMW.Rheingold.CoreFramework.Utility;
 using PsdzClient;
 using System;
@@ -115,8 +116,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         private FA faField;
         private string zCSField;
         private ObservableCollection<InfoObject> historyInfoObjectsField;
-        [PreserveSource(Hint = "TestPlanType", Placeholder = true)]
-        private PlaceholderType testplanField;
+        private TestPlanType testplanField;
         [PreserveSource(Hint = "TestPlanCache", Placeholder = true)]
         private PlaceholderType testPlanCache;
         private VCIDevice vCIField;
@@ -1268,8 +1268,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             }
         }
 
-        [PreserveSource(Hint = "public TestPlanType", Placeholder = true)]
-        public PlaceholderType Testplan;
+        public TestPlanType Testplan;
         [PreserveSource(Hint = "public TestPlanCache", Placeholder = true)]
         [IgnoreDataMember]
         [XmlIgnore]
@@ -2972,7 +2971,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             mIBField = new VCIDevice(clientContext);
             //[+] vCIField = new VCIDevice(clientContext);
             vCIField = new VCIDevice(clientContext);
-            //[-] testplanField = new TestPlanType();
+            testplanField = new TestPlanType();
             //[-] testPlanCache = new TestPlanCache();
             historyInfoObjectsField = new ObservableCollection<InfoObject>();
             faField = new FA();
@@ -3005,7 +3004,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             FaultList = new List<Fault>();
             VirtualFaultInfoList = new BlockingCollection<VirtualFaultInfo>();
             sessionDataStore = new ParameterContainer();
-            //[-] Testplan = new TestPlanType(this);
+            Testplan = new TestPlanType(this);
             diagCodesProgramming = new ObservableCollection<string>();
             //[-] SessionInfoAccessor.SessionInfo.Clamp15MinValue = ConfigSettings.GetConfigDouble("BMW.Rheingold.ISTAGUI.Clamp15MinVoltage", 0.0);
             //[-] SessionInfoAccessor.SessionInfo.Clamp30MinValue = new VoltageThreshold(BatteryEnum.Pb).MinError;
@@ -3536,8 +3535,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         {
         }
 
-        [PreserveSource(Hint = "public TestPlanType", Placeholder = true)]
-        public PlaceholderType TestPlanType;
+        public TestPlanType TestPlanType;
         [PreserveSource(Added = true)]
         public Reactor Reactor { get; private set; }
 
