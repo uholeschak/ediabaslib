@@ -160,8 +160,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         private string modellmonat;
         private string modelltag;
         private string chassisCode;
-        [PreserveSource(Hint = "BackendsAvailabilityIndicator", Placeholder = true)]
-        private PlaceholderType backendsAvailabilityIndicator;
+        private BackendsAvailabilityIndicator backendsAvailabilityIndicator;
         public string F2Date { get; set; }
         public string SoftwareId { get; set; }
 
@@ -1980,8 +1979,22 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         [Obsolete("Use value from SessionInfo. Remove in 4.62")]
         public int SelectedDiagBUS { get; }
 
-        [PreserveSource(Hint = "BackendsAvailabilityIndicator", Placeholder = true)]
-        public PlaceholderType BackendsAvailabilityIndicator;
+        public BackendsAvailabilityIndicator BackendsAvailabilityIndicator
+        {
+            get
+            {
+                return backendsAvailabilityIndicator;
+            }
+            set
+            {
+                if (backendsAvailabilityIndicator != value)
+                {
+                    backendsAvailabilityIndicator = value;
+                    OnPropertyChanged("BackendsAvailabilityIndicator");
+                }
+            }
+        }
+
         [DefaultValue(false)]
         [XmlIgnore]
         [Obsolete("Use SessionInfoAccessor.SessionInfo.DOMRequestFailed")]
@@ -2997,7 +3010,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             pannenfallField = false;
             gWSZReadoutSuccessField = false;
             dealerSessionProperties = new List<DealerSessionProperty>();
-            //[-] backendsAvailabilityIndicator = new BackendsAvailabilityIndicator();
+            backendsAvailabilityIndicator = new BackendsAvailabilityIndicator();
             pKodeList = new ObservableCollectionEx<Fault>();
             FaultList = new List<Fault>();
             VirtualFaultInfoList = new BlockingCollection<VirtualFaultInfo>();
