@@ -117,8 +117,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         private string zCSField;
         private ObservableCollection<InfoObject> historyInfoObjectsField;
         private TestPlanType testplanField;
-        [PreserveSource(Hint = "TestPlanCache", Placeholder = true)]
-        private PlaceholderType testPlanCache;
+        private TestPlanCache testPlanCache;
         private VCIDevice vCIField;
         private VCIDevice mIBField;
         private ObservableCollection<technicalCampaignType> technicalCampaignsField;
@@ -1269,10 +1268,9 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
         }
 
         public TestPlanType Testplan;
-        [PreserveSource(Hint = "public TestPlanCache", Placeholder = true)]
         [IgnoreDataMember]
         [XmlIgnore]
-        public PlaceholderType TestPlanCache => testPlanCache;
+        public TestPlanCache TestPlanCache => testPlanCache;
 
         [Obsolete("Use SessionInfoAccessor.SessionInfo.SimulatedParts")]
         public bool SimulatedParts { get; }
@@ -2972,7 +2970,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             //[+] vCIField = new VCIDevice(clientContext);
             vCIField = new VCIDevice(clientContext);
             testplanField = new TestPlanType();
-            //[-] testPlanCache = new TestPlanCache();
+            testPlanCache = new TestPlanCache();
             historyInfoObjectsField = new ObservableCollection<InfoObject>();
             faField = new FA();
             fFMField = new ObservableCollection<FFMResult>();
