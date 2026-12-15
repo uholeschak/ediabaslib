@@ -115,7 +115,7 @@ namespace BMW.ISPI.IstaServices.Client
         }
 
         [PreserveSource(Cleaned = true)]
-        public string GetEcuValidationUrl()
+        public string GetEcuValidationUrl(bool ignoreGenericFeatureSwitch = false)
         {
             return string.Empty;
         }
@@ -127,13 +127,13 @@ namespace BMW.ISPI.IstaServices.Client
         }
 
         [PreserveSource(Cleaned = true)]
-        public string GetSecureFeatureActivationUrl()
+        public string GetSecureFeatureActivationUrl(bool ignoreGenericFeatureSwitch = false)
         {
             return string.Empty;
         }
 
         [PreserveSource(Cleaned = true)]
-        public string GetSecureCodingUrl()
+        public string GetSecureCodingUrl(bool ignoreGenericFeatureSwitch = false)
         {
             return string.Empty;
         }
