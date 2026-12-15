@@ -1,4 +1,6 @@
-﻿namespace BMW.Authoring.API.VTG
+﻿using System;
+
+namespace BMW.Authoring.API.VTG
 {
     public class VtgData : IVtgData, IHideObjectMembers
     {
