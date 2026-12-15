@@ -1,8 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using BMW.ISPI.TRIC.ISTA.Configuration.Constants;
+﻿using BMW.ISPI.TRIC.ISTA.Configuration.Constants;
 using BMW.Rheingold.CoreFramework;
 using PsdzClient;
+using System;
+using System.Collections.Generic;
+using BMW.ISPI.IstaServices.Contract.ICS.Data;
 
 namespace BMW.ISPI.IstaServices.Client
 {
@@ -91,10 +92,14 @@ namespace BMW.ISPI.IstaServices.Client
             return string.Empty;
         }
 
-        [PreserveSource(Hint = "IcsNetworkCredential", Placeholder = true)]
-        public PlaceholderType GetNetworkCredentials()
+        [PreserveSource(Cleaned = true)]
+        public IcsNetworkCredential GetNetworkCredentials()
         {
-            return PlaceholderType.Value;
+            return new IcsNetworkCredential
+            {
+                UserName = string.Empty,
+                Password = string.Empty
+            };
         }
 
         [PreserveSource(Cleaned = true)]

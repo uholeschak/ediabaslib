@@ -1,6 +1,7 @@
-using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
+﻿using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
+using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using BMW.Rheingold.CoreFramework.Programming.Error;
 using PsdzClient;
 
@@ -9,6 +10,14 @@ namespace BMW.Rheingold.InfoProvider.BackendConnector
     [PreserveSource(Hint = "Dummy class", SuppressWarning = true)]
     public class BackendConnectorProcessor
     {
+        public BackendConnectorProcessor()
+        {
+        }
+
+        public BackendConnectorProcessor(IBackendCallsWatchDog watchDog, int defaultRequestRetries = 2)
+        {
+        }
+
         [PreserveSource(Hint = "errorManager removed")]
         public BoolResultObject<string> GetBackendServiceUrl(BackendServiceType serviceType, ContextError contextError, bool fallbackUrl = false)
         {
