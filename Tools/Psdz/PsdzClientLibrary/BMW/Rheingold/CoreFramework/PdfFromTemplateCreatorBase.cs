@@ -30,33 +30,39 @@ namespace BMW.Rheingold.CoreFramework
     public abstract class PdfFromTemplateCreatorBase : IPdfTemplateCreator
     {
         private string defaultTargetPath = ConfigSettings.getPathString("BMW.Rheingold.CoreFramework.PrintingXpsPath", "..\\..\\..\\Print");
-
         private ILogic logic;
-
         private static readonly ConcurrentDictionary<string, object> _fileLocks = new ConcurrentDictionary<string, object>();
-
         private static readonly string[] KillableProcessNames = new string[20]
         {
-        "AcroRd32", "Acrobat", "iexplore", "chrome", "firefox", "msedge", "MicrosoftEdge", "opera", "brave", "Microsoft.Photos",
-        "WWAHost", "FoxitReader", "FoxitPhantomPDF", "NitroPDF", "NitroPDFReader", "SumatraPDF", "PDFXCview", "PDFXEdit", "SlimPDF", "Xodo"
+            "AcroRd32",
+            "Acrobat",
+            "iexplore",
+            "chrome",
+            "firefox",
+            "msedge",
+            "MicrosoftEdge",
+            "opera",
+            "brave",
+            "Microsoft.Photos",
+            "WWAHost",
+            "FoxitReader",
+            "FoxitPhantomPDF",
+            "NitroPDF",
+            "NitroPDFReader",
+            "SumatraPDF",
+            "PDFXCview",
+            "PDFXEdit",
+            "SlimPDF",
+            "Xodo"
         };
-
         protected bool isMiles;
-
         protected string vin;
-
         protected string testerId;
-
         protected string mileage;
-
         protected string dealerNumber;
-
         protected abstract string TargetFileName { get; }
-
         protected abstract string TemplateFileName { get; }
-
         protected abstract string PukFileType { get; }
-
         protected abstract string PrintoutType { get; }
 
         public PdfFromTemplateCreatorBase(ILogic logic)
@@ -66,7 +72,6 @@ namespace BMW.Rheingold.CoreFramework
         }
 
         protected abstract IEnumerable<PdfFieldData> GetFieldData();
-
         public virtual string GenerateAndSaveDocument(string targetDirectory = null)
         {
             Log.Info(Log.CurrentMethod(), "START.");
@@ -80,7 +85,7 @@ namespace BMW.Rheingold.CoreFramework
                 LogFieldData(fieldData);
                 Dictionary<string, PdfFieldData> dictionary = fieldData.ToDictionary((PdfFieldData f) => f.Name);
                 text = Path.Combine(EnsureTargetPath(targetDirectory), targetFileName);
-                object orAdd = _fileLocks.GetOrAdd(text, (string _) => new object());
+                object orAdd = _fileLocks.GetOrAdd(text, (string _) => new object ());
                 Log.Info(Log.CurrentMethod(), "Waiting for lock. File='" + targetFileName + "'.");
                 lock (orAdd)
                 {
@@ -97,6 +102,7 @@ namespace BMW.Rheingold.CoreFramework
                                 stream.CopyTo(destination);
                             }
                         }
+
                         using (PdfDocument pdfDocument = new PdfDocument())
                         {
                             pdfDocument.LoadFromFile(text);
@@ -110,9 +116,11 @@ namespace BMW.Rheingold.CoreFramework
                                     {
                                         text2 += ":";
                                     }
+
                                     SetPdfFieldValue(item, text2);
                                 }
                             }
+
                             pdfDocument.Form.ReadOnly = true;
                             for (int num = 1; num <= 10; num++)
                             {
@@ -133,6 +141,7 @@ namespace BMW.Rheingold.CoreFramework
                                             {
                                                 throw ex;
                                             }
+
                                             foreach (Process item2 in lockingProcesses)
                                             {
                                                 Log.Warning(Log.CurrentMethod(), $"File '{text}' is used by another process: {item2.ProcessName} ({item2.Id}). This process will be terminated.");
@@ -147,17 +156,21 @@ namespace BMW.Rheingold.CoreFramework
                                                 }
                                             }
                                         }
+
                                         pdfDocument.SaveToFile(text);
                                     }
                                     else
                                     {
                                         Thread.Sleep(1000);
                                     }
+
                                     continue;
                                 }
+
                                 break;
                             }
                         }
+
                         UploadFilesToPuk(text);
                     }
                     catch (Exception exception)
@@ -174,6 +187,7 @@ namespace BMW.Rheingold.CoreFramework
                                 Log.Error(Log.CurrentMethod(), "Failed to delete file '" + text + "' after an error occurred: " + ex3.Message);
                             }
                         }
+
                         text = string.Empty;
                         continue;
                     }
@@ -183,8 +197,10 @@ namespace BMW.Rheingold.CoreFramework
                         Log.Info(Log.CurrentMethod(), "Lock released. File='" + targetFileName + "'.");
                     }
                 }
+
                 break;
             }
+
             Log.Info(Log.CurrentMethod(), "END.");
             return text;
         }
@@ -199,6 +215,7 @@ namespace BMW.Rheingold.CoreFramework
                 {
                     fasta2Service = ServiceLocator.Current.GetService<IFasta2Service>();
                 }
+
                 fasta2Service.AddServiceCode(aNA05_ISTAspezDOC_nu_LF, PrintoutType, LayoutGroup.D);
             }
             catch (Exception arg)
@@ -222,12 +239,13 @@ namespace BMW.Rheingold.CoreFramework
             {
                 distance = ConvertFromKilometersToMiles(distance);
             }
+
             return distance.ToMileageDisplayFormat(vehicle.Classification.IsNewFaultMemoryActive);
         }
 
         private double ConvertFromKilometersToMiles(double distance)
         {
-            return UnitConverter.UnitConverter.ConvertUnit(LengthUnit.Kilometer, LengthUnit.Mile, distance);
+            return BMW.Rheingold.CoreFramework.UnitConverter.UnitConverter.ConvertUnit(LengthUnit.Kilometer, LengthUnit.Mile, distance);
         }
 
         private void SetPdfFieldValue(PdfField field, string value)
@@ -258,6 +276,7 @@ namespace BMW.Rheingold.CoreFramework
                 {
                     return targetPath;
                 }
+
                 try
                 {
                     Directory.CreateDirectory(targetPath);
@@ -268,6 +287,7 @@ namespace BMW.Rheingold.CoreFramework
                     Log.Warning(Log.CurrentMethod(), $"An error occured while creating the target directory: '{targetPath}'. Default directory '{defaultTargetPath}' will be used instead. The error was: {arg}");
                 }
             }
+
             return defaultTargetPath;
         }
 
