@@ -73,9 +73,7 @@ namespace BMW.Authoring.API
         [EditorBrowsable(EditorBrowsableState.Advanced)]
         public static IMathFunctions GetMathFunctions(IAuthoringModule istaModule)
         {
-            //[-] return new MathFunctions();
-            //[+] return null;
-            return null;
+            return new MathFunctions();
         }
 
         [EditorBrowsable(EditorBrowsableState.Advanced)]
