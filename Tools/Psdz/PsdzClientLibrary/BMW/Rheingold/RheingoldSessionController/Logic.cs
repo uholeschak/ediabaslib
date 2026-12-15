@@ -38,6 +38,7 @@ using BMW.Rheingold.CoreFramework.Localization;
 using BMW.Rheingold.CoreFramework.Metrics;
 using BMW.Rheingold.CoreFramework.SessionController;
 using BMW.Rheingold.Diagnostics;
+using BMW.Rheingold.InfoProvider.CalibrationValue;
 using BMW.Rheingold.RheingoldSessionController.Module;
 using BMW.Rheingold.RheingoldSessionController.Utilities;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
@@ -1812,12 +1813,12 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             Log.Info("Logic.ResetPowerSafeMode()", "Reset the vehicle power safe mode");
         }
-#if false
+
         public virtual CalibrationValuesResult GetRotorOffsetValue(string serial)
         {
             throw new NotImplementedException();
         }
-#endif
+
         public TransactionMetaData CreateMetaData(TransactionMetaData metaDataAccepted = null)
         {
             throw new NotImplementedException();
