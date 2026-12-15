@@ -3,6 +3,7 @@ using BMW.Authoring.API.Math;
 using BMW.Authoring.Database;
 using BMW.Authoring.Programming.API.Implementation;
 using BMW.Authoring.Programming.API.Interface;
+using BMW.Authoring.Session;
 using BMW.Rheingold.CoreFramework;
 
 namespace BMW.Authoring.API
@@ -49,10 +50,8 @@ namespace BMW.Authoring.API
         [EditorBrowsable(EditorBrowsableState.Advanced)]
         public static ICertificateDocumentCreator GetCertificateDocumentCreator(IAuthoringModule istaModule)
         {
-            //[-] DealerData dealerData = new DealerData(istaModule);
-            //[-] return new CertificateDocumentCreator(istaModule, dealerData);
-            //[+] return null;
-            return null;
+            DealerData dealerData = new DealerData(istaModule);
+            return new CertificateDocumentCreator(istaModule, dealerData);
         }
 
         [EditorBrowsable(EditorBrowsableState.Advanced)]
