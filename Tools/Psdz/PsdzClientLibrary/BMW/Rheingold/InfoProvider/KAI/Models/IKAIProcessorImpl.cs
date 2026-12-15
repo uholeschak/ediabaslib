@@ -1,0 +1,11 @@
+﻿namespace BMW.Rheingold.InfoProvider.KAI.Models
+{
+    public interface IKAIProcessorImpl
+    {
+        GetHistoryVehicleLP2Response GetServiceHistoryLP2(string buNo, string vin);
+
+        SendServiceEntryResponse SendMaintenanceEntry(string buNo, string vin, SendServiceEntryRequest serviceEntryRequest);
+
+        WebCallResponse<GetVehicleServiceForecastResponse> GetVehicleServiceForecast(string buNo, string vin);
+    }
+}
