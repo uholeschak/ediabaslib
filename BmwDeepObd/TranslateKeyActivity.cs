@@ -52,6 +52,7 @@ namespace BmwDeepObd
         private RadioButton _radioButtonTranslatorIbm;
         private RadioButton _radioButtonTranslatorDeepl;
         private RadioButton _radioButtonTranslatorGoogleApis;
+        private RadioButton _radioButtonTranslatorMlKit;
         private TextView _textViewTransKeyDesc;
         private LinearLayout _layoutYandexKey;
         private TextView _textViewTransKeyCopyTitle;
@@ -125,6 +126,9 @@ namespace BmwDeepObd
 
             _radioButtonTranslatorGoogleApis = FindViewById<RadioButton>(Resource.Id.radioButtonTranslatorGoogleApis);
             _radioButtonTranslatorGoogleApis.CheckedChange += TranslatorChanged;
+
+            _radioButtonTranslatorMlKit = FindViewById<RadioButton>(Resource.Id.radioButtonTranslatorMlKit);
+            _radioButtonTranslatorMlKit.CheckedChange += TranslatorChanged;
 
             _textViewTransKeyDesc = FindViewById<TextView>(Resource.Id.textViewTransKeyDesc);
 
@@ -551,13 +555,20 @@ namespace BmwDeepObd
                         sbDescription.Append(string.Format(GetString(Resource.String.trans_public_desc), _activityCommon.TranslatorName()));
                         break;
 
+                    case ActivityCommon.TranslatorType.MlKitOnDevice:
+                        sbDescription.Append(string.Format(GetString(Resource.String.trans_mlkit_desc), _activityCommon.TranslatorName()));
+                        break;
+
                     default:
                         sbDescription.Append(string.Format(GetString(Resource.String.trans_key_desc), _activityCommon.TranslatorName()));
                         break;
                 }
 
-                sbDescription.Append("\r\n");
-                sbDescription.Append(GetString(Resource.String.trans_copy_hint));
+                if (ActivityCommon.SelectedTranslator != ActivityCommon.TranslatorType.MlKitOnDevice)
+                {
+                    sbDescription.Append("\r\n");
+                    sbDescription.Append(GetString(Resource.String.trans_copy_hint));
+                }
 
                 switch (ActivityCommon.SelectedTranslator)
                 {
@@ -585,6 +596,10 @@ namespace BmwDeepObd
 
                     case ActivityCommon.TranslatorType.GoogleApis:
                         _radioButtonTranslatorGoogleApis.Checked = true;
+                        break;
+
+                    case ActivityCommon.TranslatorType.MlKitOnDevice:
+                        _radioButtonTranslatorMlKit.Checked = true;
                         break;
 
                     default:
@@ -615,6 +630,10 @@ namespace BmwDeepObd
                     case ActivityCommon.TranslatorType.GoogleApis:
                         apiUrlVisible = true;
                         apiUrlCopyVisible = true;
+                        apiKeyVisible = false;
+                        break;
+
+                    case ActivityCommon.TranslatorType.MlKitOnDevice:
                         apiKeyVisible = false;
                         break;
                 }
@@ -716,6 +735,11 @@ namespace BmwDeepObd
                         _editTextApiUrl.Text = ActivityCommon.GoogleApisUrl;
                         break;
 
+                    case ActivityCommon.TranslatorType.MlKitOnDevice:
+                        _editTextYandexApiKey.Text = string.Empty;
+                        _editTextApiUrl.Text = string.Empty;
+                        break;
+
                     default:
                         _editTextYandexApiKey.Text = ActivityCommon.YandexApiKey;
                         _editTextApiUrl.Text = string.Empty;
@@ -804,6 +828,10 @@ namespace BmwDeepObd
             else if (_radioButtonTranslatorGoogleApis.Checked)
             {
                 translatorType = ActivityCommon.TranslatorType.GoogleApis;
+            }
+            else if (_radioButtonTranslatorMlKit.Checked)
+            {
+                translatorType = ActivityCommon.TranslatorType.MlKitOnDevice;
             }
 
             _activityCommon.Translator = translatorType;

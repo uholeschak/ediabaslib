@@ -581,6 +581,7 @@ namespace BmwDeepObd
             [XmlEnum(Name = "DeepL")] Deepl,                        // DeepL
             [XmlEnum(Name = "YandexCloud")] YandexCloud,            // Yandex cloud
             [XmlEnum(Name = "GoogleApis")] GoogleApis,              // Google APIs
+            [XmlEnum(Name = "MlKitOnDevice")] MlKitOnDevice,        // Google ML Kit on-device (offline)
         }
 
         public enum LastAppState

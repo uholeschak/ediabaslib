@@ -91,6 +91,7 @@
     <PackageReference Include="Xamarin.AndroidX.ViewPager2" Version="1.1.0.11" />
     <PackageReference Include="Xamarin.AndroidX.WebKit" Version="1.18.0" />
     <PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
+    <PackageReference Include="Xamarin.Google.MLKit.Translate" Version="117.0.3.10" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EdiabasLib\AndroidNetBindings\CustomGaugeNetBinding\CustomGaugeNetBinding.csproj" />

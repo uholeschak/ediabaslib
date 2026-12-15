@@ -223,6 +223,8 @@
   <string name="trans_translator_deepl">DeepL</string>
   <string name="trans_translator_yandex_cloud">Yandex Cloud</string>
   <string name="trans_translator_google_apis">Google APIs</string>
+  <string name="trans_translator_mlkit">On-device (offline, ML Kit)</string>
+  <string name="trans_mlkit_desc">{0} translates directly on this device without API key. The language model (about 30 MB) is downloaded once on first use, after that no internet connection is required.</string>
   <string name="trans_key_desc">For automatic translation with {0} a (free) API key and account is required, that allows a limited amount of translations per day.\nWith the buttons below log in to your account and create a key or display your existing ones.\nCopy the key from the web browser and paste it in the field below with the paste button.</string>
   <string name="trans_public_desc">For automatic translation with {0}, public undocumented APIs are used, which could change anytime without notice.\nWith the buttons below you could copy and paste the currently active API URLs.</string>
   <string name="trans_copy_hint">To copy the text press and hold the first word, extend the selected range and choose copy.</string>
@@ -399,6 +401,7 @@
   <string name="select_translator_deepl">DeepL</string>
   <string name="select_translator_yandex_cloud">Yandex Cloud</string>
   <string name="select_translator_google_apis">Google APIs</string>
+  <string name="select_translator_mlkit">On-device translator</string>
 
   <!-- Bluetooth -->
   <string name="mtc_disconnect_warn">For a stable communication with the adapter it is recommended to pair any additional smartphone with the radio.\nDo you want to continue anyway?</string>

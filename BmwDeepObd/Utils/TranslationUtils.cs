@@ -634,6 +634,9 @@ namespace BmwDeepObd
 
                 case ActivityCommon.TranslatorType.GoogleApis:
                     return !string.IsNullOrWhiteSpace(ActivityCommon.GoogleApisUrl);
+
+                case ActivityCommon.TranslatorType.MlKitOnDevice:
+                    return true;
             }
 
             return false;
@@ -644,6 +647,7 @@ namespace BmwDeepObd
             switch (ActivityCommon.SelectedTranslator)
             {
                 case ActivityCommon.TranslatorType.GoogleApis:
+                case ActivityCommon.TranslatorType.MlKitOnDevice:
                     return false;
             }
 
