@@ -24,6 +24,7 @@ using Spire.Pdf.Fields;
 using Spire.Pdf.Graphics;
 using Spire.Pdf.Widget;
 
+#pragma warning disable CA2200
 namespace BMW.Rheingold.CoreFramework
 {
     public abstract class PdfFromTemplateCreatorBase : IPdfTemplateCreator
