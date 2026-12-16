@@ -85,6 +85,7 @@ namespace SourceCodeSync
             "BMW.ISPI.TRIC.ISTA.EcuManager",
             "BMW.ISPI.TRIC.ISTA.EcuTree",
             "BMW.ISPI.TRIC.ISTA.FusionReactor",
+            "BMW.ISPI.TRIC.ISTA.MappingBackendsResponses",
             "BMW.ISPI.TRIC.ISTA.MultisourceLogic",
             "BMW.ISPI.TRIC.ISTA.RuleEvaluation",
             "BMW.ISPI.TRIC.ISTA.VehicleIdentification",
