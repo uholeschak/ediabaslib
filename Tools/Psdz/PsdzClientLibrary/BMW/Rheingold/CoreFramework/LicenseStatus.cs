@@ -1,4 +1,4 @@
-﻿namespace BMW.Rheingold.CoreFramework.Utility
+﻿namespace BMW.Rheingold.CoreFramework
 {
     public enum LicenseStatus
     {

@@ -2,7 +2,6 @@
 using BMW.ISPI.TRIC.ISTA.Contracts.Models;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs;
-using BMW.Rheingold.InfoProvider.SVMD.DTOs;
 using System;
 using System.Globalization;
 using System.Linq;

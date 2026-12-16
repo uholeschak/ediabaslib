@@ -1,7 +1,6 @@
 ﻿using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs;
 using BMW.Rheingold.CoreFramework;
-using BMW.Rheingold.InfoProvider.SVMD.DTOs;
 
 namespace BMW.Rheingold.InfoProvider.SVMD.Interface
 {

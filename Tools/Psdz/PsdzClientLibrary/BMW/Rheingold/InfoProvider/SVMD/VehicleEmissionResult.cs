@@ -1,5 +1,5 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts;
-using BMW.Rheingold.InfoProvider.SVMD.DTOs;
+﻿using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs;
+using BMW.Rheingold.CoreFramework.Contracts;
 
 namespace BMW.Rheingold.InfoProvider.SVMD
 {

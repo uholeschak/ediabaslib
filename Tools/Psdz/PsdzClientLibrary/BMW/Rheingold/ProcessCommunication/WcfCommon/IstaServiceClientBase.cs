@@ -8,7 +8,6 @@ namespace BMW.Rheingold.ProcessCommunication.WcfCommon
     public abstract class IstaServiceClientBase<TServiceContract> : IDisposable
     {
         private readonly ChannelFactory<TServiceContract> channelFactory;
-
         protected ChannelFactory<TServiceContract> ChannelFactory => channelFactory;
 
         public void Dispose()
@@ -33,7 +32,7 @@ namespace BMW.Rheingold.ProcessCommunication.WcfCommon
 
         protected void CallAction(Action<TServiceContract> action)
         {
-            TServiceContract val = default(TServiceContract);
+            TServiceContract val = default;
             try
             {
                 val = channelFactory.CreateChannel();
@@ -64,7 +63,7 @@ namespace BMW.Rheingold.ProcessCommunication.WcfCommon
 
         protected TResult CallFunction<TResult>(Func<TServiceContract, TResult> func)
         {
-            TServiceContract val = default(TServiceContract);
+            TServiceContract val = default;
             try
             {
                 val = channelFactory.CreateChannel();
@@ -91,7 +90,7 @@ namespace BMW.Rheingold.ProcessCommunication.WcfCommon
 
         protected async Task CallFunctionAsync(Func<TServiceContract, Task> func)
         {
-            TServiceContract channel = default(TServiceContract);
+            TServiceContract channel = default;
             try
             {
                 channel = channelFactory.CreateChannel();
@@ -114,7 +113,7 @@ namespace BMW.Rheingold.ProcessCommunication.WcfCommon
 
         protected async Task<TResult> CallFunctionAsync<TResult>(Func<TServiceContract, Task<TResult>> func)
         {
-            TServiceContract channel = default(TServiceContract);
+            TServiceContract channel = default;
             try
             {
                 channel = channelFactory.CreateChannel();

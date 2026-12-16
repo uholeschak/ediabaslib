@@ -5,7 +5,6 @@ using BMW.ISPI.TRIC.ISTA.Contracts.Models;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs;
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
-using BMW.Rheingold.InfoProvider.SVMD.DTOs;
 using BMW.Rheingold.InfoProvider.SVMD.Interface;
 using System;
 using System.Collections.Generic;
