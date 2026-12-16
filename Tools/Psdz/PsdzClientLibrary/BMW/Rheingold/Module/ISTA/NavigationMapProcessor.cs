@@ -185,11 +185,11 @@ namespace BMW.Rheingold.Module.ISTA
                     Contract contract = null;
                     if (brandName != EnumConverter.ConvertBrandNameToContractsBrandName(BrandName.TOYOTA))
                     {
-                    //[-] contract = (brandName.HasValue ? dealerInstance.GetValidContract(dealerInstance.DealerData?.OutletNumber, brandName.Value, "T") : null);
+                        contract = (brandName.HasValue ? dealerInstance.GetValidContract(dealerInstance.DealerData?.OutletNumber, brandName.Value, "T") : null);
                     }
                     else
                     {
-                    //[-] contract = dealerInstance.GetValidContract(dealerInstance.DealerData?.OutletNumber, brandName.Value, null);
+                        contract = (brandName.HasValue ? dealerInstance.GetValidContract(dealerInstance.DealerData?.OutletNumber, brandName.Value, null) : null);
                     }
 
                     if (contract != null)
