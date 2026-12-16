@@ -20,6 +20,7 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.VehicleVin7Resolver
             {
                 backendData.Status = BackendStatus.SuccessNoData;
             }
+
             return backendData;
         }
 
@@ -30,19 +31,21 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.VehicleVin7Resolver
             {
                 return result;
             }
+
             int num = 0;
             result = new VehicleVin7ResolverVehicleDto[paramIn.Length];
-            foreach (vehicleVin7ResolverVehicle vehicleVin7ResolverVehicle in paramIn)
+            foreach (vehicleVin7ResolverVehicle vehicleVin7ResolverVehicle2 in paramIn)
             {
                 VehicleVin7ResolverVehicleDto vehicleVin7ResolverVehicleDto = new VehicleVin7ResolverVehicleDto();
-                vehicleVin7ResolverVehicleDto.vinLong = vehicleVin7ResolverVehicle.vinLong;
+                vehicleVin7ResolverVehicleDto.vinLong = vehicleVin7ResolverVehicle2.vinLong;
                 vehicleVin7ResolverVehicleDto.type = new VehicleVin7ResolverVehicleTypeDto();
-                vehicleVin7ResolverVehicleDto.type.typeNo = vehicleVin7ResolverVehicle.type.typeNo;
+                vehicleVin7ResolverVehicleDto.type.typeNo = vehicleVin7ResolverVehicle2.type.typeNo;
                 vehicleVin7ResolverVehicleDto.basicType = new VehicleVin7ResolverVehicleBasicTypeDto();
-                vehicleVin7ResolverVehicleDto.basicType.basicTypeNo = vehicleVin7ResolverVehicle.basicType.basicTypeNo;
+                vehicleVin7ResolverVehicleDto.basicType.basicTypeNo = vehicleVin7ResolverVehicle2.basicType.basicTypeNo;
                 result[num] = vehicleVin7ResolverVehicleDto;
                 num++;
             }
+
             return result;
         }
 
@@ -53,13 +56,10 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.VehicleVin7Resolver
             {
                 foreach (VehicleVin7ResolverVehicleDto vehicleVin7ResolverVehicleDto in vehicleDto)
                 {
-                    vinValidatorSVMDRequestVINResponse.Add(vehicleVin7ResolverVehicleDto.vinLong, new VinValidationTypeKeyResult
-                    {
-                        TypeKey = vehicleVin7ResolverVehicleDto.type.typeNo,
-                        TypeKeyBasics = vehicleVin7ResolverVehicleDto.basicType.basicTypeNo
-                    });
+                    vinValidatorSVMDRequestVINResponse.Add(vehicleVin7ResolverVehicleDto.vinLong, new VinValidationTypeKeyResult { TypeKey = vehicleVin7ResolverVehicleDto.type.typeNo, TypeKeyBasics = vehicleVin7ResolverVehicleDto.basicType.basicTypeNo });
                 }
             }
+
             return vinValidatorSVMDRequestVINResponse;
         }
     }

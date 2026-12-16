@@ -22,12 +22,13 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 backendData.Status = BackendStatus.SuccessNoData;
             }
+
             return backendData;
         }
 
         public BackendData<VehicleEmissionDto> MapVehicleEmissionBackendResponse(vehicleEmission backendResponse)
         {
-            BackendData<VehicleEmissionDto> obj = new BackendData<VehicleEmissionDto>
+            BackendData<VehicleEmissionDto> backendData = new BackendData<VehicleEmissionDto>
             {
                 Status = BackendStatus.Success
             };
@@ -39,8 +40,8 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
                 version = backendResponse.version,
                 ecTypeApproval = backendResponse.ECTypeApproval
             };
-            obj.Data = data;
-            return obj;
+            backendData.Data = data;
+            return backendData;
         }
 
         public BackendData<VehicleBasicVehicleDto> MapVehicleBasicBackendErrorResponse(SvmdError error)
@@ -53,6 +54,7 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 backendData.Status = BackendStatus.SuccessNoData;
             }
+
             return backendData;
         }
 
@@ -75,6 +77,7 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 vehicleBasicVehicleDto.vehicleType.doorCount = result;
             }
+
             vehicleBasicVehicleDto.vehicleType.engineType = vehicleBasicSource.vehicleType.engineType.Value;
             vehicleBasicVehicleDto.vehicleType.charging = vehicleBasicSource.vehicleType.charging;
             vehicleBasicVehicleDto.vehicleType.cubicCapacity = 0m;
@@ -82,6 +85,7 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 vehicleBasicVehicleDto.vehicleType.cubicCapacity = result2;
             }
+
             vehicleBasicVehicleDto.vehicleType.power = vehicleBasicSource.vehicleType.power;
             vehicleBasicVehicleDto.vehicleType.modelCode = vehicleBasicSource.vehicleType.modelCode;
             vehicleBasicVehicleDto.vehicleType.internalModelCode = vehicleBasicSource.vehicleType.internalModelCode;
@@ -89,6 +93,7 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 vehicleBasicVehicleDto.prodDate = result3;
             }
+
             int num = 0;
             vehicleBasicVehicleDto.serialNumbers = new SerialNumberTypeDto[vehicleBasicSource.serialNumbers.Count];
             foreach (vehicleBasicVehicleSerialNumber serialNumber in vehicleBasicSource.serialNumbers)
@@ -98,6 +103,7 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
                 serialNumberTypeDto.type = (TypeOfSerialNumberType)serialNumber.type;
                 vehicleBasicVehicleDto.serialNumbers[num++] = serialNumberTypeDto;
             }
+
             vehicleBasicVehicleDto.vinLong = vehicleBasicSource.vinLong;
             vehicleBasicVehicleDto.vinType = vehicleBasicSource.vinType;
             vehicleBasicVehicleDto.distributionData = new VehicleBasicDistributionDto();
@@ -119,12 +125,13 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 backendData.Status = BackendStatus.SuccessNoData;
             }
+
             return backendData;
         }
 
         public BackendData<OrderDataDto> MapOrderDataBackendResponse(OrderData orderDataSource)
         {
-            BackendData<OrderDataDto> obj = new BackendData<OrderDataDto>
+            BackendData<OrderDataDto> backendData = new BackendData<OrderDataDto>
             {
                 Status = BackendStatus.Success
             };
@@ -132,20 +139,17 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 SxCodes = orderDataSource.SxCodes,
                 ILevelWerk = orderDataSource.IntegrationLevel,
-                TestGroup = (from x in orderDataSource.PlantContainer?.ControlInfos
-                             where x.ControlInfoName?.Equals("TestGroup", StringComparison.InvariantCultureIgnoreCase) ?? false
-                             select x.ControlInfoValue).FirstOrDefault(),
-                SoftwareId = (from x in orderDataSource.PlantContainer?.ControlInfos
-                              where x.ControlInfoName?.Equals("SoftwareID", StringComparison.InvariantCultureIgnoreCase) ?? false
-                              select x.ControlInfoValue).FirstOrDefault()
+                TestGroup = orderDataSource.PlantContainer?.ControlInfos.Where((ControlInfo x) => x.ControlInfoName?.Equals("TestGroup", StringComparison.InvariantCultureIgnoreCase) ?? false).Select((ControlInfo x) => x.ControlInfoValue).FirstOrDefault(),
+                SoftwareId = orderDataSource.PlantContainer?.ControlInfos.Where((ControlInfo x) => x.ControlInfoName?.Equals("SoftwareID", StringComparison.InvariantCultureIgnoreCase) ?? false).Select((ControlInfo x) => x.ControlInfoValue).FirstOrDefault()
             };
             PartNo partNo = orderDataSource.SgContainer?.SgSingleContainer?.PartNos?.FirstOrDefault((PartNo p) => p.PartName.Equals("S_WheelAlignment", StringComparison.InvariantCultureIgnoreCase));
             if (partNo != null)
             {
                 orderDataDto.WheelAlignmentCode = partNo.PartNumber;
             }
-            obj.Data = orderDataDto;
-            return obj;
+
+            backendData.Data = orderDataDto;
+            return backendData;
         }
 
         private string AdjustStringForConverting(string inputStr)
@@ -154,6 +158,7 @@ namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
             {
                 return inputStr.Replace(",", ".");
             }
+
             return inputStr;
         }
     }
