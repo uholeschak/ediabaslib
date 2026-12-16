@@ -1,6 +1,7 @@
 ﻿using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
 using System;
+using BMW.Rheingold.InfoProvider.VPSProvisioning;
 
 namespace BMW.Authoring.API.VPS
 {

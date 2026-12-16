@@ -1,4 +1,6 @@
-﻿namespace BMW.Rheingold.CoreFramework.Contracts
+﻿using BMW.Rheingold.CoreFramework.Contracts;
+
+namespace BMW.Rheingold.InfoProvider.VPSProvisioning
 {
     public interface IVPSProcessorService
     {
