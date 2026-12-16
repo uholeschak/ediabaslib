@@ -1,6 +1,6 @@
 ﻿using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD;
 
-namespace BMW.Rheingold.InfoProvider.SVMD
+namespace BMW.Rheingold.InfoProvider.igDom
 {
     public class vehicleBasic
     {

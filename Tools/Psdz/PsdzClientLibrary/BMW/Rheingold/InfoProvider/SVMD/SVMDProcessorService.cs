@@ -64,9 +64,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 if (!cachedBasicVehicle.TryGetValue(vin17, out var value))
                 {
-                    //[-] SVMDResponse<vehicleBasic> sVMDResponse = svmdProcessorImpl.RequestSVMDVehicleBasic(vin17);
-                    //[+] SVMDResponse<BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.vehicleBasic> sVMDResponse = svmdProcessorImpl.RequestSVMDVehicleBasic(vin17);
-                    SVMDResponse<BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.vehicleBasic> sVMDResponse = svmdProcessorImpl.RequestSVMDVehicleBasic(vin17);
+                    SVMDResponse<vehicleBasic> sVMDResponse = svmdProcessorImpl.RequestSVMDVehicleBasic(vin17);
                     if (sVMDResponse != null && !sVMDResponse.HasError)
                     {
                         BackendData<VehicleBasicVehicleDto> backendData = svmdMapper.MapVehicleBasicBackendResponse(sVMDResponse.Data.vehicle);
