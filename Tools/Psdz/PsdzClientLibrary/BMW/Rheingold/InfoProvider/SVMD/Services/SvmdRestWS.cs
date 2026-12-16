@@ -10,19 +10,17 @@ using System.Text;
 using System.Xml.Serialization;
 
 namespace BMW.Rheingold.InfoProvider.SVMD.Services;
-
 [DesignerCategory("")]
 public class SvmdRestWS : InfoProvider, IWebcallSpy
 {
     private readonly bool useProdEnv = ConfigSettings.getConfigStringAsBoolean("Bmw.Rheingold.Programming.Svmdprodbackend.Enabled", defaultValue: false);
-
     private WebExceptionStatus HttpGet(BackendServiceType backendServiceType)
     {
         WebExceptionStatus result = WebExceptionStatus.Success;
         try
         {
-            base.Response = string.Empty;
-            HttpWebRequest httpWebRequest = GetWebRequest(new Uri(base.Url), backendServiceType) as HttpWebRequest;
+            Response = string.Empty;
+            HttpWebRequest httpWebRequest = GetWebRequest(new Uri(Url), backendServiceType) as HttpWebRequest;
             httpWebRequest.Method = "GET";
             httpWebRequest.ContentLength = 0L;
             httpWebRequest.ContentType = "text/xml";
@@ -30,9 +28,10 @@ public class SvmdRestWS : InfoProvider, IWebcallSpy
             {
                 httpWebRequest.Headers["x-trc-backend-env"] = "prod";
             }
+
             using (HttpWebResponse httpWebResponse = httpWebRequest.GetResponse() as HttpWebResponse)
             {
-                base.StatusCode = httpWebResponse.StatusCode;
+                StatusCode = httpWebResponse.StatusCode;
                 InfoProvider.LogTRCHeaders(httpWebResponse);
                 if (httpWebResponse.StatusCode != HttpStatusCode.OK)
                 {
@@ -46,8 +45,8 @@ public class SvmdRestWS : InfoProvider, IWebcallSpy
                         {
                             using (StreamReader streamReader = new StreamReader(stream, Encoding.UTF8))
                             {
-                                base.Response = streamReader.ReadToEnd();
-                                Log.Debug("SvmdRestWS.HttpGet()", "resultStr: {0}", base.Response);
+                                Response = streamReader.ReadToEnd();
+                                Log.Debug("SvmdRestWS.HttpGet()", "resultStr: {0}", Response);
                             }
                         }
                         else
@@ -63,15 +62,15 @@ public class SvmdRestWS : InfoProvider, IWebcallSpy
             HttpWebResponse httpWebResponse2 = (HttpWebResponse)ex.Response;
             if (httpWebResponse2 != null)
             {
-                base.StatusCode = httpWebResponse2.StatusCode;
+                StatusCode = httpWebResponse2.StatusCode;
                 using (Stream stream2 = httpWebResponse2.GetResponseStream())
                 {
                     if (stream2 != null)
                     {
                         using (StreamReader streamReader2 = new StreamReader(stream2, Encoding.UTF8))
                         {
-                            base.Response = streamReader2.ReadToEnd();
-                            Log.Error(Log.CurrentMethod(), base.Response);
+                            Response = streamReader2.ReadToEnd();
+                            Log.Error(Log.CurrentMethod(), Response);
                         }
                     }
                 }
@@ -80,6 +79,7 @@ public class SvmdRestWS : InfoProvider, IWebcallSpy
             {
                 Log.Error(Log.CurrentMethod(), "Response was empty. Exception: " + ex);
             }
+
             return ex.Status;
         }
         catch (Exception exception)
@@ -87,16 +87,18 @@ public class SvmdRestWS : InfoProvider, IWebcallSpy
             Log.WarningException("SvmdRestWS.HttpGet()", exception);
             throw;
         }
+
         return result;
     }
 
-    public SVMDResponse<T> HttpGet<T>(BackendServiceType backendServiceType) where T : class
+    public SVMDResponse<T> HttpGet<T>(BackendServiceType backendServiceType)
+        where T : class
     {
         SVMDResponse<T> result = null;
         try
         {
             WebExceptionStatus webExceptionStatus = HttpGet(backendServiceType);
-            if (string.IsNullOrEmpty(base.Response))
+            if (string.IsNullOrEmpty(Response))
             {
                 SvmdError svmdError = new SvmdError();
                 int num = (int)webExceptionStatus;
@@ -106,8 +108,8 @@ public class SvmdRestWS : InfoProvider, IWebcallSpy
             }
             else
             {
-                bool flag = base.Response.Contains("ecode");
-                using (StringReader textReader = new StringReader(base.Response))
+                bool flag = Response.Contains("ecode");
+                using (StringReader textReader = new StringReader(Response))
                 {
                     result = ((!flag) ? new SVMDResponse<T>((T)new XmlSerializer(typeof(T)).Deserialize(textReader)) : new SVMDResponse<T>((SvmdError)new XmlSerializer(typeof(SvmdError)).Deserialize(textReader)));
                 }
@@ -118,6 +120,7 @@ public class SvmdRestWS : InfoProvider, IWebcallSpy
             Log.WarningException("SvmdRestWS.HttpGet<T>()", exception);
             throw;
         }
+
         return result;
     }
 }

@@ -16,27 +16,16 @@ namespace BMW.Rheingold.CoreFramework.OSS
     public class Ista3Parameters : IIstaPortalParameters, IMutableIstaPortalParameters, INotifyPropertyChanged
     {
         private string sessionIDField;
-
         private string languageField;
-
         private string portalField;
-
         private string tricCentralServerField;
-
         private string tricCentralServerCloudField;
-
         private string aprilUrlField;
-
         private string environmentField;
-
         private string dataServerField;
-
         private string logisticBaseVersionField;
-
         private string certificateField;
-
         public bool IsIcsConfig { get; }
-
         public string SessionId => SessionID;
 
         public string UserId
@@ -126,6 +115,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return sessionIDField;
             }
+
             set
             {
                 sessionIDField = value;
@@ -140,6 +130,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return languageField;
             }
+
             set
             {
                 languageField = value;
@@ -154,6 +145,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return portalField;
             }
+
             set
             {
                 portalField = value;
@@ -168,6 +160,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return tricCentralServerField.Trim();
             }
+
             set
             {
                 tricCentralServerField = value.Trim();
@@ -182,6 +175,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return tricCentralServerCloudField.Trim();
             }
+
             set
             {
                 tricCentralServerCloudField = value.Trim();
@@ -196,6 +190,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return aprilUrlField.Trim();
             }
+
             set
             {
                 aprilUrlField = value.Trim();
@@ -210,6 +205,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return environmentField;
             }
+
             set
             {
                 environmentField = value;
@@ -224,6 +220,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return dataServerField;
             }
+
             set
             {
                 dataServerField = value;
@@ -238,6 +235,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return logisticBaseVersionField;
             }
+
             set
             {
                 logisticBaseVersionField = value;
@@ -252,6 +250,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return certificateField;
             }
+
             set
             {
                 certificateField = value;
@@ -260,7 +259,6 @@ namespace BMW.Rheingold.CoreFramework.OSS
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public override string ToString()
         {
             StringBuilder stringBuilder = new StringBuilder();
@@ -300,7 +298,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
 
         protected void RaisePropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

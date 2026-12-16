@@ -8,10 +8,8 @@ namespace BMW.Rheingold.CoreFramework.OSS
 {
     public class OSSPortal
     {
-        private static readonly object _syncObj = new object();
-
+        private static readonly object _syncObj = new object ();
         private static IMutableIstaPortalParameters portalParameters;
-
         public static IIstaPortalParameters PortalParameters
         {
             get
@@ -30,6 +28,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return;
                 }
+
                 IstaIcsServiceClient istaIcsServiceClient = new IstaIcsServiceClient();
                 if (istaIcsServiceClient.IsAvailable())
                 {
@@ -38,6 +37,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                     {
                         portalParameters.TricCentralServer = tricCloudUrlForAOS;
                     }
+
                     string tricCentralUrlForAOS = istaIcsServiceClient.GetTricCentralUrlForAOS();
                     if (!string.IsNullOrEmpty(tricCentralUrlForAOS))
                     {
@@ -51,19 +51,19 @@ namespace BMW.Rheingold.CoreFramework.OSS
             }
         }
 
-        internal static BMW.Rheingold.CoreFramework.DatabaseProvider.Brand ConvertOSSBrand(BMW.Rheingold.CoreFramework.OSS.Brand brand)
+        internal static BMW.Rheingold.CoreFramework.DatabaseProvider.Brand ConvertOSSBrand(Brand brand)
         {
             switch (brand)
             {
-                case BMW.Rheingold.CoreFramework.OSS.Brand.BMW:
-                case BMW.Rheingold.CoreFramework.OSS.Brand.BMWMotorcycle:
-                case BMW.Rheingold.CoreFramework.OSS.Brand.C1:
+                case Brand.BMW:
+                case Brand.BMWMotorcycle:
+                case Brand.C1:
                     return BMW.Rheingold.CoreFramework.DatabaseProvider.Brand.BMW;
-                case BMW.Rheingold.CoreFramework.OSS.Brand.BMWi:
+                case Brand.BMWi:
                     return BMW.Rheingold.CoreFramework.DatabaseProvider.Brand.BMWi;
-                case BMW.Rheingold.CoreFramework.OSS.Brand.Mini:
+                case Brand.Mini:
                     return BMW.Rheingold.CoreFramework.DatabaseProvider.Brand.Mini;
-                case BMW.Rheingold.CoreFramework.OSS.Brand.RollsRoyce:
+                case Brand.RollsRoyce:
                     return BMW.Rheingold.CoreFramework.DatabaseProvider.Brand.RollsRoyce;
                 default:
                     throw new ArgumentException(string.Format(CultureInfo.InvariantCulture, "not supported OSS brand type found: {0}", brand));
@@ -76,35 +76,39 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 brand = brand.Replace("BMW_I", "BMWi");
             }
+
             if (brand.Contains("ROLLS_ROYCE"))
             {
                 brand = brand.Replace("ROLLS_ROYCE", "RollsRoyce");
             }
-            BMW.Rheingold.CoreFramework.OSS.Brand result;
-            return ConvertOSSBrand(Enum.TryParse<BMW.Rheingold.CoreFramework.OSS.Brand>(brand, ignoreCase: true, out result) ? result : BMW.Rheingold.CoreFramework.OSS.Brand.BMW);
+
+            Brand result;
+            return ConvertOSSBrand(Enum.TryParse<Brand>(brand, ignoreCase: true, out result) ? result : Brand.BMW);
         }
 
-        internal static BMW.Rheingold.CoreFramework.DatabaseProvider.BusinessLine ConvertOSSBusinessLine(BMW.Rheingold.CoreFramework.OSS.BusinessLine businessLine)
+        internal static BMW.Rheingold.CoreFramework.DatabaseProvider.BusinessLine ConvertOSSBusinessLine(BusinessLine businessLine)
         {
-            if (businessLine == BMW.Rheingold.CoreFramework.OSS.BusinessLine.Service)
+            if (businessLine == BusinessLine.Service)
             {
                 return BMW.Rheingold.CoreFramework.DatabaseProvider.BusinessLine.Service;
             }
+
             return BMW.Rheingold.CoreFramework.DatabaseProvider.BusinessLine.VehicleSales;
         }
 
         internal static BMW.Rheingold.CoreFramework.DatabaseProvider.Product ConvertOSSProduct(string product)
         {
-            BMW.Rheingold.CoreFramework.OSS.Product result;
-            return ConvertOSSProduct((!Enum.TryParse<BMW.Rheingold.CoreFramework.OSS.Product>(product, ignoreCase: true, out result)) ? BMW.Rheingold.CoreFramework.OSS.Product.Vehicle : result);
+            Product result;
+            return ConvertOSSProduct((!Enum.TryParse<Product>(product, ignoreCase: true, out result)) ? Product.Vehicle : result);
         }
 
-        internal static BMW.Rheingold.CoreFramework.DatabaseProvider.Product ConvertOSSProduct(BMW.Rheingold.CoreFramework.OSS.Product product)
+        internal static BMW.Rheingold.CoreFramework.DatabaseProvider.Product ConvertOSSProduct(Product product)
         {
-            if (product == BMW.Rheingold.CoreFramework.OSS.Product.Vehicle)
+            if (product == Product.Vehicle)
             {
                 return BMW.Rheingold.CoreFramework.DatabaseProvider.Product.Vehicle;
             }
+
             return BMW.Rheingold.CoreFramework.DatabaseProvider.Product.Motorcycle;
         }
 
@@ -114,12 +118,14 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return;
             }
+
             lock (_syncObj)
             {
                 if (portalParameters != null)
                 {
                     return;
                 }
+
                 try
                 {
                     string ossParamFile = ConfigSettings.OssParamFile;
@@ -136,6 +142,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                     {
                         Log.Info(Log.CurrentMethod(), "Config is not IstaIcsParameters, fallback to old version");
                     }
+
                     using (XmlTextReader xmlReader2 = new XmlTextReader(ossParamFile))
                     {
                         portalParameters = (Ista3Parameters)new XmlSerializer(typeof(Ista3Parameters)).Deserialize(xmlReader2);

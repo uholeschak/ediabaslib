@@ -15,22 +15,16 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
     internal sealed class ProgrammingApiWorker
     {
         private const string ConfigFileName = "ProxyConfig.xml";
-
         private ProgrammingApiWorkerConfig _config;
-
         private string _cachedToken;
-
         private DateTime _tokenExpiresAt = DateTime.MinValue;
-
-        private readonly object _tokenLock = new object();
-
-        private static readonly Lazy<ProgrammingApiWorker> _instance = new Lazy<ProgrammingApiWorker>(delegate
+        private readonly object _tokenLock = new object ();
+        private static readonly Lazy<ProgrammingApiWorker> _instance = new Lazy<ProgrammingApiWorker>(() =>
         {
             ProgrammingApiWorker programmingApiWorker = new ProgrammingApiWorker();
             programmingApiWorker.Initialize();
             return programmingApiWorker;
         });
-
         public static ProgrammingApiWorker Instance => _instance.Value;
 
         public static bool IsProxyEnabled
@@ -41,6 +35,7 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
                 {
                     return ConfigSettings.IsOpapiTrcProxyEnabled;
                 }
+
                 return false;
             }
         }
@@ -55,6 +50,7 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
             {
                 return _config.AllowedServiceTypes.Any((ProxyServiceTypeConfig s) => s.BackendServiceType == serviceType && !string.IsNullOrEmpty(s.Endpoint));
             }
+
             return false;
         }
 
@@ -66,6 +62,7 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
                 Log.Info("ProgrammingApiWorker.Initialize()", "No proxy config found at '{0}'. Standard routing will be used.", text);
                 return;
             }
+
             try
             {
                 XmlSerializer xmlSerializer = new XmlSerializer(typeof(ProgrammingApiWorkerConfig));
@@ -73,6 +70,7 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
                 {
                     _config = (ProgrammingApiWorkerConfig)xmlSerializer.Deserialize(textReader);
                 }
+
                 Log.Info("ProgrammingApiWorker.Initialize()", "Proxy config loaded. ProxyBaseUrl='{0}', AllowedServiceTypes=[{1}].", _config?.ProxyBaseUrl, string.Join(", ", _config?.AllowedServiceTypes?.Select((ProxyServiceTypeConfig s) => $"{s.BackendServiceType}:{s.Endpoint}") ?? Enumerable.Empty<string>()));
             }
             catch (Exception exception)
@@ -87,7 +85,10 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
             ProxyServiceTypeConfig proxyServiceTypeConfig = _config.AllowedServiceTypes.First((ProxyServiceTypeConfig s) => s.BackendServiceType == serviceType);
             string text = _config.ProxyBaseUrl.TrimEnd('/') + proxyServiceTypeConfig.Endpoint;
             Log.Info("ProgrammingApiWorker.GetNetworkCredentialsAndUrls()", "Routing {0} through proxy. Url='{1}'.", serviceType, text);
-            urls = new string[1] { text };
+            urls = new string[1]
+            {
+                text
+            };
         }
 
         private string GetToken()
@@ -98,11 +99,13 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
                 {
                     return _cachedToken;
                 }
+
                 if (_config?.Auth == null || string.IsNullOrEmpty(_config.Auth.TokenEndpoint))
                 {
                     Log.Info("ProgrammingApiWorker.GetToken()", "No auth config present, skipping token acquisition.");
                     return null;
                 }
+
                 try
                 {
                     HttpWebRequest httpWebRequest = WebRequest.CreateHttp(_config.Auth.TokenEndpoint);
@@ -114,6 +117,7 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
                     {
                         stream.Write(bytes, 0, bytes.Length);
                     }
+
                     using (HttpWebResponse httpWebResponse = (HttpWebResponse)httpWebRequest.GetResponse())
                     {
                         using (StreamReader streamReader = new StreamReader(httpWebResponse.GetResponseStream()))
@@ -141,6 +145,7 @@ namespace BMW.Rheingold.InfoProvider.ProgrammingApi
             {
                 request.Headers[item.Key] = item.Value;
             }
+
             request.Headers["X-Correlation-ID"] = InfoProvider.IstaCaseId;
             string token = GetToken();
             if (!string.IsNullOrEmpty(token))

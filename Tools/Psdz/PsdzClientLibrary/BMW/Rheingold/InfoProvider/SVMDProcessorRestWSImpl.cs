@@ -15,13 +15,10 @@ namespace BMW.Rheingold.InfoProvider
     public class SVMDProcessorRestWSImpl : WebcallProcessor<SVMDProcessorRestWSImpl>
     {
         private readonly string versionStr = "05.00";
-
         private const string MasterData = "psdh";
-
-        public SVMDProcessorRestWSImpl(IBackendCallsWatchDog watchDog)
-            : base(watchDog, 0)
+        public SVMDProcessorRestWSImpl(IBackendCallsWatchDog watchDog) : base(watchDog, 0)
         {
-            base.RefVersion = versionStr;
+            RefVersion = versionStr;
         }
 
         public SVMDResponse<vehicleEmission> RequestSVMDVehicleEmission(string vin17, string url, NetworkCredential networkCredentials)

@@ -8,7 +8,7 @@ namespace BMW.Rheingold.InfoProvider.Utility
     {
         public static string Messages(this Exception ex)
         {
-            return string.Join("\n-------------------------\n", MessageList(ex));
+            return string.Join("\n-------------------------\n", ex.MessageList());
         }
 
         private static IEnumerable<string> MessageList(this Exception ex)
@@ -17,6 +17,7 @@ namespace BMW.Rheingold.InfoProvider.Utility
             {
                 yield break;
             }
+
             yield return ex.Message;
             IEnumerable<Exception> enumerable = Enumerable.Empty<Exception>();
             if (ex is AggregateException && (ex as AggregateException).InnerExceptions.Any())
@@ -25,11 +26,15 @@ namespace BMW.Rheingold.InfoProvider.Utility
             }
             else if (ex.InnerException != null)
             {
-                enumerable = new Exception[1] { ex.InnerException };
+                enumerable = new Exception[1]
+                {
+                    ex.InnerException
+                };
             }
+
             foreach (Exception item in enumerable)
             {
-                foreach (string item2 in MessageList(item))
+                foreach (string item2 in item.MessageList())
                 {
                     yield return item2;
                 }

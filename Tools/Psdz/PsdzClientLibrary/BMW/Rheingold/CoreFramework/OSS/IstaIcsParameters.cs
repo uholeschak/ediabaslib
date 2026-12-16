@@ -17,47 +17,26 @@ namespace BMW.Rheingold.CoreFramework.OSS
     public class IstaIcsParameters : IIstaPortalParameters, IMutableIstaPortalParameters, INotifyPropertyChanged
     {
         private string tricCentralServer;
-
         private string aprilUrl;
-
         private string dataServer;
-
         private string logisticBaseVersion;
-
         private string language;
-
         private string portal;
-
         private string istaedge;
-
         private string sermiUrl;
-
         private string ecuValidationUrl;
-
         private string sec4Diag;
-
         private string aprilUrlCloud;
-
         private string tricCentralServerCloud;
-
         private string sessionIdField;
-
         private string environmentField;
-
         private string environmentUrlField;
-
         private string environmentUrlCloudField;
-
         private string certificateField;
-
         private string userIdField;
-
         private string organizationIdField;
-
         private string jWTField;
-
         private propertyType[] propertiesField;
-
         public string TricCentralServer
         {
             get
@@ -66,6 +45,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return tricCentralServer;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "TricCentralServer")
@@ -74,8 +54,10 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return tricCentralServer;
             }
+
             set
             {
                 tricCentralServer = value;
@@ -90,6 +72,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return aprilUrl;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "AprilUrl")
@@ -98,6 +81,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return aprilUrl;
             }
         }
@@ -110,6 +94,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return dataServer;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "DataServer")
@@ -118,6 +103,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return dataServer;
             }
         }
@@ -130,6 +116,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return logisticBaseVersion;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "LogisticBaseVersion")
@@ -138,6 +125,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return logisticBaseVersion;
             }
         }
@@ -150,6 +138,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return language;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "Language")
@@ -158,6 +147,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return language;
             }
         }
@@ -170,6 +160,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return portal;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "Portal")
@@ -178,6 +169,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return portal;
             }
         }
@@ -190,6 +182,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return istaedge;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "istaedge")
@@ -198,6 +191,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return istaedge;
             }
         }
@@ -210,6 +204,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return sermiUrl;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "SERMIUrl")
@@ -218,6 +213,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return sermiUrl;
             }
         }
@@ -230,6 +226,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return sec4Diag;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "Sec4Diag")
@@ -238,6 +235,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return sec4Diag;
             }
         }
@@ -250,6 +248,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return ecuValidationUrl;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "ECUValidationUrl")
@@ -258,6 +257,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return ecuValidationUrl;
             }
         }
@@ -272,6 +272,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return aprilUrlCloud;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "AprilUrlCloud")
@@ -280,6 +281,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return aprilUrlCloud;
             }
         }
@@ -292,6 +294,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 {
                     return tricCentralServerCloud;
                 }
+
                 for (int i = 0; i < properties.Length; i++)
                 {
                     if (properties[i].key == "TricCentralServerCloud")
@@ -300,8 +303,10 @@ namespace BMW.Rheingold.CoreFramework.OSS
                         break;
                     }
                 }
+
                 return tricCentralServerCloud;
             }
+
             set
             {
                 tricCentralServerCloud = value;
@@ -315,6 +320,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return sessionIdField;
             }
+
             set
             {
                 sessionIdField = value;
@@ -329,6 +335,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return environmentField;
             }
+
             set
             {
                 environmentField = value;
@@ -343,6 +350,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return environmentUrlField;
             }
+
             set
             {
                 environmentUrlField = value;
@@ -357,6 +365,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return environmentUrlCloudField;
             }
+
             set
             {
                 environmentUrlCloudField = value;
@@ -371,6 +380,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return certificateField;
             }
+
             set
             {
                 certificateField = value;
@@ -385,6 +395,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return userIdField;
             }
+
             set
             {
                 userIdField = value;
@@ -399,6 +410,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return organizationIdField;
             }
+
             set
             {
                 organizationIdField = value;
@@ -413,6 +425,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return jWTField;
             }
+
             set
             {
                 jWTField = value;
@@ -427,6 +440,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
             {
                 return propertiesField;
             }
+
             set
             {
                 propertiesField = value;
@@ -435,7 +449,6 @@ namespace BMW.Rheingold.CoreFramework.OSS
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public override string ToString()
         {
             StringBuilder stringBuilder = new StringBuilder();
@@ -463,6 +476,7 @@ namespace BMW.Rheingold.CoreFramework.OSS
                 stringBuilder.AppendLine();
                 return stringBuilder.ToString();
             }
+
             for (int i = 0; i < properties.Length; i++)
             {
                 if (!(properties[i].key == "FastaUrl"))
@@ -471,13 +485,13 @@ namespace BMW.Rheingold.CoreFramework.OSS
                     stringBuilder.AppendLine();
                 }
             }
+
             return stringBuilder.ToString();
         }
 
         protected void RaisePropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
-

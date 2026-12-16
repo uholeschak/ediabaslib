@@ -15,7 +15,6 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
     internal class KAIRestWS : InfoProvider, IWebcallSpy
     {
         private const string DateFormat = "dd-MM-yyyy";
-
         public SendServiceEntryResponse SendMaintenanceEntry(string buNo, SendServiceEntryRequest serviceEntryRequest)
         {
             HttpWebRequest webRequest = PostKAIHttpWebRequest(BackendServiceType.KAISendMaintenanceEntry, "POST", buNo, serviceEntryRequest);
@@ -40,7 +39,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
             {
                 using (HttpWebResponse httpWebResponse = webRequest.GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     using (Stream stream = httpWebResponse.GetResponseStream())
                     {
@@ -48,8 +47,8 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                         {
                             using (StreamReader streamReader = new StreamReader(stream, Encoding.UTF8))
                             {
-                                base.Response = streamReader.ReadToEnd();
-                                using (StringReader reader = new StringReader(base.Response))
+                                Response = streamReader.ReadToEnd();
+                                using (StringReader reader = new StringReader(Response))
                                 {
                                     return (GetVehicleServiceForecastResponse)new JsonSerializer
                                     {
@@ -58,6 +57,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                                 }
                             }
                         }
+
                         string msg = "Stream that is used to read the body of the response from the server is null";
                         Log.Warning(methodName, msg);
                         return null;
@@ -74,13 +74,15 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                         {
                             using (StreamReader streamReader2 = new StreamReader(stream2, Encoding.UTF8))
                             {
-                                base.Response = streamReader2.ReadToEnd();
-                                Log.Error(methodName, base.Response);
+                                Response = streamReader2.ReadToEnd();
+                                Log.Error(methodName, Response);
                             }
                         }
                     }
+
                     return null;
                 }
+
                 throw;
             }
             catch (Exception exception)
@@ -96,7 +98,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
             {
                 using (HttpWebResponse httpWebResponse = webRequest.GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     using (Stream stream = httpWebResponse.GetResponseStream())
                     {
@@ -104,8 +106,8 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                         {
                             using (StreamReader streamReader = new StreamReader(stream, Encoding.UTF8))
                             {
-                                base.Response = streamReader.ReadToEnd();
-                                using (StringReader reader = new StringReader(base.Response))
+                                Response = streamReader.ReadToEnd();
+                                using (StringReader reader = new StringReader(Response))
                                 {
                                     return (GetHistoryVehicleLP2Response)new JsonSerializer
                                     {
@@ -114,6 +116,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                                 }
                             }
                         }
+
                         string msg = "Stream that is used to read the body of the response from the server is null";
                         Log.Warning(Log.CurrentMethod(), msg);
                         return null;
@@ -130,13 +133,15 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                         {
                             using (StreamReader streamReader2 = new StreamReader(stream2, Encoding.UTF8))
                             {
-                                base.Response = streamReader2.ReadToEnd();
-                                Log.Error(methodName, base.Response);
+                                Response = streamReader2.ReadToEnd();
+                                Log.Error(methodName, Response);
                             }
                         }
                     }
+
                     return null;
                 }
+
                 throw;
             }
             catch (Exception exception)
@@ -152,7 +157,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
             {
                 using (HttpWebResponse httpWebResponse = webRequest.GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     using (Stream stream = httpWebResponse.GetResponseStream())
                     {
@@ -160,8 +165,8 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                         {
                             using (StreamReader streamReader = new StreamReader(stream, Encoding.UTF8))
                             {
-                                base.Response = streamReader.ReadToEnd();
-                                using (StringReader reader = new StringReader(base.Response))
+                                Response = streamReader.ReadToEnd();
+                                using (StringReader reader = new StringReader(Response))
                                 {
                                     return (SendServiceEntryResponse)new JsonSerializer
                                     {
@@ -170,6 +175,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                                 }
                             }
                         }
+
                         string msg = "Stream that is used to read the body of the response from the server is null";
                         Log.Warning(Log.CurrentMethod(), msg);
                         return null;
@@ -187,9 +193,9 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                         {
                             using (StreamReader streamReader2 = new StreamReader(stream2, Encoding.UTF8))
                             {
-                                base.Response = streamReader2.ReadToEnd();
-                                Log.Error(methodName, base.Response);
-                                using (StringReader reader2 = new StringReader(base.Response))
+                                Response = streamReader2.ReadToEnd();
+                                Log.Error(methodName, Response);
+                                using (StringReader reader2 = new StringReader(Response))
                                 {
                                     JsonSerializer jsonSerializer = new JsonSerializer
                                     {
@@ -202,40 +208,47 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
                                         case HttpStatusCode.Forbidden:
                                         case HttpStatusCode.NotFound:
                                         case HttpStatusCode.InternalServerError:
+                                        {
+                                            ErrorsResponse errorsResponse = (ErrorsResponse)jsonSerializer.Deserialize(reader2, typeof(ErrorsResponse));
+                                            return new SendServiceEntryResponse
                                             {
-                                                ErrorsResponse errorsResponse = (ErrorsResponse)jsonSerializer.Deserialize(reader2, typeof(ErrorsResponse));
-                                                return new SendServiceEntryResponse
-                                                {
-                                                    Errors = errorsResponse.Errors
-                                                };
-                                            }
+                                                Errors = errorsResponse.Errors
+                                            };
+                                        }
+
                                         case HttpStatusCode.Conflict:
+                                        {
+                                            ErrorDto item = (ErrorDto)jsonSerializer.Deserialize(reader2, typeof(ErrorDto));
+                                            return new SendServiceEntryResponse
                                             {
-                                                ErrorDto item = (ErrorDto)jsonSerializer.Deserialize(reader2, typeof(ErrorDto));
-                                                return new SendServiceEntryResponse
+                                                Errors = new List<ErrorDto>
                                                 {
-                                                    Errors = new List<ErrorDto> { item }
-                                                };
-                                            }
+                                                    item
+                                                }
+                                            };
+                                        }
+
                                         default:
                                             return new SendServiceEntryResponse
                                             {
                                                 Errors = new List<ErrorDto>
-                                        {
-                                            new ErrorDto
-                                            {
-                                                ErrorCode = httpWebResponse2.StatusCode.ToString(),
-                                                Message = "Unknown error"
-                                            }
-                                        }
+                                                {
+                                                    new ErrorDto
+                                                    {
+                                                        ErrorCode = httpWebResponse2.StatusCode.ToString(),
+                                                        Message = "Unknown error"
+                                                    }
+                                                }
                                             };
                                     }
                                 }
                             }
                         }
                     }
+
                     return null;
                 }
+
                 throw;
             }
             catch (Exception exception)
@@ -247,7 +260,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
 
         private HttpWebRequest GetKAIHttpWebRequest(BackendServiceType backendServiceType, string httpMethod, string buNo)
         {
-            HttpWebRequest obj = GetWebRequest(new Uri(base.Url), backendServiceType) as HttpWebRequest;
+            HttpWebRequest obj = GetWebRequest(new Uri(Url), backendServiceType) as HttpWebRequest;
             obj.Method = httpMethod;
             obj.Headers.Add("Auth-Buno", buNo);
             return obj;
@@ -255,7 +268,7 @@ namespace BMW.Rheingold.InfoProvider.KAI.Services
 
         private HttpWebRequest PostKAIHttpWebRequest(BackendServiceType backendServiceType, string httpMethod, string buNo, SendServiceEntryRequest serviceEntryRequest)
         {
-            HttpWebRequest obj = GetWebRequest(new Uri(base.Url), backendServiceType) as HttpWebRequest;
+            HttpWebRequest obj = GetWebRequest(new Uri(Url), backendServiceType) as HttpWebRequest;
             obj.Headers.Add("Auth-Buno", buNo);
             obj.ContentType = "application/json; charset=utf-8";
             obj.Method = httpMethod;

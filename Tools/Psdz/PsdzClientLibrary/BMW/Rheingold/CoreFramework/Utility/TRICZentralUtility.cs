@@ -11,7 +11,6 @@ namespace BMW.Rheingold.CoreFramework.Utility
     public class TRICZentralUtility
     {
         private const string ProductionUrlPart = "prod";
-
         public static bool IsILeanAndTricZenctralActive
         {
             get
@@ -28,6 +27,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                 {
                     Log.WarningException("TricZenctralUtility.IsILeanAndTricZenctralActive.Get()", exception);
                 }
+
                 return result;
             }
         }
@@ -37,7 +37,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             get
             {
                 bool flag = ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForFBM") || ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForAllServices");
-                return IsILeanAndTricZenctralActive && flag;
+                return IsILeanAndTricZenctralActive & flag;
             }
         }
 
@@ -46,7 +46,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             get
             {
                 bool flag = ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForNOP") || ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForAllServices");
-                return IsILeanAndTricZenctralActive && flag;
+                return IsILeanAndTricZenctralActive & flag;
             }
         }
 
@@ -55,7 +55,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             get
             {
                 bool flag = ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForVPS") || ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForAllServices");
-                return IsILeanAndTricZenctralActive && flag;
+                return IsILeanAndTricZenctralActive & flag;
             }
         }
 
@@ -64,7 +64,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             get
             {
                 bool flag = ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForSWT") || ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForAllServices");
-                return IsILeanAndTricZenctralActive && flag;
+                return IsILeanAndTricZenctralActive & flag;
             }
         }
 
@@ -73,7 +73,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             get
             {
                 bool flag = ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForSWTV3") || ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForAllServices");
-                return IsILeanAndTricZenctralActive && flag;
+                return IsILeanAndTricZenctralActive & flag;
             }
         }
 
@@ -82,7 +82,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             get
             {
                 bool flag = ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForServiceHistory") || ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForAllServices");
-                return IsILeanAndTricZenctralActive && flag;
+                return IsILeanAndTricZenctralActive & flag;
             }
         }
 
@@ -91,7 +91,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             get
             {
                 bool flag = ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForTechnicalCampaigns") || ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.UseTricZenctralForAllServices");
-                return IsILeanAndTricZenctralActive && flag;
+                return IsILeanAndTricZenctralActive & flag;
             }
         }
 
@@ -116,6 +116,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                                 {
                                     text = ((!ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.ReplaceInUriIlzWithTrz", defaultValue: true)) ? text.Insert(0, "https://ilz-device-") : text.Insert(0, "https://trz-device-"));
                                 }
+
                                 Log.Warning("GetTricCentralUrl", "The url from ics was empty so the old url is taken -->" + text);
                             }
                         }
@@ -125,6 +126,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                 {
                     Log.WarningException("TricZenctralUtility.ServerAddressServices.Get()", exception);
                 }
+
                 return text;
             }
         }
@@ -148,6 +150,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                                 {
                                     text = ((!ConfigSettings.getConfigStringAsBoolean("BMW.Rheingold.CoreFramework.ReplaceInUriIlzWithTrz", defaultValue: true)) ? text.Insert(0, "https://ilz-device-") : text.Insert(0, "https://trz-device-"));
                                 }
+
                                 Log.Warning("GetTricBitsUploadUrl", "The url from ics was empty so the old url is taken -->" + text);
                             }
                         }
@@ -157,6 +160,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                 {
                     Log.WarningException("GetTricBitsUploadUrl.ServerAddressServices.Get()", exception);
                 }
+
                 return text;
             }
         }
@@ -169,6 +173,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                 {
                     return true;
                 }
+
                 return !ConfigSettings.IsQaEnvironment();
             }
         }
@@ -189,17 +194,27 @@ namespace BMW.Rheingold.CoreFramework.Utility
                             if (string.IsNullOrEmpty(text))
                             {
                                 string environmentUrl = istaIcsServiceClient.GetEnvironmentUrl();
-                                text = (environmentUrl.Contains("prod") ? string.Format(CultureInfo.InvariantCulture, format, "prod") : ((!environmentUrl.Contains("qa")) ? string.Format(CultureInfo.InvariantCulture, format, "int") : string.Format(CultureInfo.InvariantCulture, format, "qa")));
+                                if (environmentUrl.Contains("prod"))
+                                {
+                                    text = string.Format(CultureInfo.InvariantCulture, format, "prod");
+                                }
+                                else
+                                {
+                                    text = ((!environmentUrl.Contains("qa")) ? string.Format(CultureInfo.InvariantCulture, format, "int") : string.Format(CultureInfo.InvariantCulture, format, "qa"));
+                                }
+
                                 Log.Warning("GetIVDServerUrl", "The url from ics was empty so the old url is taken -->" + text);
                             }
                         }
                     }
+
                     Log.Info("TRICZentralUtility.ServerAddressIVD.Get()", "Url for IVD: {0}", text);
                 }
                 catch (Exception exception)
                 {
                     Log.WarningException("TricZenctralUtility.ServerAddressServices.Get()", exception);
                 }
+
                 return text;
             }
         }
@@ -225,6 +240,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                     Log.WarningException("TricZenctralUtility.NetworkCredentials.Get()", exception);
                     throw;
                 }
+
                 return result;
             }
         }
@@ -235,6 +251,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
             {
                 return (IndustrialCustomerManager.Instance.Worker as IToyotaWorker).GetAuthorizationHttpHeader();
             }
+
             string result = null;
             try
             {
@@ -255,6 +272,7 @@ namespace BMW.Rheingold.CoreFramework.Utility
                 Log.WarningException("TricZenctralUtility.GetTransferCustomHeader()", exception);
                 throw;
             }
+
             return result;
         }
 

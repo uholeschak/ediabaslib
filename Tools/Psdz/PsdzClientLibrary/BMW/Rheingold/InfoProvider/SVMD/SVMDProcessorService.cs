@@ -21,17 +21,11 @@ namespace BMW.Rheingold.InfoProvider.SVMD
     public class SVMDProcessorService : ISVMDProcessorService, ISVMDAccess, IVinValidatorSVMDAccess
     {
         private static Dictionary<string, VehicleEmissionResult> cachedVehicleEmission = new Dictionary<string, VehicleEmissionResult>();
-
         private static Dictionary<string, VehicleBasicVehicleDto> cachedBasicVehicle = new Dictionary<string, VehicleBasicVehicleDto>();
-
         private static Dictionary<string, OrderDataDto> cachedOrderData = new Dictionary<string, OrderDataDto>();
-
         private readonly SVMDMapper svmdMapper = new SVMDMapper();
-
         private readonly Vin7ResolverMapper vin7ResolverMapper = new Vin7ResolverMapper();
-
         private readonly ISVMDProcessorImpl svmdProcessorImpl;
-
         public SVMDProcessorService(ISVMDProcessorImpl svmdProcessorImpl)
         {
             this.svmdProcessorImpl = svmdProcessorImpl;
@@ -54,12 +48,14 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                         }
                     }
                 }
+
                 return value;
             }
             catch (Exception ex)
             {
                 Log.Error(Log.CurrentMethod(), "Failed to retrive data from DOM\\MIDA.", ex);
             }
+
             return null;
         }
 
@@ -80,12 +76,14 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                         }
                     }
                 }
+
                 return value;
             }
             catch (Exception ex)
             {
                 Log.Error(Log.CurrentMethod(), "Failed to retrive data from DOM\\MIDA.", ex);
             }
+
             return null;
         }
 
@@ -112,6 +110,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                     {
                         return null;
                     }
+
                     if (sVMDResponse.HasError)
                     {
                         SvmdError error = sVMDResponse.Error;
@@ -127,6 +126,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                             }
                         };
                     }
+
                     VehicleEmissionResult vehicleEmissionResult = new VehicleEmissionResult
                     {
                         dto = svmdMapper.MapVehicleEmissionBackendResponse(sVMDResponse.Data).Data,
@@ -139,6 +139,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                     cachedVehicleEmission.Add(vin, vehicleEmissionResult);
                     return vehicleEmissionResult;
                 }
+
                 return value;
             }
             catch (Exception ex)
@@ -171,6 +172,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 backendData.Status = BackendStatus.Error;
             }
+
             return backendData;
         }
 
@@ -187,6 +189,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 backendData.Status = BackendStatus.Error;
             }
+
             return backendData;
         }
 
@@ -203,6 +206,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 backendData.Status = BackendStatus.Error;
             }
+
             return backendData;
         }
 
@@ -223,6 +227,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                     backendData.Status = BackendStatus.Error;
                     break;
             }
+
             return backendData;
         }
     }

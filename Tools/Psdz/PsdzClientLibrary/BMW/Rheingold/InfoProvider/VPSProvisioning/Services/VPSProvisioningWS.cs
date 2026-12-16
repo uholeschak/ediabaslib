@@ -16,18 +16,18 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
         public IBoolResultObject<string> HttpGetRequest(string vin)
         {
             string method = Log.CurrentMethod();
-            base.Response = string.Empty;
+            Response = string.Empty;
             IBoolResultObject<string> result = new BoolResultObject<string>();
             try
             {
-                HttpWebRequest httpWebRequest = GetWebRequest(new Uri(base.Url), BackendServiceType.VPSProvisioning) as HttpWebRequest;
+                HttpWebRequest httpWebRequest = GetWebRequest(new Uri(Url), BackendServiceType.VPSProvisioning) as HttpWebRequest;
                 httpWebRequest.Method = "GET";
                 SetHeaders(httpWebRequest, vin);
                 httpWebRequest.ContentLength = 0L;
                 httpWebRequest.ContentType = "application/json";
                 using (HttpWebResponse httpWebResponse = httpWebRequest.GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     if (httpWebResponse.StatusCode == HttpStatusCode.OK)
                     {
@@ -37,11 +37,11 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                             {
                                 using (StreamReader streamReader = new StreamReader(stream, Encoding.UTF8))
                                 {
-                                    base.Response = streamReader.ReadToEnd();
-                                    Log.Info(method, "resultStr: {0}", base.Response);
+                                    Response = streamReader.ReadToEnd();
+                                    Log.Info(method, "resultStr: {0}", Response);
                                     try
                                     {
-                                        VPSResponse vPSResponse = JsonConvert.DeserializeObject<VPSResponse>(base.Response);
+                                        VPSResponse vPSResponse = JsonConvert.DeserializeObject<VPSResponse>(Response);
                                         if (!string.IsNullOrEmpty(vPSResponse.tarball))
                                         {
                                             string tarball = vPSResponse.tarball;
@@ -52,7 +52,7 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                                             File.WriteAllText(tempFolder, tarball);
                                             result = new BoolResultObject<string>(BoolResultObject.SuccessResult, tempFolder)
                                             {
-                                                StatusCode = (int)base.StatusCode.Value
+                                                StatusCode = (int)StatusCode.Value
                                             };
                                         }
                                     }
@@ -73,7 +73,7 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                         Log.Info(method, "StatusCode: {0}", httpWebResponse.StatusCode);
                         result = new BoolResultObject<string>
                         {
-                            StatusCode = (int)base.StatusCode.Value,
+                            StatusCode = (int)StatusCode.Value,
                             ErrorCode = httpWebResponse.StatusCode.ToString(),
                             ErrorMessage = httpWebResponse.StatusDescription
                         };
@@ -92,23 +92,25 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                         ErrorMessage = httpWebResponse2.StatusDescription
                     };
                 }
+
                 Log.Warning(Log.CurrentMethod(), $"Response is not OK, status code: {httpWebResponse2.StatusCode}");
             }
             catch (Exception ex3)
             {
                 Log.Error(Log.CurrentMethod(), ex3.Message);
             }
+
             return result;
         }
 
         public IBoolResultObject<string> HttpPostRequest(string vehicleData, string vin)
         {
             string method = Log.CurrentMethod();
-            base.Response = string.Empty;
+            Response = string.Empty;
             IBoolResultObject<string> boolResultObject = new BoolResultObject<string>();
             try
             {
-                HttpWebRequest httpWebRequest = GetWebRequest(new Uri(base.Url), BackendServiceType.VPSProvisioning) as HttpWebRequest;
+                HttpWebRequest httpWebRequest = GetWebRequest(new Uri(Url), BackendServiceType.VPSProvisioning) as HttpWebRequest;
                 httpWebRequest.Method = "POST";
                 SetHeaders(httpWebRequest, vin, "PreparationStatus");
                 httpWebRequest.ContentType = "application/json";
@@ -124,6 +126,7 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                     jsonSerializer.Serialize(stringWriter, value);
                     text = stringWriter.ToString();
                 }
+
                 byte[] bytes = Encoding.UTF8.GetBytes(text);
                 httpWebRequest.ContentLength = bytes.Length;
                 using (Stream stream = httpWebRequest.GetRequestStream())
@@ -134,9 +137,10 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                         streamWriter.Flush();
                     }
                 }
+
                 using (HttpWebResponse httpWebResponse = httpWebRequest.GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     using (Stream stream2 = httpWebResponse.GetResponseStream())
                     {
@@ -144,14 +148,14 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                         {
                             using (StreamReader streamReader = new StreamReader(stream2, Encoding.UTF8))
                             {
-                                base.Response = streamReader.ReadToEnd();
-                                Log.Info(method, "resultStr: {0}", base.Response);
+                                Response = streamReader.ReadToEnd();
+                                Log.Info(method, "resultStr: {0}", Response);
                                 try
                                 {
-                                    SessionResponse sessionResponse = JsonConvert.DeserializeObject<SessionResponse>(base.Response);
+                                    SessionResponse sessionResponse = JsonConvert.DeserializeObject<SessionResponse>(Response);
                                     boolResultObject = new BoolResultObject<string>(BoolResultObject.SuccessResult, sessionResponse.SessionId)
                                     {
-                                        StatusCode = (int)base.StatusCode.Value
+                                        StatusCode = (int)StatusCode.Value
                                     };
                                     return boolResultObject;
                                 }
@@ -179,23 +183,25 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                     };
                     boolResultObject.SetValues(result: false, httpWebResponse2.StatusCode.ToString(), httpWebResponse2.StatusDescription);
                 }
+
                 Log.Warning(method, $"Response is not OK, status code: {httpWebResponse2.StatusCode}");
             }
             catch (Exception ex3)
             {
                 Log.Error(method, ex3.Message);
             }
+
             return boolResultObject;
         }
 
         public IBoolResultObject HttpPutRequest(string vehicleFeedbackType, string vehicleData, string vin)
         {
             string method = Log.CurrentMethod();
-            base.Response = string.Empty;
+            Response = string.Empty;
             IBoolResultObject boolResultObject = new BoolResultObject();
             try
             {
-                HttpWebRequest httpWebRequest = GetWebRequest(new Uri(base.Url), BackendServiceType.VPSProvisioning) as HttpWebRequest;
+                HttpWebRequest httpWebRequest = GetWebRequest(new Uri(Url), BackendServiceType.VPSProvisioning) as HttpWebRequest;
                 httpWebRequest.Method = "PUT";
                 SetHeaders(httpWebRequest, vin, vehicleFeedbackType);
                 httpWebRequest.ContentLength = vehicleData.Length;
@@ -203,7 +209,7 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                 PrepareVPSPutPayload(vehicleFeedbackType, vehicleData, httpWebRequest);
                 using (HttpWebResponse httpWebResponse = httpWebRequest.GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     using (Stream stream = httpWebResponse.GetResponseStream())
                     {
@@ -211,14 +217,14 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                         {
                             using (StreamReader streamReader = new StreamReader(stream, Encoding.UTF8))
                             {
-                                base.Response = streamReader.ReadToEnd();
-                                Log.Info(method, "resultStr: {0}", base.Response);
+                                Response = streamReader.ReadToEnd();
+                                Log.Info(method, "resultStr: {0}", Response);
                                 try
                                 {
-                                    string result = JsonConvert.DeserializeObject<string>(base.Response);
+                                    string result = JsonConvert.DeserializeObject<string>(Response);
                                     boolResultObject = new BoolResultObject<string>(BoolResultObject.SuccessResult, result)
                                     {
-                                        StatusCode = (int)base.StatusCode.Value
+                                        StatusCode = (int)StatusCode.Value
                                     };
                                     return boolResultObject;
                                 }
@@ -248,14 +254,17 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                         };
                         boolResultObject.SetValues(result: false, httpWebResponse2.StatusCode.ToString(), httpWebResponse2.StatusDescription);
                     }
+
                     Log.Warning(method, $"Response is not OK, status code: {httpWebResponse2.StatusCode}");
                 }
+
                 Log.Warning(method, "Response from Backend was not faulty: {0}", ex2.Message);
             }
             catch (Exception ex3)
             {
                 Log.Error(method, ex3.Message);
             }
+
             return boolResultObject;
         }
 
@@ -264,34 +273,37 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
             switch (feedback)
             {
                 case "ABORTED_BY_ISTA":
+                {
+                    VehicleFeedbackAborted payload3 = new VehicleFeedbackAborted
                     {
-                        VehicleFeedbackAborted payload3 = new VehicleFeedbackAborted
-                        {
-                            vehicleFeedbackType = feedback
-                        };
-                        PreparePayload(payload3, request);
-                        break;
-                    }
+                        vehicleFeedbackType = feedback
+                    };
+                    PreparePayload(payload3, request);
+                    break;
+                }
+
                 case "FINISHED":
+                {
+                    VPSFeedbackFinished payload2 = new VPSFeedbackFinished
                     {
-                        VPSFeedbackFinished payload2 = new VPSFeedbackFinished
-                        {
-                            vehicleFeedbackType = feedback,
-                            updateStatus = vehicleData
-                        };
-                        PreparePayload(payload2, request);
-                        break;
-                    }
+                        vehicleFeedbackType = feedback,
+                        updateStatus = vehicleData
+                    };
+                    PreparePayload(payload2, request);
+                    break;
+                }
+
                 case "PREPARATION_FAILED":
+                {
+                    VehicleFeedbackFailed payload = new VehicleFeedbackFailed
                     {
-                        VehicleFeedbackFailed payload = new VehicleFeedbackFailed
-                        {
-                            vehicleFeedbackType = feedback,
-                            preparationStatus = vehicleData
-                        };
-                        PreparePayload(payload, request);
-                        break;
-                    }
+                        vehicleFeedbackType = feedback,
+                        preparationStatus = vehicleData
+                    };
+                    PreparePayload(payload, request);
+                    break;
+                }
+
                 default:
                     Log.Warning("useProperFeedbackStructure", "Feedback is of type {0} which cannot be used for VPS request!", feedback);
                     break;
@@ -308,6 +320,7 @@ namespace BMW.Rheingold.InfoProvider.VPSProvisioning.Services
                 jsonSerializer.Serialize(stringWriter, payload);
                 text = stringWriter.ToString();
             }
+
             byte[] bytes = Encoding.UTF8.GetBytes(text);
             request.ContentLength = bytes.Length;
             using (Stream stream = request.GetRequestStream())

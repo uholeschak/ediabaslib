@@ -6,16 +6,14 @@ using BMW.Rheingold.CoreFramework;
 
 namespace BMW.Rheingold.InfoProvider.SVMD.Interface
 {
+    using vehicleBasic = global::BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.vehicleBasic;
+
     public interface ISVMDProcessorImpl
     {
-        SVMDResponse<BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.vehicleBasic> RequestSVMDVehicleBasic(string vin17);
-
+        SVMDResponse<vehicleBasic> RequestSVMDVehicleBasic(string vin17);
         SVMDResult<vehicleVin7ResolverVehicle[]> RequestVehicleVin7Resolver(string vin7);
-
         RequestState ResolveVIN7ToVIN17(string vin7, ref string vin17, IOperationServices operationServices);
-
         SVMDResponse<OrderData> RequestSVMDOrderData(string vin17);
-
         SVMDResponse<vehicleEmission> RequestVehicleEmission(string vin);
     }
 }

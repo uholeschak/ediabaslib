@@ -11,7 +11,7 @@ namespace BMW.ISPI.IstaServices.Client
     {
         public void CreatePukVehicleCase(PukVehicleCaseData vehicleCase)
         {
-            CallAction(delegate (IIstaPukService channel)
+            CallAction((IIstaPukService channel) =>
             {
                 channel.CreatePukVehicleCase(vehicleCase);
             });
@@ -19,7 +19,7 @@ namespace BMW.ISPI.IstaServices.Client
 
         public void InitPuk(string systemVersion, string url)
         {
-            CallAction(delegate (IIstaPukService channel)
+            CallAction((IIstaPukService channel) =>
             {
                 channel.InitPuk(systemVersion, url);
             });
@@ -52,7 +52,7 @@ namespace BMW.ISPI.IstaServices.Client
 
         public void DownloadPrivateDataFiles(string caseId, string destPath, string fileType)
         {
-            CallAction(delegate (IIstaPukService channel)
+            CallAction((IIstaPukService channel) =>
             {
                 channel.DownloadPrivateDataFiles(caseId, destPath, fileType);
             });
@@ -60,7 +60,7 @@ namespace BMW.ISPI.IstaServices.Client
 
         public void DeleteFilesFromVehicleCase(string caseID, string[] fileNames)
         {
-            CallAction(delegate (IIstaPukService channel)
+            CallAction((IIstaPukService channel) =>
             {
                 channel.DeleteFilesFromVehicleCase(caseID, fileNames);
             });
@@ -88,7 +88,7 @@ namespace BMW.ISPI.IstaServices.Client
 
         public void UpdateMetaData(TransactionMetaData meta)
         {
-            CallAction(delegate (IIstaPukService channel)
+            CallAction((IIstaPukService channel) =>
             {
                 channel.UpdateMetaData(meta);
             });

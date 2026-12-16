@@ -5,8 +5,8 @@ using System.Xml.Serialization;
 namespace BMW.Rheingold.CoreFramework.OSS
 {
     [Serializable]
-    [GeneratedCode("Xsd2Code", "3.4.0.38968")]
-    [XmlType(Namespace = "http://www.bmw.com/ibase/beans/dealerdata")]
+    [GeneratedCode("svcutil", "3.0.4506.2152")]
+    [XmlType(Namespace = "http://integration.service.osb.iap.bmw.com/v1/")]
     public enum Product
     {
         Motorcycle,

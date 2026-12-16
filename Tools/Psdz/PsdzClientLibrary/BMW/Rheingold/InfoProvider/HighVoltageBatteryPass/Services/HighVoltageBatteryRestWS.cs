@@ -20,7 +20,7 @@ namespace BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Services
                 List<HighVoltageBatteryRequest> postRequest = CreateHighVoltageBatteryRequest(vin);
                 using (HttpWebResponse httpWebResponse = BuildWebRequest(postRequest, BackendServiceType.HighVoltageBatteryPass).GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     using (Stream stream = httpWebResponse.GetResponseStream())
                     {
@@ -35,6 +35,7 @@ namespace BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Services
                                 return result;
                             }
                         }
+
                         string msg = "Stream that is used to read the body of the response from the server is null";
                         Log.Warning(Log.CurrentMethod(), msg);
                         return null;
@@ -51,17 +52,19 @@ namespace BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Services
                         {
                             using (StreamReader streamReader2 = new StreamReader(stream2, Encoding.UTF8))
                             {
-                                base.Response = streamReader2.ReadToEnd();
-                                Log.Error(Log.CurrentMethod(), base.Response);
+                                Response = streamReader2.ReadToEnd();
+                                Log.Error(Log.CurrentMethod(), Response);
                             }
                         }
                     }
-                    base.StatusCode = ((HttpWebResponse)ex.Response).StatusCode;
+
+                    StatusCode = ((HttpWebResponse)ex.Response).StatusCode;
                 }
                 else
                 {
                     Log.WarningException(Log.CurrentMethod(), ex);
                 }
+
                 return null;
             }
             catch (Exception exception)
@@ -74,7 +77,7 @@ namespace BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Services
         private HttpWebRequest BuildWebRequest(object postRequest, BackendServiceType backendServiceType)
         {
             string s = JsonConvert.SerializeObject(postRequest, Formatting.Indented);
-            HttpWebRequest httpWebRequest = GetWebRequest(new Uri(base.Url), backendServiceType) as HttpWebRequest;
+            HttpWebRequest httpWebRequest = GetWebRequest(new Uri(Url), backendServiceType) as HttpWebRequest;
             byte[] bytes = Encoding.UTF8.GetBytes(s);
             httpWebRequest.Method = "POST";
             httpWebRequest.ContentType = "application/json; charset=utf-8";
@@ -93,7 +96,13 @@ namespace BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Services
                 new HighVoltageBatteryRequest
                 {
                     Type = "vehicle",
-                    Attributes = new Dictionary<string, bool> { { "Vin", true } },
+                    Attributes = new Dictionary<string, bool>
+                    {
+                        {
+                            "Vin",
+                            true
+                        }
+                    },
                     Children = new List<DvfChild>
                     {
                         new DvfChild
@@ -101,11 +110,26 @@ namespace BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Services
                             Type = "Hvb",
                             Attributes = new Dictionary<string, bool>
                             {
-                                { "HvbUid", true },
-                                { "cellPerformanceId", true },
-                                { "cellPerformanceCrc", true },
-                                { "cellContactSystemId", true },
-                                { "cellContactSystemCrc", true }
+                                {
+                                    "HvbUid",
+                                    true
+                                },
+                                {
+                                    "cellPerformanceId",
+                                    true
+                                },
+                                {
+                                    "cellPerformanceCrc",
+                                    true
+                                },
+                                {
+                                    "cellContactSystemId",
+                                    true
+                                },
+                                {
+                                    "cellContactSystemCrc",
+                                    true
+                                }
                             }
                         }
                     },

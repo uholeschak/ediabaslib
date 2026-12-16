@@ -23,40 +23,24 @@ using BMW.Rheingold.InfoProvider.SVMD;
 using BMW.Rheingold.InfoProvider.WebcallSpy;
 
 namespace BMW.Rheingold.InfoProvider;
-
 [DesignerCategory("")]
 public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
 {
     private static string LogTRCHeadersMethodName;
-
     private static Lazy<bool> _validLicense;
-
     private static Lazy<int> defaultTimeout;
-
     private static int debuglevel;
-
     private static string tricCloudUrl;
-
     private static int chineseMarketTimeout;
-
     private static string defaultUrl;
-
     private static bool expect100Continue;
-
     private static object credLock;
-
     private static List<BackendServiceType> conWoyBackends;
-
     public static readonly List<BackendServiceType> BackendsExcludedFromTRZFallback;
-
     public string Request { get; protected set; }
-
     public string Response { get; protected set; }
-
     public HttpStatusCode? StatusCode { get; protected set; }
-
     public bool HandleExceptions { get; }
-
     public static int DefaultTimeout => defaultTimeout.Value;
 
     public static string DefaultUrl
@@ -65,6 +49,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             return defaultUrl;
         }
+
         set
         {
             defaultUrl = value;
@@ -77,6 +62,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             return debuglevel;
         }
+
         set
         {
             if (debuglevel != value)
@@ -87,15 +73,10 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
     }
 
     public static string Vin17 { get; set; }
-
     public static string MacAddress { get; set; }
-
     public static string EReihe { get; set; }
-
     internal static bool validLicense => _validLicense.Value;
-
     internal static bool Expect100Continue => expect100Continue;
-
     public static string IstaCaseId { get; set; }
 
     static InfoProvider()
@@ -105,7 +86,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         defaultTimeout = new Lazy<int>(SetDefaultTimeoutRegardingOutletCountry);
         chineseMarketTimeout = 20000;
         expect100Continue = true;
-        credLock = new object();
+        credLock = new object ();
         conWoyBackends = new List<BackendServiceType>
         {
             BackendServiceType.ConWoyCharacteristicsByTypeKey,
@@ -157,11 +138,13 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                 (IndustrialCustomerManager.Instance.Worker as IToyotaWorker).GetNetworkCredentialsAndUrls(serviceType.ToString(), out networkCredentials, out urls);
                 return;
             }
+
             if (ProgrammingApiWorker.IsProxyEnabled && ProgrammingApiWorker.Instance.IsConfiguredFor(serviceType))
             {
                 ProgrammingApiWorker.Instance.GetNetworkCredentialsAndUrls(serviceType, out networkCredentials, out urls);
                 return;
             }
+
             networkCredentials = null;
             List<string> list = new List<string>();
             try
@@ -188,8 +171,10 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                                 text3 = istaIcsServiceClient.GetTricCentralUrlForAOS();
                                 text4 = istaIcsServiceClient.GetTricCloudUrlForAOS();
                             }
+
                             text2 = (ConfigSettings.IsAprilDeploymentModeCloud ? text3 : text4);
                         }
+
                         if (serviceType == BackendServiceType.AosSec4Diag)
                         {
                             if (!CanIstaAosConsumeLbps(istaIcsServiceClient))
@@ -201,6 +186,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                                 text2 = istaIcsServiceClient.GetService29UrlForAOS();
                             }
                         }
+
                         if (serviceType == BackendServiceType.AosDocumentXmlData || serviceType == BackendServiceType.AosDocumentStreamData)
                         {
                             if (!CanIstaAosConsumeLbps(istaIcsServiceClient))
@@ -212,10 +198,12 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                                 text2 = istaIcsServiceClient.GetSermiUrlForAOS();
                             }
                         }
+
                         if (serviceType == BackendServiceType.PortalIntegrationGetVersions && ConfigSettings.IsAprilDeploymentModeCloud)
                         {
                             text2 = OSSPortal.PortalParameters.AprilUrlCloud;
                         }
+
                         IBackendServiceUrlFactory service;
                         if (serviceType == BackendServiceType.EDGESpeedlink)
                         {
@@ -244,6 +232,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                         text = service2.Create(serviceType, text2);
                     }
                 }
+
                 if (!string.IsNullOrEmpty(text))
                 {
                     list.Add(text);
@@ -254,10 +243,12 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                 Log.WarningException("InfoProvider.GetNetworkCredentialsAndUrls()", exception);
                 throw;
             }
+
             if (networkCredentials == null || string.IsNullOrEmpty(networkCredentials.UserName) || string.IsNullOrEmpty(networkCredentials.Password))
             {
                 throw new Exception("Failed to retrieve the Credentials");
             }
+
             urls = list.ToArray();
         }
     }
@@ -268,6 +259,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             return;
         }
+
         foreach (string item in response.Headers.AllKeys.Where((string k) => k.StartsWith("x-trc-tracing", StringComparison.InvariantCultureIgnoreCase)))
         {
             Log.Info(LogTRCHeadersMethodName, item + ":" + response.Headers[item]);
@@ -281,10 +273,12 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             result = EdgeOrSmartMaitenanceUrl(serviceType);
         }
+
         if (serviceType == BackendServiceType.Sec4Diag || serviceType == BackendServiceType.Sec4DiagCertReqProfil)
         {
             result = Sec4DiagUrl();
         }
+
         if (!forceUseTRZ && ShouldUseTricCloud(serviceType))
         {
             if (string.IsNullOrEmpty(tricCloudUrl))
@@ -295,6 +289,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                     tricCloudUrl = ChangePortToMtlsIfRequired(serviceType, istaIcsServiceClient);
                 }
             }
+
             if (!string.IsNullOrEmpty(tricCloudUrl))
             {
                 result = tricCloudUrl;
@@ -304,6 +299,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                 Log.Error(Log.CurrentMethod(), "Usage of Tric cloud is configured but no url is set in LBP.");
             }
         }
+
         return result;
     }
 
@@ -323,6 +319,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             return result;
         }
+
         string tricRegionalCloudUrl = ics.GetTricRegionalCloudUrl();
         if (string.IsNullOrEmpty(tricRegionalCloudUrl))
         {
@@ -332,12 +329,14 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             result = tricRegionalCloudUrl;
         }
+
         int? tricRegionalCloudUrlMtlsPort = ics.GetTricRegionalCloudUrlMtlsPort();
         if (!tricRegionalCloudUrlMtlsPort.HasValue || tricRegionalCloudUrlMtlsPort.Value == 0)
         {
             Log.Error(Log.CurrentMethod(), "TricRegionalCloudUrlMtlsPort in ICS is not set.");
             return result;
         }
+
         return new UriBuilder(result)
         {
             Port = tricRegionalCloudUrlMtlsPort.Value
@@ -367,7 +366,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
             BackendServiceType.SCCGetVehicleSession
         };
         flag |= source.Contains(serviceType) && ConfigSettings.GetFeatureEnabledStatus("SccOverTricCloud").IsActive;
-        flag = flag || serviceType == BackendServiceType.HighVoltageBatteryPass;
+        flag |= serviceType == BackendServiceType.HighVoltageBatteryPass;
         flag |= (serviceType == BackendServiceType.SWTV3 || serviceType == BackendServiceType.SWT) && ConfigSettings.GetFeatureEnabledStatus("FscOverTricCloud").IsActive;
         flag |= conWoyBackends.Contains(serviceType);
         flag |= serviceType == BackendServiceType.CalibrationValue && ConfigSettings.GetFeatureEnabledStatus("IpmOverTricCloud").IsActive;
@@ -389,6 +388,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                         Log.Error(Log.CurrentMethod(), "CKF URL is empty.");
                         return string.Empty;
                     }
+
                     return empty;
                 case BackendServiceType.SmartMaintenance:
                     empty = istaIcsServiceClient.GetCKFUrl();
@@ -397,6 +397,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                         Log.Error(Log.CurrentMethod(), "CKF URL is empty.");
                         return string.Empty;
                     }
+
                     return empty;
                 case BackendServiceType.AIR:
                     empty = istaIcsServiceClient.GetAirServiceUrl();
@@ -405,6 +406,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                         Log.Error(Log.CurrentMethod(), "Air Service URL is empty.");
                         return string.Empty;
                     }
+
                     return empty;
                 case BackendServiceType.AIRForkService:
                     empty = istaIcsServiceClient.GetAirForkServiceUrl();
@@ -413,6 +415,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                         Log.Error(Log.CurrentMethod(), "Air Fork Service URL is empty.");
                         return string.Empty;
                     }
+
                     return empty;
                 case BackendServiceType.EDGEObfcm:
                 case BackendServiceType.EDGESpeedlink:
@@ -424,11 +427,13 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                         Log.Error(Log.CurrentMethod(), "ISTA Edge URL is empty.");
                         return string.Empty;
                     }
+
                     return empty;
                 default:
                     return empty;
             }
         }
+
         Log.Error(Log.CurrentMethod(), "ILEAN is not available!");
         return string.Empty;
     }
@@ -446,6 +451,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                 return string.Empty;
             }
         }
+
         return text;
     }
 
@@ -455,16 +461,19 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         if (httpWebRequest != null && validLicense)
         {
             httpWebRequest.Timeout = GetDefaultTimeout(backendService);
-            if (base.PreAuthenticate)
+            if (PreAuthenticate)
             {
                 SetHeaderAuthorization(backendService, httpWebRequest);
             }
+
             if (backendService == BackendServiceType.SecureCoding)
             {
                 AddSecureCodingHeaders(httpWebRequest, uri);
             }
+
             SetHeaderIstaVersion(httpWebRequest);
         }
+
         Log.Info("InfoProvider.GetWebRequest", $"Requested from url {uri} with timeout {httpWebRequest.Timeout}");
         return httpWebRequest;
     }
@@ -489,14 +498,17 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             return "ISTA_AOS";
         }
+
         if (ConfigSettings.IsLightModeActive)
         {
             return "ISTA_RSA";
         }
+
         if (IndustrialCustomerManager.Instance.IsIndustrialCustomerBrand("TOYOTA"))
         {
             return "ISTA_TOYOTA";
         }
+
         return "ISTA_HO";
     }
 
@@ -512,6 +524,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
             ProgrammingApiWorker.Instance.ApplyHeaders(request);
             return;
         }
+
         try
         {
             GetNetworkCredentialsAndUrls(serviceType, out var networkCredentials, out var _);
@@ -519,6 +532,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
             {
                 VerifyLicense();
             }
+
             if (networkCredentials != null && validLicense)
             {
                 byte[] bytes = new UTF8Encoding().GetBytes(networkCredentials.UserName + ":" + networkCredentials.Password);
@@ -530,6 +544,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                     {
                         ServiceLocator.Current.GetService<IFasta2Service>()?.AddServiceCode("LOG09_AccessTokenNotFound_nu_LF ", "Access token could not be retrieved.", LayoutGroup.D);
                     }
+
                     request.Headers["x-ista-oidc-token"] = text;
                     if (ShouldUseTricCloud(serviceType))
                     {
@@ -540,6 +555,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                             request.Headers[item.Key] = item.Value;
                         }
                     }
+
                     if (new BackendServiceType[5]
                     {
                         BackendServiceType.SfaTokenRequest,
@@ -555,6 +571,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                             request.Headers["x-trc-backend-env"] = configString;
                         }
                     }
+
                     if (new BackendServiceType[2]
                     {
                         BackendServiceType.SWT,
@@ -569,12 +586,15 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                         }
                     }
                 }
+
                 if (BMW.Rheingold.CoreFramework.CoreFramework.OSSModeActive)
                 {
                     request.ClientCertificates.Add(CertificateInstaller.GetOssCertificateFromStore());
                 }
+
                 return;
             }
+
             throw new ApplicationException("No network credentials");
         }
         catch (Exception innerException)
@@ -618,13 +638,20 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
             {
                 SetHeaderAuthorization(serviceType, request);
             }
+
             SetHeaderIstaVersion(request);
         }
     }
 
     internal static Dictionary<string, string> GetTrcHeaders()
     {
-        return new Dictionary<string, string> { { "X-Correlation-ID", IstaCaseId } };
+        return new Dictionary<string, string>
+        {
+            {
+                "X-Correlation-ID",
+                IstaCaseId
+            }
+        };
     }
 
     internal static Dictionary<string, string> GetHeaderIstaVersion()
@@ -635,7 +662,10 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                 "X-ISTA-Version",
                 BMW.Rheingold.CoreFramework.CoreFramework.AssemblyVersion.ToString()
             },
-            { "X-ISTA-CaseId", IstaCaseId },
+            {
+                "X-ISTA-CaseId",
+                IstaCaseId
+            },
             {
                 "X-ISTA-Dealer",
                 Dealer.DealerInstance.DealerData.DistributionPartnerNumber
@@ -648,7 +678,10 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
                 "X-ISTA-Country",
                 Dealer.DealerInstance.DealerData.OutletCountry
             },
-            { "X-ISTA-MacAddress", MacAddress }
+            {
+                "X-ISTA-MacAddress",
+                MacAddress
+            }
         };
         if (EReihe != null)
         {
@@ -658,6 +691,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             dictionary.Add("X-ISTA-ModelRange", "N/A");
         }
+
         return dictionary;
     }
 
@@ -682,7 +716,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
     {
         try
         {
-            //[-] BMW.Rheingold.CoreFramework.LicenseManager.VerifyLicense();
+        //[-] BMW.Rheingold.CoreFramework.LicenseManager.VerifyLicense();
         }
         catch (Exception ex)
         {
@@ -697,6 +731,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             return chineseMarketTimeout;
         }
+
         return ConfigSettings.getConfigint("BMW.Rheingold.InfoProvider.Timeout", 10000);
     }
 
@@ -706,6 +741,7 @@ public class InfoProvider : HttpWebClientProtocol, IWebcallSpy
         {
             return icsClient.GetIstaAosConsumesLbpsActivateForAOS();
         }
+
         return false;
     }
 }

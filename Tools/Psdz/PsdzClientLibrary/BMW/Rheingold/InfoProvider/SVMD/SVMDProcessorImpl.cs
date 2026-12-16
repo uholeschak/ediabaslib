@@ -16,16 +16,13 @@ namespace BMW.Rheingold.InfoProvider.SVMD
     public class SVMDProcessorImpl : WebcallProcessor<SVMDProcessorImpl>, ISVMDProcessorImpl
     {
         private typeSchemaRef refSchema = new typeSchemaRef();
-
         private new readonly IBackendCallsWatchDog _watchDog;
-
-        public SVMDProcessorImpl(IBackendCallsWatchDog watchDog)
-            : base(watchDog, 0)
+        public SVMDProcessorImpl(IBackendCallsWatchDog watchDog) : base(watchDog, 0)
         {
             refSchema.refSchema = "igDomService";
             refSchema.version = "05.00";
             _watchDog = watchDog;
-            base.RefVersion = refSchema.version;
+            RefVersion = refSchema.version;
         }
 
         public SVMDResponse<vehicleEmission> RequestVehicleEmission(string vin)
@@ -34,6 +31,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 throw new ArgumentException("The vin [" + vin + "] is not correct, it should be 17 characters long.");
             }
+
             try
             {
                 InfoProvider.GetNetworkCredentialsAndUrls(BackendServiceType.VehicleEmissionService, out var networkCredentials, out var urls);
@@ -57,6 +55,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 Log.WarningException("SVMDProcessorImpl.RequestVehicleEmission()", exception2);
             }
+
             return null;
         }
 
@@ -66,6 +65,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 throw new ArgumentException("The vin [" + vin17 + "] is not correct, it should be 17 characters long.");
             }
+
             try
             {
                 InfoProvider.GetNetworkCredentialsAndUrls(BackendServiceType.VehicleBasic, out var networkCredentials, out var urls);
@@ -86,6 +86,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 Log.WarningException("DOMProcessor.RequestSVMDVehicleBasic()", exception);
             }
+
             return null;
         }
 
@@ -95,6 +96,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 throw new ArgumentException("The vin [" + vin17 + "] is not correct, it should be 17 characters long.");
             }
+
             try
             {
                 return new SVMDProcessorRestWSImpl(_watchDog).RequestSVMDVehicleEmission(vin17, url, networkCredentials);
@@ -112,6 +114,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 throw new ArgumentException("The vin [" + vin17 + "] is not correct, it should be 17 characters long.");
             }
+
             try
             {
                 return new SVMDProcessorRestWSImpl(_watchDog).RequestSVMDVehicleBasic(vin17, url, networkCredentials);
@@ -147,8 +150,10 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                                 {
                                     result = new SVMDResult<vehicleVin7ResolverVehicle[]>(RequestState.UnknownVIN);
                                 }
+
                                 continue;
                             }
+
                             return new SVMDResult<vehicleVin7ResolverVehicle[]>(RequestState.NoConnectionAvailable);
                         }
                         catch (WebException exception)
@@ -167,6 +172,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 Log.WarningException("DOMProcessor.RequestVehicleVin7Resolver()", exception3);
             }
+
             return result;
         }
 
@@ -189,11 +195,13 @@ namespace BMW.Rheingold.InfoProvider.SVMD
                     msg = "Error retrieving data";
                     break;
             }
+
             if (sVMDResult.State != RequestState.Successful)
             {
                 Log.Warning(Log.CurrentMethod(), msg);
                 operationServices.InteractionService.RegisterMessage(FormatedData.Localize("#Error"), FormatedData.Localize("#DOMError"));
             }
+
             return sVMDResult.State;
         }
 
@@ -203,6 +211,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 throw new ArgumentException("The vin [" + vin17 + "] is not correct, it should be 17 characters long.");
             }
+
             try
             {
                 InfoProvider.GetNetworkCredentialsAndUrls(BackendServiceType.OrderData, out var networkCredentials, out var urls);
@@ -230,6 +239,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 Log.WarningException(Log.CurrentMethod(), exception2);
             }
+
             return null;
         }
 
@@ -238,9 +248,10 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             vehicleVin7ResolverVehicle[] result = vinResolverResponse.Result;
             if (result.Length > 1)
             {
-                //[-] InteractionLongVinSelectionModel model = new InteractionLongVinSelectionModel(result);
-                //[-] return ((vehicleVin7ResolverVehicle)operationServices.InteractionService.RegisterSync(model).SelectedItem)?.vinLong;
+            //[-] InteractionLongVinSelectionModel model = new InteractionLongVinSelectionModel(result);
+            //[-] return ((vehicleVin7ResolverVehicle)operationServices.InteractionService.RegisterSync(model).SelectedItem)?.vinLong;
             }
+
             return result[0].vinLong;
         }
 
@@ -250,6 +261,7 @@ namespace BMW.Rheingold.InfoProvider.SVMD
             {
                 throw new ArgumentException("The vin [" + vin17 + "] is not correct, it should be 17 characters long.");
             }
+
             try
             {
                 return new SVMDProcessorRestWSImpl(_watchDog).RequestSVMDOrderData(vin17, url, networkCredentials);
