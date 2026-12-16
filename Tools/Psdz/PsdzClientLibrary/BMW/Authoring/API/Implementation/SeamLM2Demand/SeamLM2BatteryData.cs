@@ -2,7 +2,7 @@
 using BMW.Authoring.API.Interface.SeamLM2Demand;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SeamLM2;
 
-namespace BMW.Rheingold.InfoProvider.SeamLM2
+namespace BMW.Authoring.API.Implementation.SeamLM2Demand
 {
     public class SeamLM2BatteryData : ISeamLM2BatteryData
     {
