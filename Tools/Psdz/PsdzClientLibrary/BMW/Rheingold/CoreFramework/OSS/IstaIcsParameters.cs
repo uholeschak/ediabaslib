@@ -6,6 +6,7 @@ using System.Text;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 using Windows.Foundation;
+using BMW.Rheingold.CoreFramework.Net.OSS;
 
 namespace BMW.Rheingold.CoreFramework.OSS
 {

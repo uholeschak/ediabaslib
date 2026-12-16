@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Serialization;
 using BMW.ISPI.IstaServices.Client;
+using BMW.Rheingold.CoreFramework.Net.OSS;
 
 namespace BMW.Rheingold.CoreFramework.OSS
 {

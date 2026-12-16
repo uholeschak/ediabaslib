@@ -1,4 +1,6 @@
-﻿namespace BMW.Rheingold.CoreFramework.OSS
+﻿using BMW.Rheingold.CoreFramework.OSS;
+
+namespace BMW.Rheingold.CoreFramework.Net.OSS
 {
     internal interface IMutableIstaPortalParameters : IIstaPortalParameters
     {
