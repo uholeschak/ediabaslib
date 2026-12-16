@@ -5,403 +5,400 @@ using System.Diagnostics;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 
-namespace BMW.ISPI.TRIC.ISTA.Contracts
+[Serializable]
+[GeneratedCode("xsd", "4.8.3928.0")]
+[DebuggerStepThrough]
+[DesignerCategory("code")]
+[XmlType(AnonymousType = true)]
+public class vehicleEmissionWLTP
 {
-    [Serializable]
-    [GeneratedCode("xsd", "4.8.3928.0")]
-    [DebuggerStepThrough]
-    [DesignerCategory("code")]
-    [XmlType(AnonymousType = true)]
-    public class vehicleEmissionWLTP
+    private string wemSavField;
+
+    private string wCo2lpLowField;
+
+    private string wfclpLowField;
+
+    private string wCo2lpMedField;
+
+    private string wfclpMedField;
+
+    private string wCo2lpHighField;
+
+    private string wfclpHighField;
+
+    private string wCo2lpXHighField;
+
+    private string wfclpXHighField;
+
+    private string wCo2apCombField;
+
+    private string wfcapCombField;
+
+    private string wCo2wCombField;
+
+    private string wfcwCombField;
+
+    private string wecCombField;
+
+    private string weroapField;
+
+    private string werolpUrbanField;
+
+    private string wecCDCSField;
+
+    private string weroapCombField;
+
+    private string werolpEAERUrbanField;
+
+    private string wHybrEClassField;
+
+    private string wcRDEtNOXField;
+
+    private string wcRDEtPartCntField;
+
+    private string wcRDEtPartExpField;
+
+    private string wUrRDEtNOXField;
+
+    private string wUrRDEtPartCntField;
+
+    private string wUrRDEtPartExpField;
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WemSav
     {
-        private string wemSavField;
-
-        private string wCo2lpLowField;
-
-        private string wfclpLowField;
-
-        private string wCo2lpMedField;
-
-        private string wfclpMedField;
-
-        private string wCo2lpHighField;
-
-        private string wfclpHighField;
-
-        private string wCo2lpXHighField;
-
-        private string wfclpXHighField;
-
-        private string wCo2apCombField;
-
-        private string wfcapCombField;
-
-        private string wCo2wCombField;
-
-        private string wfcwCombField;
-
-        private string wecCombField;
-
-        private string weroapField;
-
-        private string werolpUrbanField;
-
-        private string wecCDCSField;
-
-        private string weroapCombField;
-
-        private string werolpEAERUrbanField;
-
-        private string wHybrEClassField;
-
-        private string wcRDEtNOXField;
-
-        private string wcRDEtPartCntField;
-
-        private string wcRDEtPartExpField;
-
-        private string wUrRDEtNOXField;
-
-        private string wUrRDEtPartCntField;
-
-        private string wUrRDEtPartExpField;
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WemSav
+        get
         {
-            get
-            {
-                return wemSavField;
-            }
-            set
-            {
-                wemSavField = value;
-            }
+            return wemSavField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WCo2lpLow
+        set
         {
-            get
-            {
-                return wCo2lpLowField;
-            }
-            set
-            {
-                wCo2lpLowField = value;
-            }
+            wemSavField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WfclpLow
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WCo2lpLow
+    {
+        get
         {
-            get
-            {
-                return wfclpLowField;
-            }
-            set
-            {
-                wfclpLowField = value;
-            }
+            return wCo2lpLowField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WCo2lpMed
+        set
         {
-            get
-            {
-                return wCo2lpMedField;
-            }
-            set
-            {
-                wCo2lpMedField = value;
-            }
+            wCo2lpLowField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WfclpMed
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WfclpLow
+    {
+        get
         {
-            get
-            {
-                return wfclpMedField;
-            }
-            set
-            {
-                wfclpMedField = value;
-            }
+            return wfclpLowField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WCo2lpHigh
+        set
         {
-            get
-            {
-                return wCo2lpHighField;
-            }
-            set
-            {
-                wCo2lpHighField = value;
-            }
+            wfclpLowField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WfclpHigh
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WCo2lpMed
+    {
+        get
         {
-            get
-            {
-                return wfclpHighField;
-            }
-            set
-            {
-                wfclpHighField = value;
-            }
+            return wCo2lpMedField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WCo2lpXHigh
+        set
         {
-            get
-            {
-                return wCo2lpXHighField;
-            }
-            set
-            {
-                wCo2lpXHighField = value;
-            }
+            wCo2lpMedField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WfclpXHigh
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WfclpMed
+    {
+        get
         {
-            get
-            {
-                return wfclpXHighField;
-            }
-            set
-            {
-                wfclpXHighField = value;
-            }
+            return wfclpMedField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WCo2apComb
+        set
         {
-            get
-            {
-                return wCo2apCombField;
-            }
-            set
-            {
-                wCo2apCombField = value;
-            }
+            wfclpMedField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WfcapComb
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WCo2lpHigh
+    {
+        get
         {
-            get
-            {
-                return wfcapCombField;
-            }
-            set
-            {
-                wfcapCombField = value;
-            }
+            return wCo2lpHighField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WCo2wComb
+        set
         {
-            get
-            {
-                return wCo2wCombField;
-            }
-            set
-            {
-                wCo2wCombField = value;
-            }
+            wCo2lpHighField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WfcwComb
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WfclpHigh
+    {
+        get
         {
-            get
-            {
-                return wfcwCombField;
-            }
-            set
-            {
-                wfcwCombField = value;
-            }
+            return wfclpHighField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WecComb
+        set
         {
-            get
-            {
-                return wecCombField;
-            }
-            set
-            {
-                wecCombField = value;
-            }
+            wfclpHighField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string Weroap
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WCo2lpXHigh
+    {
+        get
         {
-            get
-            {
-                return weroapField;
-            }
-            set
-            {
-                weroapField = value;
-            }
+            return wCo2lpXHighField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WerolpUrban
+        set
         {
-            get
-            {
-                return werolpUrbanField;
-            }
-            set
-            {
-                werolpUrbanField = value;
-            }
+            wCo2lpXHighField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WecCDCS
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WfclpXHigh
+    {
+        get
         {
-            get
-            {
-                return wecCDCSField;
-            }
-            set
-            {
-                wecCDCSField = value;
-            }
+            return wfclpXHighField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WeroapComb
+        set
         {
-            get
-            {
-                return weroapCombField;
-            }
-            set
-            {
-                weroapCombField = value;
-            }
+            wfclpXHighField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WerolpEAERUrban
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WCo2apComb
+    {
+        get
         {
-            get
-            {
-                return werolpEAERUrbanField;
-            }
-            set
-            {
-                werolpEAERUrbanField = value;
-            }
+            return wCo2apCombField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WHybrEClass
+        set
         {
-            get
-            {
-                return wHybrEClassField;
-            }
-            set
-            {
-                wHybrEClassField = value;
-            }
+            wCo2apCombField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WcRDEtNOX
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WfcapComb
+    {
+        get
         {
-            get
-            {
-                return wcRDEtNOXField;
-            }
-            set
-            {
-                wcRDEtNOXField = value;
-            }
+            return wfcapCombField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WcRDEtPartCnt
+        set
         {
-            get
-            {
-                return wcRDEtPartCntField;
-            }
-            set
-            {
-                wcRDEtPartCntField = value;
-            }
+            wfcapCombField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WcRDEtPartExp
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WCo2wComb
+    {
+        get
         {
-            get
-            {
-                return wcRDEtPartExpField;
-            }
-            set
-            {
-                wcRDEtPartExpField = value;
-            }
+            return wCo2wCombField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WUrRDEtNOX
+        set
         {
-            get
-            {
-                return wUrRDEtNOXField;
-            }
-            set
-            {
-                wUrRDEtNOXField = value;
-            }
+            wCo2wCombField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WUrRDEtPartCnt
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WfcwComb
+    {
+        get
         {
-            get
-            {
-                return wUrRDEtPartCntField;
-            }
-            set
-            {
-                wUrRDEtPartCntField = value;
-            }
+            return wfcwCombField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WUrRDEtPartExp
+        set
         {
-            get
-            {
-                return wUrRDEtPartExpField;
-            }
-            set
-            {
-                wUrRDEtPartExpField = value;
-            }
+            wfcwCombField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WecComb
+    {
+        get
+        {
+            return wecCombField;
+        }
+        set
+        {
+            wecCombField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string Weroap
+    {
+        get
+        {
+            return weroapField;
+        }
+        set
+        {
+            weroapField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WerolpUrban
+    {
+        get
+        {
+            return werolpUrbanField;
+        }
+        set
+        {
+            werolpUrbanField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WecCDCS
+    {
+        get
+        {
+            return wecCDCSField;
+        }
+        set
+        {
+            wecCDCSField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WeroapComb
+    {
+        get
+        {
+            return weroapCombField;
+        }
+        set
+        {
+            weroapCombField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WerolpEAERUrban
+    {
+        get
+        {
+            return werolpEAERUrbanField;
+        }
+        set
+        {
+            werolpEAERUrbanField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WHybrEClass
+    {
+        get
+        {
+            return wHybrEClassField;
+        }
+        set
+        {
+            wHybrEClassField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WcRDEtNOX
+    {
+        get
+        {
+            return wcRDEtNOXField;
+        }
+        set
+        {
+            wcRDEtNOXField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WcRDEtPartCnt
+    {
+        get
+        {
+            return wcRDEtPartCntField;
+        }
+        set
+        {
+            wcRDEtPartCntField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WcRDEtPartExp
+    {
+        get
+        {
+            return wcRDEtPartExpField;
+        }
+        set
+        {
+            wcRDEtPartExpField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WUrRDEtNOX
+    {
+        get
+        {
+            return wUrRDEtNOXField;
+        }
+        set
+        {
+            wUrRDEtNOXField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WUrRDEtPartCnt
+    {
+        get
+        {
+            return wUrRDEtPartCntField;
+        }
+        set
+        {
+            wUrRDEtPartCntField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WUrRDEtPartExp
+    {
+        get
+        {
+            return wUrRDEtPartExpField;
+        }
+        set
+        {
+            wUrRDEtPartExpField = value;
         }
     }
 }

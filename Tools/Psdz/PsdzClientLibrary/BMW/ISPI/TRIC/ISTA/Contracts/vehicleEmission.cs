@@ -5,344 +5,341 @@ using System.Diagnostics;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 
-namespace BMW.ISPI.TRIC.ISTA.Contracts
+[Serializable]
+[GeneratedCode("xsd", "4.8.3928.0")]
+[DebuggerStepThrough]
+[DesignerCategory("code")]
+[XmlType(AnonymousType = true)]
+[XmlRoot(Namespace = "", IsNullable = false)]
+public class vehicleEmission
 {
-    [Serializable]
-    [GeneratedCode("xsd", "4.8.3928.0")]
-    [DebuggerStepThrough]
-    [DesignerCategory("code")]
-    [XmlType(AnonymousType = true)]
-    [XmlRoot(Namespace = "", IsNullable = false)]
-    public class vehicleEmission
+    private string vehicle_vinShortField;
+
+    private string eCTypeApprovalField;
+
+    private string aTypKeyField;
+
+    private string variantField;
+
+    private string versionField;
+
+    private string kBATypField;
+
+    private string vVSField;
+
+    private string vVSPZField;
+
+    private string powerField;
+
+    private vehicleEmissionNEFZ nEFZField;
+
+    private string vinLongField;
+
+    private string emissionClassField;
+
+    private string wLTPFlagField;
+
+    private vehicleEmissionRollFriction rollFrictionField;
+
+    private string actMassField;
+
+    private string testMassField;
+
+    private string frontAreaField;
+
+    private vehicleEmissionRollResistTerms rollResistTermsField;
+
+    private vehicleEmissionWLTPprfTyp wLTPprfTypField;
+
+    private vehicleEmissionNEDC nEDCField;
+
+    private vehicleEmissionWLTP wLTPField;
+
+    private vehicleEmissionTyresRim tyresRimField;
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string vehicle_vinShort
     {
-        private string vehicle_vinShortField;
-
-        private string eCTypeApprovalField;
-
-        private string aTypKeyField;
-
-        private string variantField;
-
-        private string versionField;
-
-        private string kBATypField;
-
-        private string vVSField;
-
-        private string vVSPZField;
-
-        private string powerField;
-
-        private vehicleEmissionNEFZ nEFZField;
-
-        private string vinLongField;
-
-        private string emissionClassField;
-
-        private string wLTPFlagField;
-
-        private vehicleEmissionRollFriction rollFrictionField;
-
-        private string actMassField;
-
-        private string testMassField;
-
-        private string frontAreaField;
-
-        private vehicleEmissionRollResistTerms rollResistTermsField;
-
-        private vehicleEmissionWLTPprfTyp wLTPprfTypField;
-
-        private vehicleEmissionNEDC nEDCField;
-
-        private vehicleEmissionWLTP wLTPField;
-
-        private vehicleEmissionTyresRim tyresRimField;
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string vehicle_vinShort
+        get
         {
-            get
-            {
-                return vehicle_vinShortField;
-            }
-            set
-            {
-                vehicle_vinShortField = value;
-            }
+            return vehicle_vinShortField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string ECTypeApproval
+        set
         {
-            get
-            {
-                return eCTypeApprovalField;
-            }
-            set
-            {
-                eCTypeApprovalField = value;
-            }
+            vehicle_vinShortField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string aTypKey
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string ECTypeApproval
+    {
+        get
         {
-            get
-            {
-                return aTypKeyField;
-            }
-            set
-            {
-                aTypKeyField = value;
-            }
+            return eCTypeApprovalField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string variant
+        set
         {
-            get
-            {
-                return variantField;
-            }
-            set
-            {
-                variantField = value;
-            }
+            eCTypeApprovalField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string version
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string aTypKey
+    {
+        get
         {
-            get
-            {
-                return versionField;
-            }
-            set
-            {
-                versionField = value;
-            }
+            return aTypKeyField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string KBATyp
+        set
         {
-            get
-            {
-                return kBATypField;
-            }
-            set
-            {
-                kBATypField = value;
-            }
+            aTypKeyField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string VVS
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string variant
+    {
+        get
         {
-            get
-            {
-                return vVSField;
-            }
-            set
-            {
-                vVSField = value;
-            }
+            return variantField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string VVSPZ
+        set
         {
-            get
-            {
-                return vVSPZField;
-            }
-            set
-            {
-                vVSPZField = value;
-            }
+            variantField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string power
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string version
+    {
+        get
         {
-            get
-            {
-                return powerField;
-            }
-            set
-            {
-                powerField = value;
-            }
+            return versionField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public vehicleEmissionNEFZ NEFZ
+        set
         {
-            get
-            {
-                return nEFZField;
-            }
-            set
-            {
-                nEFZField = value;
-            }
+            versionField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string vinLong
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string KBATyp
+    {
+        get
         {
-            get
-            {
-                return vinLongField;
-            }
-            set
-            {
-                vinLongField = value;
-            }
+            return kBATypField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string emissionClass
+        set
         {
-            get
-            {
-                return emissionClassField;
-            }
-            set
-            {
-                emissionClassField = value;
-            }
+            kBATypField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string WLTPFlag
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string VVS
+    {
+        get
         {
-            get
-            {
-                return wLTPFlagField;
-            }
-            set
-            {
-                wLTPFlagField = value;
-            }
+            return vVSField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public vehicleEmissionRollFriction rollFriction
+        set
         {
-            get
-            {
-                return rollFrictionField;
-            }
-            set
-            {
-                rollFrictionField = value;
-            }
+            vVSField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string actMass
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string VVSPZ
+    {
+        get
         {
-            get
-            {
-                return actMassField;
-            }
-            set
-            {
-                actMassField = value;
-            }
+            return vVSPZField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string testMass
+        set
         {
-            get
-            {
-                return testMassField;
-            }
-            set
-            {
-                testMassField = value;
-            }
+            vVSPZField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string frontArea
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string power
+    {
+        get
         {
-            get
-            {
-                return frontAreaField;
-            }
-            set
-            {
-                frontAreaField = value;
-            }
+            return powerField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public vehicleEmissionRollResistTerms rollResistTerms
+        set
         {
-            get
-            {
-                return rollResistTermsField;
-            }
-            set
-            {
-                rollResistTermsField = value;
-            }
+            powerField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public vehicleEmissionWLTPprfTyp WLTPprfTyp
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public vehicleEmissionNEFZ NEFZ
+    {
+        get
         {
-            get
-            {
-                return wLTPprfTypField;
-            }
-            set
-            {
-                wLTPprfTypField = value;
-            }
+            return nEFZField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public vehicleEmissionNEDC NEDC
+        set
         {
-            get
-            {
-                return nEDCField;
-            }
-            set
-            {
-                nEDCField = value;
-            }
+            nEFZField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public vehicleEmissionWLTP WLTP
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string vinLong
+    {
+        get
         {
-            get
-            {
-                return wLTPField;
-            }
-            set
-            {
-                wLTPField = value;
-            }
+            return vinLongField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public vehicleEmissionTyresRim tyresRim
+        set
         {
-            get
-            {
-                return tyresRimField;
-            }
-            set
-            {
-                tyresRimField = value;
-            }
+            vinLongField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string emissionClass
+    {
+        get
+        {
+            return emissionClassField;
+        }
+        set
+        {
+            emissionClassField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string WLTPFlag
+    {
+        get
+        {
+            return wLTPFlagField;
+        }
+        set
+        {
+            wLTPFlagField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public vehicleEmissionRollFriction rollFriction
+    {
+        get
+        {
+            return rollFrictionField;
+        }
+        set
+        {
+            rollFrictionField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string actMass
+    {
+        get
+        {
+            return actMassField;
+        }
+        set
+        {
+            actMassField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string testMass
+    {
+        get
+        {
+            return testMassField;
+        }
+        set
+        {
+            testMassField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string frontArea
+    {
+        get
+        {
+            return frontAreaField;
+        }
+        set
+        {
+            frontAreaField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public vehicleEmissionRollResistTerms rollResistTerms
+    {
+        get
+        {
+            return rollResistTermsField;
+        }
+        set
+        {
+            rollResistTermsField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public vehicleEmissionWLTPprfTyp WLTPprfTyp
+    {
+        get
+        {
+            return wLTPprfTypField;
+        }
+        set
+        {
+            wLTPprfTypField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public vehicleEmissionNEDC NEDC
+    {
+        get
+        {
+            return nEDCField;
+        }
+        set
+        {
+            nEDCField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public vehicleEmissionWLTP WLTP
+    {
+        get
+        {
+            return wLTPField;
+        }
+        set
+        {
+            wLTPField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public vehicleEmissionTyresRim tyresRim
+    {
+        get
+        {
+            return tyresRimField;
+        }
+        set
+        {
+            tyresRimField = value;
         }
     }
 }

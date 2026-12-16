@@ -5,133 +5,130 @@ using System.Diagnostics;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 
-namespace BMW.ISPI.TRIC.ISTA.Contracts
+[Serializable]
+[GeneratedCode("xsd", "4.8.3928.0")]
+[DebuggerStepThrough]
+[DesignerCategory("code")]
+[XmlType(AnonymousType = true)]
+public class vehicleEmissionWLTPprfTyp
 {
-    [Serializable]
-    [GeneratedCode("xsd", "4.8.3928.0")]
-    [DebuggerStepThrough]
-    [DesignerCategory("code")]
-    [XmlType(AnonymousType = true)]
-    public class vehicleEmissionWLTPprfTyp
+    private string iCOField;
+
+    private string iTHCField;
+
+    private string iNMHCField;
+
+    private string iNOXField;
+
+    private string iHCPLNOXField;
+
+    private string iPartField;
+
+    private string iPartCntField;
+
+    private string iPartExpField;
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string ICO
     {
-        private string iCOField;
-
-        private string iTHCField;
-
-        private string iNMHCField;
-
-        private string iNOXField;
-
-        private string iHCPLNOXField;
-
-        private string iPartField;
-
-        private string iPartCntField;
-
-        private string iPartExpField;
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string ICO
+        get
         {
-            get
-            {
-                return iCOField;
-            }
-            set
-            {
-                iCOField = value;
-            }
+            return iCOField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string ITHC
+        set
         {
-            get
-            {
-                return iTHCField;
-            }
-            set
-            {
-                iTHCField = value;
-            }
+            iCOField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string INMHC
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string ITHC
+    {
+        get
         {
-            get
-            {
-                return iNMHCField;
-            }
-            set
-            {
-                iNMHCField = value;
-            }
+            return iTHCField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string INOX
+        set
         {
-            get
-            {
-                return iNOXField;
-            }
-            set
-            {
-                iNOXField = value;
-            }
+            iTHCField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string IHCPLNOX
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string INMHC
+    {
+        get
         {
-            get
-            {
-                return iHCPLNOXField;
-            }
-            set
-            {
-                iHCPLNOXField = value;
-            }
+            return iNMHCField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string IPart
+        set
         {
-            get
-            {
-                return iPartField;
-            }
-            set
-            {
-                iPartField = value;
-            }
+            iNMHCField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string IPartCnt
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string INOX
+    {
+        get
         {
-            get
-            {
-                return iPartCntField;
-            }
-            set
-            {
-                iPartCntField = value;
-            }
+            return iNOXField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string IPartExp
+        set
         {
-            get
-            {
-                return iPartExpField;
-            }
-            set
-            {
-                iPartExpField = value;
-            }
+            iNOXField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string IHCPLNOX
+    {
+        get
+        {
+            return iHCPLNOXField;
+        }
+        set
+        {
+            iHCPLNOXField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string IPart
+    {
+        get
+        {
+            return iPartField;
+        }
+        set
+        {
+            iPartField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string IPartCnt
+    {
+        get
+        {
+            return iPartCntField;
+        }
+        set
+        {
+            iPartCntField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string IPartExp
+    {
+        get
+        {
+            return iPartExpField;
+        }
+        set
+        {
+            iPartExpField = value;
         }
     }
 }

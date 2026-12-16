@@ -5,208 +5,205 @@ using System.Diagnostics;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 
-namespace BMW.ISPI.TRIC.ISTA.Contracts
+[Serializable]
+[GeneratedCode("xsd", "4.8.3928.0")]
+[DebuggerStepThrough]
+[DesignerCategory("code")]
+[XmlType(AnonymousType = true)]
+public class vehicleEmissionNEDC
 {
-    [Serializable]
-    [GeneratedCode("xsd", "4.8.3928.0")]
-    [DebuggerStepThrough]
-    [DesignerCategory("code")]
-    [XmlType(AnonymousType = true)]
-    public class vehicleEmissionNEDC
+    private string nCo2UrbanField;
+
+    private string nfcUrbanField;
+
+    private string nCo2ExUrbanField;
+
+    private string nfcExUrbanField;
+
+    private string nCo2CombField;
+
+    private string nfcCombField;
+
+    private string nCo2wCombField;
+
+    private string nfcwCombField;
+
+    private string necField;
+
+    private string nerField;
+
+    private string nDeviationField;
+
+    private string nVerificationField;
+
+    private string nemSavField;
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NCo2Urban
     {
-        private string nCo2UrbanField;
-
-        private string nfcUrbanField;
-
-        private string nCo2ExUrbanField;
-
-        private string nfcExUrbanField;
-
-        private string nCo2CombField;
-
-        private string nfcCombField;
-
-        private string nCo2wCombField;
-
-        private string nfcwCombField;
-
-        private string necField;
-
-        private string nerField;
-
-        private string nDeviationField;
-
-        private string nVerificationField;
-
-        private string nemSavField;
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NCo2Urban
+        get
         {
-            get
-            {
-                return nCo2UrbanField;
-            }
-            set
-            {
-                nCo2UrbanField = value;
-            }
+            return nCo2UrbanField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NfcUrban
+        set
         {
-            get
-            {
-                return nfcUrbanField;
-            }
-            set
-            {
-                nfcUrbanField = value;
-            }
+            nCo2UrbanField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NCo2ExUrban
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NfcUrban
+    {
+        get
         {
-            get
-            {
-                return nCo2ExUrbanField;
-            }
-            set
-            {
-                nCo2ExUrbanField = value;
-            }
+            return nfcUrbanField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NfcExUrban
+        set
         {
-            get
-            {
-                return nfcExUrbanField;
-            }
-            set
-            {
-                nfcExUrbanField = value;
-            }
+            nfcUrbanField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NCo2Comb
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NCo2ExUrban
+    {
+        get
         {
-            get
-            {
-                return nCo2CombField;
-            }
-            set
-            {
-                nCo2CombField = value;
-            }
+            return nCo2ExUrbanField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NfcComb
+        set
         {
-            get
-            {
-                return nfcCombField;
-            }
-            set
-            {
-                nfcCombField = value;
-            }
+            nCo2ExUrbanField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NCo2wComb
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NfcExUrban
+    {
+        get
         {
-            get
-            {
-                return nCo2wCombField;
-            }
-            set
-            {
-                nCo2wCombField = value;
-            }
+            return nfcExUrbanField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NfcwComb
+        set
         {
-            get
-            {
-                return nfcwCombField;
-            }
-            set
-            {
-                nfcwCombField = value;
-            }
+            nfcExUrbanField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string Nec
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NCo2Comb
+    {
+        get
         {
-            get
-            {
-                return necField;
-            }
-            set
-            {
-                necField = value;
-            }
+            return nCo2CombField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string Ner
+        set
         {
-            get
-            {
-                return nerField;
-            }
-            set
-            {
-                nerField = value;
-            }
+            nCo2CombField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NDeviation
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NfcComb
+    {
+        get
         {
-            get
-            {
-                return nDeviationField;
-            }
-            set
-            {
-                nDeviationField = value;
-            }
+            return nfcCombField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NVerification
+        set
         {
-            get
-            {
-                return nVerificationField;
-            }
-            set
-            {
-                nVerificationField = value;
-            }
+            nfcCombField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string NemSav
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NCo2wComb
+    {
+        get
         {
-            get
-            {
-                return nemSavField;
-            }
-            set
-            {
-                nemSavField = value;
-            }
+            return nCo2wCombField;
+        }
+        set
+        {
+            nCo2wCombField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NfcwComb
+    {
+        get
+        {
+            return nfcwCombField;
+        }
+        set
+        {
+            nfcwCombField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string Nec
+    {
+        get
+        {
+            return necField;
+        }
+        set
+        {
+            necField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string Ner
+    {
+        get
+        {
+            return nerField;
+        }
+        set
+        {
+            nerField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NDeviation
+    {
+        get
+        {
+            return nDeviationField;
+        }
+        set
+        {
+            nDeviationField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NVerification
+    {
+        get
+        {
+            return nVerificationField;
+        }
+        set
+        {
+            nVerificationField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string NemSav
+    {
+        get
+        {
+            return nemSavField;
+        }
+        set
+        {
+            nemSavField = value;
         }
     }
 }

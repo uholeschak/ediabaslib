@@ -5,103 +5,100 @@ using System.Diagnostics;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 
-namespace BMW.ISPI.TRIC.ISTA.Contracts
+[Serializable]
+[GeneratedCode("xsd", "4.8.3928.0")]
+[DebuggerStepThrough]
+[DesignerCategory("code")]
+[XmlType(AnonymousType = true)]
+public class vehicleEmissionNEFZ
 {
-    [Serializable]
-    [GeneratedCode("xsd", "4.8.3928.0")]
-    [DebuggerStepThrough]
-    [DesignerCategory("code")]
-    [XmlType(AnonymousType = true)]
-    public class vehicleEmissionNEFZ
+    private string co2INNField;
+
+    private string co2AUSSField;
+
+    private string co2CombField;
+
+    private string fcUrbanField;
+
+    private string fcExUrbanField;
+
+    private string fcCombField;
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string Co2INN
     {
-        private string co2INNField;
-
-        private string co2AUSSField;
-
-        private string co2CombField;
-
-        private string fcUrbanField;
-
-        private string fcExUrbanField;
-
-        private string fcCombField;
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string Co2INN
+        get
         {
-            get
-            {
-                return co2INNField;
-            }
-            set
-            {
-                co2INNField = value;
-            }
+            return co2INNField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string Co2AUSS
+        set
         {
-            get
-            {
-                return co2AUSSField;
-            }
-            set
-            {
-                co2AUSSField = value;
-            }
+            co2INNField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string Co2Comb
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string Co2AUSS
+    {
+        get
         {
-            get
-            {
-                return co2CombField;
-            }
-            set
-            {
-                co2CombField = value;
-            }
+            return co2AUSSField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string fcUrban
+        set
         {
-            get
-            {
-                return fcUrbanField;
-            }
-            set
-            {
-                fcUrbanField = value;
-            }
+            co2AUSSField = value;
         }
+    }
 
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string fcExUrban
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string Co2Comb
+    {
+        get
         {
-            get
-            {
-                return fcExUrbanField;
-            }
-            set
-            {
-                fcExUrbanField = value;
-            }
+            return co2CombField;
         }
-
-        [XmlElement(Form = XmlSchemaForm.Unqualified)]
-        public string fcComb
+        set
         {
-            get
-            {
-                return fcCombField;
-            }
-            set
-            {
-                fcCombField = value;
-            }
+            co2CombField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string fcUrban
+    {
+        get
+        {
+            return fcUrbanField;
+        }
+        set
+        {
+            fcUrbanField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string fcExUrban
+    {
+        get
+        {
+            return fcExUrbanField;
+        }
+        set
+        {
+            fcExUrbanField = value;
+        }
+    }
+
+    [XmlElement(Form = XmlSchemaForm.Unqualified)]
+    public string fcComb
+    {
+        get
+        {
+            return fcCombField;
+        }
+        set
+        {
+            fcCombField = value;
         }
     }
 }
