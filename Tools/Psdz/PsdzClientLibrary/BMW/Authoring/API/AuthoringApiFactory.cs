@@ -57,9 +57,7 @@ namespace BMW.Authoring.API
         [EditorBrowsable(EditorBrowsableState.Advanced)]
         public static IBackendCommunication GetBackendCommunication(IAuthoringModule istaModule)
         {
-            //[-] return new BackendCommunication(istaModule);
-            //[+] return null;
-            return null;
+            return new BackendCommunication(istaModule);
         }
 
         [EditorBrowsable(EditorBrowsableState.Advanced)]
