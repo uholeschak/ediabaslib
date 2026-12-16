@@ -105,6 +105,7 @@ namespace SourceCodeSync
             "RheingoldMeasurementCommon",
             "RheingoldMeasurementCommunication",
             "RheingoldPresentationFramework",
+            "RheingoldProcessCommunicationBase",
             "RheingoldProgramming",
             "RheingoldPsdzWebApi.Adapter",
             "RheingoldPsdzWebApi.Adapter.Contracts",
