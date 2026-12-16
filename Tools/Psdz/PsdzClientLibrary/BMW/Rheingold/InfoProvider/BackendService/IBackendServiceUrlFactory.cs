@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
+using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 
-namespace BMW.ISPI.TRIC.ISTA.Contracts.Enums
+namespace BMW.Rheingold.InfoProvider.BackendService
 {
     public interface IBackendServiceUrlFactory
     {

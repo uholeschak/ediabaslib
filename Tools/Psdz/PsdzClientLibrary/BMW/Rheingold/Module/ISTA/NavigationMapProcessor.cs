@@ -138,6 +138,7 @@ namespace BMW.Rheingold.Module.ISTA
                 Log.Info("NavigationMapProcessor.GetInternationalDealerNumber()", "Running Toyota ISTA instance, so the brand provided will be ignored and used Toyota instead");
                 brand = "TOYOTA";
             }
+
             try
             {
                 Dealer dealerInstance = Dealer.DealerInstance;
@@ -189,7 +190,7 @@ namespace BMW.Rheingold.Module.ISTA
                     }
                     else
                     {
-                        contract = (brandName.HasValue ? dealerInstance.GetValidContract(dealerInstance.DealerData?.OutletNumber, brandName.Value, null) : null);
+                        contract = dealerInstance.GetValidContract(dealerInstance.DealerData?.OutletNumber, brandName.Value, null);
                     }
 
                     if (contract != null)

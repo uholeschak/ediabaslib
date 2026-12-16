@@ -18,6 +18,7 @@ using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.IndustrialCustomer.Interfaces.Toyota;
 using BMW.Rheingold.CoreFramework.OSS;
 using BMW.Rheingold.CoreFramework.Utility;
+using BMW.Rheingold.InfoProvider.BackendService;
 using BMW.Rheingold.InfoProvider.ProgrammingApi;
 using BMW.Rheingold.InfoProvider.SVMD;
 using BMW.Rheingold.InfoProvider.WebcallSpy;
