@@ -1,7 +1,6 @@
 ﻿using System;
-using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs;
 
-namespace BMW.Rheingold.InfoProvider.SVMD.DTOs
+namespace BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs
 {
     public class VehicleBasicVehicleDto
     {
