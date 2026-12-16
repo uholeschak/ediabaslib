@@ -1,4 +1,4 @@
-﻿namespace BMW.Rheingold.InfoProvider.SVMD.DTOs
+﻿namespace BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs
 {
     public sealed class VehicleEmissionDto
     {
