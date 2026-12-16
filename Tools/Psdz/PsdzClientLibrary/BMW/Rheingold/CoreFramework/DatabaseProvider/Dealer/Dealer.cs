@@ -6,7 +6,7 @@ using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using PsdzClient;
 
-#pragma warning disable CS0649
+#pragma warning disable CS0649, CS0618
 namespace BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer
 {
     [PreserveSource(Hint = "No update", SuppressWarning = true)]
