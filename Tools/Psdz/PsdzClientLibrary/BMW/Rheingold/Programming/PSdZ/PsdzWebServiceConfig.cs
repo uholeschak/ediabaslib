@@ -7,6 +7,7 @@ using System.Management;
 using System.Text.RegularExpressions;
 using BMW.ISPI.IstaServices.Client;
 using BMW.Rheingold.CoreFramework;
+using BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer;
 using PsdzClient;
 
 namespace BMW.Rheingold.Programming.PSdZ
@@ -31,7 +32,7 @@ namespace BMW.Rheingold.Programming.PSdZ
         {
             if (dealerId == null)
             {
-            //[-] dealerId = Dealer.DealerInstance.GetDistributionPartnerNumber(5);
+                dealerId = Dealer.DealerInstance.GetDistributionPartnerNumber(5);
             }
 
             //[-] string key = "BMW.Rheingold.Logging.Directory.Current";

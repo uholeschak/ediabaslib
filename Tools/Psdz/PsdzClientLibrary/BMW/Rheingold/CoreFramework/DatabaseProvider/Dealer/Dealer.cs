@@ -1,4 +1,5 @@
 ﻿
+using System.Text;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.Contracts.Interfaces;
 using BMW.Rheingold.CoreFramework.Contracts;
@@ -11,6 +12,24 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer
     [PreserveSource(Hint = "No update", SuppressWarning = true)]
     public class Dealer : IDealer
     {
+        private static Dealer dealerInstanceOverride;
+
+        public static Dealer DealerInstance
+        {
+            get
+            {
+                if (dealerInstanceOverride == null)
+                {
+                    dealerInstanceOverride = new Dealer();
+                }
+                return dealerInstanceOverride;
+            }
+            set
+            {
+                dealerInstanceOverride = value;
+            }
+        }
+
         public BMW.Rheingold.CoreFramework.DatabaseProvider.Outlet FirstOutlet
         {
             get
@@ -63,6 +82,25 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer
                 return dealerDataLogic.HasProtectionVehicleService();
             }
             return false;
+        }
+
+        public string GetRelevantBrandNames(OperationalMode operationalMode)
+        {
+            StringBuilder stringBuilder = new StringBuilder();
+            foreach (BrandName baseBrandName in BrandMapping.BaseBrandNames)
+            {
+                if (HasLicenseForBrand(baseBrandName))
+                {
+                    string arg = baseBrandName.ToString(useXmlEnumAttribute: true);
+                    stringBuilder.AppendFormat(", {0}", arg);
+                }
+            }
+            return stringBuilder.ToString().TrimStart(',', ' ');
+        }
+
+        public string GetDistributionPartnerNumber(int length)
+        {
+            return ConfigSettings.TEST_DISTRIBUTION_PARTNER_NUMBER;
         }
     }
 }

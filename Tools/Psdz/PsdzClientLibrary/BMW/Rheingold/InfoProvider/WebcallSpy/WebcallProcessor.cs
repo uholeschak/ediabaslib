@@ -332,8 +332,8 @@ namespace BMW.Rheingold.InfoProvider.WebcallSpy
 
         private void AddServiceCodeInCaseOfPDIrequestError(BackendServiceType serviceType, HttpStatusCode? httpStatus, string errorMsg = null)
         {
-            //[-] _ = Dealer.DealerInstance.DealerData.DistributionPartnerNumber;
-            //[-] _ = Dealer.DealerInstance.DealerData.OutletNumber;
+            _ = Dealer.DealerInstance.DealerData.DistributionPartnerNumber;
+            _ = Dealer.DealerInstance.DealerData.OutletNumber;
             string text = httpStatus?.ToString() ?? "null";
             if (errorMsg != null)
             {

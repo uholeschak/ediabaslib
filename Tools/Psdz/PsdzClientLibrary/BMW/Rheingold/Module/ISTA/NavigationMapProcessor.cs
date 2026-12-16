@@ -140,9 +140,7 @@ namespace BMW.Rheingold.Module.ISTA
             }
             try
             {
-                //[-] Dealer dealerInstance = Dealer.DealerInstance;
-                //[+] Dealer dealerInstance = null;
-                Dealer dealerInstance = null;
+                Dealer dealerInstance = Dealer.DealerInstance;
                 if (dealerInstance != null && dealerInstance.HasOutlet() && dealerInstance.FirstOutlet != null)
                 {
                     Brand brand2;
@@ -234,9 +232,7 @@ namespace BMW.Rheingold.Module.ISTA
         public List<string> GetInternationalDealerNumbersForAllBrandsUnderCurrentOutlet(string product)
         {
             Log.Info("NavigationMapProcessor.GetInternationalDealerNumbersForAllBrandsUnderCurrentOutlet()", "Input Product: " + product);
-            //[-] string[] array = Dealer.DealerInstance.GetRelevantBrandNames(ConfigSettings.OperationalMode).TrimSplit(',');
-            //[+] string[] array = Array.Empty<string>();
-            string[] array = Array.Empty<string>();
+            string[] array = Dealer.DealerInstance.GetRelevantBrandNames(ConfigSettings.OperationalMode).TrimSplit(',');
             List<string> haendlerNrs = new List<string>();
             array.ForEach((string m) =>
             {

@@ -21,12 +21,10 @@ namespace BMW.Rheingold.Programming.Helpers
         public static string GetIdentificationStringOfClient()
         {
             CharacteristicsGenerator characteristicsGenerator = new CharacteristicsGenerator();
-            //[-] Dealer dealerInstance = Dealer.DealerInstance;
+            Dealer dealerInstance = Dealer.DealerInstance;
             string text = Convert.ToBase64String(characteristicsGenerator.GetComputerCharacteristics());
             string text2 = ((Environment.MachineName.Count() > 15) ? Environment.MachineName.Substring(0, 15) : Environment.MachineName);
-            //[-] string text3 = (string.IsNullOrEmpty(dealerInstance?.DealerData?.OutletNumber) ? "outlet" : dealerInstance?.DealerData?.OutletNumber);
-            //[+] string text3 = "outlet";
-            string text3 = "outlet";
+            string text3 = (string.IsNullOrEmpty(dealerInstance?.DealerData?.OutletNumber) ? "outlet" : dealerInstance?.DealerData?.OutletNumber);
             return text3 + ";#" + text + ";#" + text2;
         }
 
