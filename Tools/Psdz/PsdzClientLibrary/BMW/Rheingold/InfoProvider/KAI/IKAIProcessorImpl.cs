@@ -1,4 +1,6 @@
-﻿namespace BMW.Rheingold.InfoProvider.KAI.Models
+﻿using BMW.Rheingold.InfoProvider.KAI.Models;
+
+namespace BMW.Rheingold.InfoProvider.KAI
 {
     public interface IKAIProcessorImpl
     {

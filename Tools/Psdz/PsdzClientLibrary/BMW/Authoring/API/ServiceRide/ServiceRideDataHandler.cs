@@ -8,6 +8,7 @@ using BMW.Rheingold.InfoProvider.KAI.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using BMW.Rheingold.InfoProvider.KAI;
 
 namespace BMW.Authoring.API.ServiceRide
 {
