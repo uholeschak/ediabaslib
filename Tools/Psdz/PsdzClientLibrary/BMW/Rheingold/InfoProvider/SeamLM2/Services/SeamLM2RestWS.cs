@@ -6,6 +6,7 @@ using System.IO;
 using System.Net;
 using System.Text;
 
+#pragma warning disable CA2200
 namespace BMW.Rheingold.InfoProvider.SeamLM2.Services
 {
     public class SeamLM2RestWS : InfoProvider, IWebcallSpy
