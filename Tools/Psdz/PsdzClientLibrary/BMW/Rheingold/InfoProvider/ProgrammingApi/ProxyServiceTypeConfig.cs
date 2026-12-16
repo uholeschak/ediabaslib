@@ -1,6 +1,7 @@
 ﻿using System.Xml.Serialization;
+using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 
-namespace BMW.ISPI.TRIC.ISTA.Contracts.Enums
+namespace BMW.Rheingold.InfoProvider.ProgrammingApi
 {
     public class ProxyServiceTypeConfig
     {
