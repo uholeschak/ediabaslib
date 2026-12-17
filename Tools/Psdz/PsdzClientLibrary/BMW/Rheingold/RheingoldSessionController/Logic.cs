@@ -39,6 +39,7 @@ using BMW.Rheingold.CoreFramework.SessionController;
 using BMW.Rheingold.Diagnostics;
 using BMW.Rheingold.InfoProvider.CalibrationValue;
 using BMW.Rheingold.InfoProvider.EDGE;
+using BMW.Rheingold.InfoProvider.EDGE.Factories;
 using BMW.Rheingold.RheingoldSessionController.Module;
 using BMW.Rheingold.RheingoldSessionController.Utilities;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
@@ -138,6 +139,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         [PreserveSource(Added = true)]
         private readonly ProgrammingJobs programmingJobs;
+
 
         public bool IsPrintPopupOpen { get; set; }
 
@@ -242,7 +244,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public bool IsTherapyPlanStateExecuted { get; set; }
 
-        public UiBrand Brand => UiBrand.BMWBMWi;
+        public UiBrand Brand => GlobalSettings.Brand;
 
         public string IstaCaseId { get; protected set; }
 
@@ -313,7 +315,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             }
         }
 
-        public virtual Vehicle VecInfo
+        public virtual BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle VecInfo
         {
             get
             {
@@ -345,13 +347,13 @@ namespace BMW.Rheingold.RheingoldSessionController
             }
         }
 
-        public EnumVCIConnectionType VciConnType => EnumVCIConnectionType.ediabas;
+        public EnumVCIConnectionType VciConnType => GlobalSettings.AppVCIConnectionType;
 
-        public Dealer Dealer
+        public BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer.Dealer Dealer
         {
             get
             {
-                return dealer; //?? LicenseHelper.DealerInstance;
+                return dealer ?? BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer.Dealer.DealerInstance;
             }
             set
             {
@@ -431,12 +433,14 @@ namespace BMW.Rheingold.RheingoldSessionController
                 return vehicleDataLogic;
             }
         }
-#if false
+
         protected bool IsFastaAndTransactionEnabledForSimulation
         {
             get
             {
-                EnumFASTATransferMode enumFASTATransferMode = EnumFASTATransferMode.BITSUpload;
+                //[-] EnumFASTATransferMode enumFASTATransferMode = FastaTransferHelper.ResolveMode(SessionInfoAccessor.SessionInfo?.SessionState?.IsSimulation == true);
+                //[+] EnumFASTATransferMode enumFASTATransferMode = FastaTransferHelper.ResolveMode(ClientContext.GetClientContext(vecIdent?.VecInfo)?.SessionInfo?.SessionState?.IsSimulation == true);
+                EnumFASTATransferMode enumFASTATransferMode = FastaTransferHelper.ResolveMode(ClientContext.GetClientContext(vecIdent?.VecInfo)?.SessionInfo?.SessionState?.IsSimulation == true);
                 if (ReadBooleanRegistryKey("FASTAEnabledForSimulation") && EnumFASTATransferMode.None.Equals(enumFASTATransferMode) && !ReadBooleanRegistryKey("TransactionDataFileUploadEnabled"))
                 {
                     return !ReadBooleanRegistryKey("TransactionBitsUploadEnabled");
@@ -444,7 +448,7 @@ namespace BMW.Rheingold.RheingoldSessionController
                 return false;
             }
         }
-#endif
+
         public bool NewsDisclaimerDone { get; set; }
 
         public DateTime OperationStartTime { get; set; }
@@ -455,6 +459,10 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             get
             {
+                if (vecIdent != null)
+                {
+                    return vecIdent.IsCarbDataRelevant;
+                }
                 return false;
             }
         }
@@ -463,6 +471,10 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             get
             {
+                if (vecIdent != null)
+                {
+                    return true;
+                }
                 return false;
             }
         }
@@ -487,10 +499,26 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public bool WasImibConnected { get; set; }
 
+        public IEDGEProcessor EDGEProcessor
+        {
+            get
+            {
+                if (_edgeProcessor == null)
+                {
+                    _edgeProcessor = EDGEProcessorFactory.Create(BackendCallWatchDog);
+                }
+                return _edgeProcessor;
+            }
+        }
+
         public bool IsVehicleIdentifyedAndVinNotXxxxxxx
         {
             get
             {
+                if (VecInfo != null && VecInfo.VCI != null)
+                {
+                    return CheckVinNotXXX(VecInfo.VCI.VCIType, VecInfo.VIN7);
+                }
                 return false;
             }
         }
@@ -499,13 +527,28 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             get
             {
+                //[-] if (SessionInfoAccessor.SessionInfo.FaultCodeSum.HasValue)
+                //[-] {
+                //[-] return SessionInfoAccessor.SessionInfo.FaultCodeSum > 0;
+                //[-] }
+                //[+] int? faultCodeSum = ClientContext.GetClientContext(vecIdent?.VecInfo)?.SessionInfo?.FaultCodeSum;
+                int? faultCodeSum = ClientContext.GetClientContext(vecIdent?.VecInfo)?.SessionInfo?.FaultCodeSum;
+                //[+] if (faultCodeSum.HasValue)
+                if (faultCodeSum.HasValue)
+                    //[+] {
+                {
+                    //[+] return faultCodeSum > 0;
+                    return faultCodeSum > 0;
+                    //[+] }
+                }
                 return false;
             }
         }
 
         public bool AbortHddUpdate { get; set; }
 
-        public SessionInfo SessionInfo => null;
+        [PreserveSource(Placeholder = true)]
+        public SessionInfo SessionInfo => ClientContext.GetClientContext(vecIdent?.VecInfo)?.SessionInfo;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -516,7 +559,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public string GetSgbmIdNavD()
         {
-            return string.Empty;
+            return vecIdent?.SgbmIdNavD;
         }
 
         public Logic()
