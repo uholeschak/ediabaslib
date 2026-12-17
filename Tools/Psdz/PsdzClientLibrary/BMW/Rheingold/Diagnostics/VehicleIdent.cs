@@ -30,6 +30,8 @@ namespace BMW.Rheingold.Diagnostics
 
         private static bool hideUnknownFaults;
 
+        private string sgbmIdNavD = "";
+
         private static readonly DateTime CarbDataRelevantChinaProductionDate = new DateTime(2023, 1, 1);
 
         private static bool allowFsLesenErrorInterpretationResult = ConfigSettings.GetFeatureEnabledStatus("AllowFsLesenErrorResult").IsActive;
@@ -37,6 +39,8 @@ namespace BMW.Rheingold.Diagnostics
         private PsdzDatabase dbConnector { get; set; }
 
         public static IList<IEcuJob> FastaRelevantJobsDuringVehicleTest { get; set; } = new List<IEcuJob>();
+
+        public string SgbmIdNavD => sgbmIdNavD;
 
         public Vehicle VecInfo
         {
