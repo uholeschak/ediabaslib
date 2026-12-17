@@ -38,6 +38,7 @@ using BMW.Rheingold.CoreFramework.Metrics;
 using BMW.Rheingold.CoreFramework.SessionController;
 using BMW.Rheingold.Diagnostics;
 using BMW.Rheingold.InfoProvider.CalibrationValue;
+using BMW.Rheingold.InfoProvider.EDGE;
 using BMW.Rheingold.RheingoldSessionController.Module;
 using BMW.Rheingold.RheingoldSessionController.Utilities;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
@@ -128,7 +129,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer.Dealer dealer;
 
-        //private IEDGEProcessor _edgeProcessor;
+        private IEDGEProcessor _edgeProcessor;
 
         private SessionInfo sessionInfo;
 
