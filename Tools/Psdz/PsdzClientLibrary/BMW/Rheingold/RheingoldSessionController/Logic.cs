@@ -167,7 +167,11 @@ namespace BMW.Rheingold.RheingoldSessionController
         {
             get
             {
-                return false;
+                if (string.IsNullOrWhiteSpace(VecInfo?.VIN17))
+                {
+                    return false;
+                }
+                return RestrictedVins.Any((VinNotSendDataModel rv) => rv.VIN.Equals(VecInfo.VIN17, StringComparison.InvariantCultureIgnoreCase) && rv.IsTransferFuelConsumptionDataForbidden);
             }
         }
 
@@ -191,7 +195,8 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public TransactionMetaData OperationContinued { get; set; }
 
-        //public IDatabaseProvider DatabaseProvider => database;
+        [PreserveSource(Hint = "IDatabaseProvider", Placeholder = true)]
+        public PsdzDatabase DatabaseProvider => database;
 
         public IIndustrialCustomerManager IndustrialCustomer => IndustrialCustomerManager.Instance;
 
