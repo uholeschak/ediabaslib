@@ -54,6 +54,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/trans_mlkit_privacy" />
+        <Button
+            android:id="@+id/buttonMlKitModel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/trans_mlkit_model" />
         <TextView
             android:id="@+id/textViewTransKeyDesc"
             android:layout_width="match_parent"

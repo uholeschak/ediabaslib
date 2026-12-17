@@ -54,6 +54,7 @@ namespace BmwDeepObd
         private RadioButton _radioButtonTranslatorGoogleApis;
         private RadioButton _radioButtonTranslatorMlKit;
         private Button _buttonMlKitPrivacy;
+        private Button _buttonMlKitModel;
         private TextView _textViewTransKeyDesc;
         private LinearLayout _layoutYandexKey;
         private TextView _textViewTransKeyCopyTitle;
@@ -135,6 +136,12 @@ namespace BmwDeepObd
             _buttonMlKitPrivacy.Click += (sender, args) =>
             {
                 ShowMlKitConsent(!MlKitTranslator.HasConsent(this));
+            };
+
+            _buttonMlKitModel = FindViewById<Button>(Resource.Id.buttonMlKitModel);
+            _buttonMlKitModel.Click += (sender, args) =>
+            {
+                ShowMlKitModels();
             };
 
             _textViewTransKeyDesc = FindViewById<TextView>(Resource.Id.textViewTransKeyDesc);
@@ -561,6 +568,90 @@ namespace BmwDeepObd
         }
 
         /// <summary>
+        /// Runs a blocking language model operation in a thread with a progress dialog.
+        /// </summary>
+        private void RunMlKitModelTask(int messageId, Func<string> operation, Action<string> finished)
+        {
+            Dialogs.CustomProgressDialog progress = new Dialogs.CustomProgressDialog(this);
+            progress.SetMessage(GetString(messageId));
+            progress.ButtonAbort.Enabled = false;
+            progress.Show();
+
+            Thread thread = new Thread(() =>
+            {
+                string errorMessage = operation();
+                RunOnUiThread(() =>
+                {
+                    progress.Dismiss();
+                    if (_activityCommon == null)
+                    {
+                        return;
+                    }
+
+                    finished(errorMessage);
+                });
+            });
+            thread.Start();
+        }
+
+        /// <summary>
+        /// Shows the downloaded language models, they could be updated or deleted.
+        /// </summary>
+        private void ShowMlKitModels()
+        {
+            if (_activityCommon == null || !MlKitTranslator.HasConsent(this))
+            {
+                return;
+            }
+
+            List<string> langList = null;
+            RunMlKitModelTask(Resource.String.trans_mlkit_model_reading, () =>
+            {
+                langList = MlKitTranslator.GetDownloadedModels(out string errorMessage);
+                return errorMessage;
+            }, errorMessage =>
+            {
+                if (langList == null)
+                {
+                    ShowMlKitModelResult(errorMessage, 0);
+                    return;
+                }
+
+                string models = langList.Count > 0 ? string.Join(", ", langList) : GetString(Resource.String.trans_mlkit_model_none);
+                new AlertDialog.Builder(this)
+                    .SetTitle(Resource.String.trans_mlkit_model_title)
+                    .SetMessage(string.Format(GetString(Resource.String.trans_mlkit_model_status), models))
+                    .SetPositiveButton(Resource.String.trans_mlkit_model_update, (sender, args) =>
+                    {
+                        string targetLang = _activityCommon?.GetCurrentLanguage();
+                        RunMlKitModelTask(Resource.String.trans_mlkit_model_updating, () =>
+                        {
+                            MlKitTranslator.UpdateModels(targetLang, out string updateError);
+                            return updateError;
+                        }, updateError => ShowMlKitModelResult(updateError, Resource.String.trans_mlkit_model_updated));
+                    })
+                    .SetNegativeButton(Resource.String.trans_mlkit_model_delete, (sender, args) =>
+                    {
+                        RunMlKitModelTask(Resource.String.trans_mlkit_model_deleting, () =>
+                        {
+                            MlKitTranslator.DeleteModels(out string deleteError);
+                            return deleteError;
+                        }, deleteError => ShowMlKitModelResult(deleteError, Resource.String.trans_mlkit_model_deleted));
+                    })
+                    .SetNeutralButton(Resource.String.trans_mlkit_model_close, (sender, args) => { })
+                    .Show();
+            });
+        }
+
+        private void ShowMlKitModelResult(string errorMessage, int successId)
+        {
+            string message = string.IsNullOrEmpty(errorMessage) && successId != 0
+                ? GetString(successId)
+                : string.Format(GetString(Resource.String.trans_mlkit_model_error), errorMessage ?? string.Empty);
+            Toast.MakeText(this, message, ToastLength.Long)?.Show();
+        }
+
+        /// <summary>
         /// Shows the data ML Kit sends to Google.
         /// selection: the user selected the translator, it is only used if the user accepts.
         /// Otherwise the user can withdraw the consent, then the default translator is selected.
@@ -730,6 +821,7 @@ namespace BmwDeepObd
                 }
 
                 _buttonMlKitPrivacy.Visibility = ActivityCommon.SelectedTranslator == ActivityCommon.TranslatorType.MlKitOnDevice ? ViewStates.Visible : ViewStates.Gone;
+                _buttonMlKitModel.Visibility = ActivityCommon.SelectedTranslator == ActivityCommon.TranslatorType.MlKitOnDevice && MlKitTranslator.HasConsent(this) ? ViewStates.Visible : ViewStates.Gone;
 
                 _textViewApiUrlPasteTitle.Visibility = apiUrlVisible ? ViewStates.Visible : ViewStates.Gone;
                 _editTextApiUrl.Visibility = apiUrlVisible ? ViewStates.Visible : ViewStates.Gone;

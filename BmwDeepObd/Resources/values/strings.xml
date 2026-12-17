@@ -231,6 +231,22 @@
   <string name="trans_mlkit_consent_reject">Reject</string>
   <string name="trans_mlkit_consent_withdraw">Withdraw consent</string>
   <string name="trans_mlkit_consent_keep">Keep</string>
+  <string name="trans_mlkit_model">Language model</string>
+  <string name="trans_mlkit_model_title">On-device translation: language model</string>
+  <string name="trans_mlkit_model_status">Downloaded language models: {0}
+
+Update: downloads the models for German and the app language again if Google offers a newer version (about 30 MB per language, use Wi-Fi).
+Delete: removes the models from this device, they are downloaded again with the next translation.</string>
+  <string name="trans_mlkit_model_none">none</string>
+  <string name="trans_mlkit_model_update">Update</string>
+  <string name="trans_mlkit_model_delete">Delete</string>
+  <string name="trans_mlkit_model_close">Close</string>
+  <string name="trans_mlkit_model_reading">Reading the language models</string>
+  <string name="trans_mlkit_model_updating">Updating the language models</string>
+  <string name="trans_mlkit_model_deleting">Deleting the language models</string>
+  <string name="trans_mlkit_model_updated">The language models are up to date.</string>
+  <string name="trans_mlkit_model_deleted">The language models have been deleted.</string>
+  <string name="trans_mlkit_model_error">Language model error: {0}</string>
   <string name="trans_mlkit_desc">{0} translates directly on this device without API key. The language model (about 30 MB) is downloaded once on first use, after that no internet connection is required.</string>
   <string name="trans_key_desc">For automatic translation with {0} a (free) API key and account is required, that allows a limited amount of translations per day.\nWith the buttons below log in to your account and create a key or display your existing ones.\nCopy the key from the web browser and paste it in the field below with the paste button.</string>
   <string name="trans_public_desc">For automatic translation with {0}, public undocumented APIs are used, which could change anytime without notice.\nWith the buttons below you could copy and paste the currently active API URLs.</string>
