@@ -1,5 +1,4 @@
-﻿using BMW.Authoring.API;
-using BMW.Authoring.API.Interface.SeamLM2Demand;
+﻿using BMW.Authoring.API.Interface.SeamLM2Demand;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SeamLM2;
 
 namespace BMW.Authoring.API.Implementation.SeamLM2Demand

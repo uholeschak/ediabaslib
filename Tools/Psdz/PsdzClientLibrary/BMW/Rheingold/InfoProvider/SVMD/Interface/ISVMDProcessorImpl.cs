@@ -1,5 +1,4 @@
-﻿using BMW.ISPI.TRIC.ISTA.Contracts;
-using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
+﻿using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.VehicleVin7Resolver;
 using BMW.Rheingold.CoreFramework;
