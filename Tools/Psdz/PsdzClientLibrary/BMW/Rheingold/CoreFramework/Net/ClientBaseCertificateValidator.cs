@@ -7,6 +7,7 @@ using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.ServiceModel;
 
+#pragma warning disable SYSLIB0014
 namespace BMW.Rheingold.CoreFramework.Net
 {
     public sealed class ClientBaseCertificateValidator : IDisposable
