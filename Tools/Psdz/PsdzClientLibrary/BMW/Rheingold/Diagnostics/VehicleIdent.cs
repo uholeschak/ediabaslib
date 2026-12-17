@@ -30,6 +30,8 @@ namespace BMW.Rheingold.Diagnostics
 
         private static bool hideUnknownFaults;
 
+        private static readonly DateTime CarbDataRelevantChinaProductionDate = new DateTime(2023, 1, 1);
+
         private static bool allowFsLesenErrorInterpretationResult = ConfigSettings.GetFeatureEnabledStatus("AllowFsLesenErrorResult").IsActive;
 
         private PsdzDatabase dbConnector { get; set; }
@@ -58,6 +60,57 @@ namespace BMW.Rheingold.Diagnostics
             {
                 ecuKom = value;
             }
+        }
+
+        public int RetryCount => ConfigSettings.getConfigint("BMW.Rheingold.Diagnostics.VehicleIdent.RetryCount", 1);
+
+        public bool IsCarbDataRelevant
+        {
+            get
+            {
+                Vehicle vehicle = VecInfo;
+                if (vehicle == null)
+                {
+                    Log.Info("VehicleIdent.IsCarbDataRelevant", "VecInfo is null");
+                    return false;
+                }
+                if (IsCarbRelevantBrand(vehicle))
+                {
+                    if (!IsCarbRelevantUsVehicle(vehicle))
+                    {
+                        return IsCarbRelevantChinaVehicle(vehicle);
+                    }
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        private bool IsCarbRelevantBrand(IVehicle vehicle)
+        {
+            if (!vehicle.Marke.Equals(BrandName.BMWPKW.ToString(useXmlEnumAttribute: true), StringComparison.OrdinalIgnoreCase) && !vehicle.Marke.Equals(BrandName.ROLLSROYCEPKW.ToString(useXmlEnumAttribute: true), StringComparison.OrdinalIgnoreCase))
+            {
+                return vehicle.Marke.Equals(BrandName.MINIPKW.ToString(useXmlEnumAttribute: true), StringComparison.OrdinalIgnoreCase);
+            }
+            return true;
+        }
+
+        private bool IsCarbRelevantUsVehicle(IVehicle vehicle)
+        {
+            if ("US".Equals(vehicle.Land, StringComparison.OrdinalIgnoreCase) || "USA".Equals(vehicle.Land, StringComparison.OrdinalIgnoreCase))
+            {
+                return "US".Equals(vehicle.BaseVersion, StringComparison.OrdinalIgnoreCase);
+            }
+            return false;
+        }
+
+        private bool IsCarbRelevantChinaVehicle(IVehicle vehicle)
+        {
+            if (vehicle.HasSA("8AA"))
+            {
+                return vehicle.ProductionDate >= CarbDataRelevantChinaProductionDate;
+            }
+            return false;
         }
 
         public VehicleIdent(Vehicle gvecInfo, PsdzDatabase dbConnector)
