@@ -1,5 +1,4 @@
-﻿using BMW.ISPI.TRIC.ISTA.Contracts.Models.BatteryDemandService;
-using BMW.Rheingold.CoreFramework.DatabaseProvider;
+﻿using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using PsdzClient;
 using System;
 using System.Collections.Generic;

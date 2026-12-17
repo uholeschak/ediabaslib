@@ -1,6 +1,4 @@
-﻿using PsdzClient;
-
-namespace BMW.iLean.CommonServices.Logging
+﻿namespace BMW.iLean.CommonServices.Logging
 {
     public enum EventKind
     {

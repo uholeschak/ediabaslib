@@ -1,5 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.DatabaseProvider.DatabaseProviderHelper;
-using System;
+﻿using System;
 
 namespace BMW.Rheingold.CoreFramework.DatabaseProvider.DatabaseProviderHelper
 {

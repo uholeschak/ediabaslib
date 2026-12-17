@@ -17,7 +17,6 @@ using BMW.Rheingold.CoreFramework.Contracts.ConnectionManagement;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.Interaction.Responses;
 using BMW.Rheingold.CoreFramework.Localization;
-using BMW.Rheingold.CoreFramework.Module;
 using BMW.Rheingold.ISTA.CoreFramework;
 using BMW.Rheingold.xVM;
 

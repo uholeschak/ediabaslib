@@ -1,5 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
-using BMW.Rheingold.Programming.API;
+﻿using BMW.Rheingold.Programming.API;
 using BMW.Rheingold.Programming.Controller.SecureCoding.Model;
 using System;
 using System.Collections.Generic;

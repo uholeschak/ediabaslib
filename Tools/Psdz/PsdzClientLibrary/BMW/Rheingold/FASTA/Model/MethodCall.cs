@@ -1,7 +1,6 @@
 ﻿using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using System;
 using BMW.Rheingold.FASTA.Scheme2;
-using static PsdzClient.ProgrammingJobs;
 
 namespace BMW.Rheingold.FASTA.Model
 {

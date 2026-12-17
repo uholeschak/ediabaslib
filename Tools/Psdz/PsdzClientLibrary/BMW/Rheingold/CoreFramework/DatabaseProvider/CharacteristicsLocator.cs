@@ -1,5 +1,4 @@
 ﻿using BMW.ISPI.TRIC.ISTA.Contracts.Interfaces;
-using BmwFileReader;
 using PsdzClient;
 using System;
 using System.Globalization;

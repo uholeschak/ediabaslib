@@ -3,7 +3,6 @@ using BMW.Rheingold.VehicleCommunication;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 
 namespace BMW.Rheingold.Module.ISTA

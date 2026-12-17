@@ -6,7 +6,6 @@ using BMW.Rheingold.CoreFramework.Contracts;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using BMW.Rheingold.Diagnostics;
 
 namespace BMW.Authoring.Vehicle
 {

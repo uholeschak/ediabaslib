@@ -1,7 +1,6 @@
 using BMW.Rheingold.CoreFramework.Contracts;
 using System;
 using BMW.Rheingold.CoreFramework;
-using BMW.Rheingold.CoreFramework.Module;
 
 namespace BMW.Rheingold.Module.ISTA
 {

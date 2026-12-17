@@ -1,6 +1,5 @@
 ﻿using BMW.ISPI.TRIC.ISTA.Contracts;
 using BMW.ISPI.TRIC.ISTA.Contracts.Interfaces;
-using PsdzClient;
 
 namespace BMW.Rheingold.CoreFramework.DatabaseProvider
 {

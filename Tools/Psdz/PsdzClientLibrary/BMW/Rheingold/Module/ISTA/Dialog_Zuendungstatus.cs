@@ -1,5 +1,4 @@
 ﻿using BMW.Rheingold.CoreFramework.Contracts;
-using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using System;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.Rheingold.CoreFramework;

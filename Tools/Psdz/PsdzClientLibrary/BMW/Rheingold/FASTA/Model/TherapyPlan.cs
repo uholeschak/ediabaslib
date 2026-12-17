@@ -1,7 +1,6 @@
 ﻿using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
-using BMW.Rheingold.Programming;
 using System.Collections.Generic;
 using BMW.Rheingold.FASTA.Scheme2;
 

@@ -13,7 +13,6 @@ using System;
 using BMW.Authoring.API.Implementation.HighVoltageBattery;
 using BMW.Authoring.API.Implementation.SeamLM2Demand;
 using BMW.ISPI.IstaServices.Client;
-using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.InfoProvider.CalibrationValue;
 using BMW.Rheingold.InfoProvider.HighVoltageBatteryPass;
 using BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Factories;

@@ -1,5 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.DatabaseProvider;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace BMW.ISPI.TRIC.ISTA.Contracts.Interfaces
 {

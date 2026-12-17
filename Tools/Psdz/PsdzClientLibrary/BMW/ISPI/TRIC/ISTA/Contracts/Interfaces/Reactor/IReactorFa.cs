@@ -1,5 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models;

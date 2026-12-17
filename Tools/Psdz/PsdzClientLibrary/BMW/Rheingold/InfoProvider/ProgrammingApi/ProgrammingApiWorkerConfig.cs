@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Xml.Serialization;
-using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 
 namespace BMW.Rheingold.InfoProvider.ProgrammingApi;
 

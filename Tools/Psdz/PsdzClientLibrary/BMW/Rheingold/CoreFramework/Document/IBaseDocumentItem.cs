@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using BMW.ISPI.IstaOperation.Contract.Document;
 
 namespace BMW.Rheingold.CoreFramework.Document
 {

@@ -1,6 +1,5 @@
 ﻿using BMW.Rheingold.CoreFramework.Contracts.FASTA;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
-using PsdzClient;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

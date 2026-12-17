@@ -7,7 +7,6 @@ using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.CoreFramework.Contracts.VehicleCommunication;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using BMW.Rheingold.CoreFramework.ImportantLogging;
-using BMW.Rheingold.VehicleCommunication;
 using PsdzClient;
 using System;
 using System.Collections.Generic;

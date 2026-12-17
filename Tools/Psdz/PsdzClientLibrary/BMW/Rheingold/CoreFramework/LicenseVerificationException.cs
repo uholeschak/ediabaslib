@@ -1,6 +1,5 @@
 ﻿using BMW.Rheingold.CoreFramework.Localization;
 using System;
-using BMW.Rheingold.CoreFramework.Utility;
 
 namespace BMW.Rheingold.CoreFramework
 {

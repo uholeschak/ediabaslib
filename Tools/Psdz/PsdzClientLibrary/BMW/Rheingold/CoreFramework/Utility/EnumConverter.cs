@@ -1,5 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
-using System;
+﻿using System;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 
 namespace BMW.Rheingold.CoreFramework.Utility

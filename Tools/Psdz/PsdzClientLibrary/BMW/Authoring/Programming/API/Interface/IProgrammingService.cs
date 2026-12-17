@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel;
-using BMW.Authoring;
 using BMW.Authoring.Programming.API.Models.Interfaces;
 using BMW.Rheingold.CoreFramework;
 

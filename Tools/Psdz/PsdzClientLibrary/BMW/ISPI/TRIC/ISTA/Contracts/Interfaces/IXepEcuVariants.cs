@@ -1,5 +1,4 @@
-﻿using BMW.ISPI.TRIC.ISTA.Contracts.Interfaces;
-using System;
+﻿using System;
 
 namespace BMW.ISPI.TRIC.ISTA.Contracts.Interfaces
 {

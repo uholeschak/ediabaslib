@@ -1,5 +1,4 @@
 ﻿using System;
-using BMW.Rheingold.CoreFramework.Contracts.Programming;
 using System.CodeDom.Compiler;
 using System.Collections.ObjectModel;
 using System.ComponentModel;

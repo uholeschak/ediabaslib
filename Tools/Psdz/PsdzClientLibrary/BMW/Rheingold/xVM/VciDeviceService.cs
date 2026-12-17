@@ -1,5 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts;
-using BMW.Rheingold.VehicleCommunication;
+﻿using BMW.Rheingold.VehicleCommunication;
 using System;
 using System.Collections;
 using System.Collections.Concurrent;

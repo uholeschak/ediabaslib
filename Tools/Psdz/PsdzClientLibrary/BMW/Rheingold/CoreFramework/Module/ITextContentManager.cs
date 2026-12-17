@@ -1,6 +1,4 @@
-﻿using System.Linq;
-using System.Xml;
-using BMW.Rheingold.CoreFramework.Contracts;
+﻿using BMW.Rheingold.CoreFramework.Contracts;
 
 namespace BMW.Rheingold.CoreFramework.Module
 {

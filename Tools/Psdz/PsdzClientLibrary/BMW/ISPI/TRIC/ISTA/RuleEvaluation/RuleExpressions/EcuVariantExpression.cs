@@ -1,5 +1,4 @@
-﻿using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
-using PsdzClient;
+﻿using PsdzClient;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;

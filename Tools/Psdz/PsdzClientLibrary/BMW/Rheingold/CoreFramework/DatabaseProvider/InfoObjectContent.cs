@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using Windows.UI.Text;
 
 namespace BMW.Rheingold.CoreFramework.DatabaseProvider
 {

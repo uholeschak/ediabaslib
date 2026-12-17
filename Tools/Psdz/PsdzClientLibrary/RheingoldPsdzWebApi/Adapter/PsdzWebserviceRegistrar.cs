@@ -1,6 +1,5 @@
 ﻿using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Utility;
-using BMW.Rheingold.Measurement.Common;
 using Newtonsoft.Json;
 using PsdzClient;
 using System;

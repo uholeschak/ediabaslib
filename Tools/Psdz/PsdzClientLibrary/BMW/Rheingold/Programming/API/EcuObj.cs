@@ -2,7 +2,6 @@
 using BMW.Rheingold.CoreFramework.Programming.Data.Ecu;
 using System.Collections.Generic;
 using System.Linq;
-using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
 
 namespace BMW.Rheingold.Programming.API

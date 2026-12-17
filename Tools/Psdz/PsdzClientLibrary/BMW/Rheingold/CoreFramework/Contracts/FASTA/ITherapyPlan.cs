@@ -1,5 +1,4 @@
 ﻿using BMW.Rheingold.CoreFramework.Contracts.Programming;
-using BMW.Rheingold.Programming;
 using System.Collections.Generic;
 
 namespace BMW.Rheingold.CoreFramework.Contracts.FASTA

@@ -1,5 +1,4 @@
 ﻿using System;
-using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using System.Collections.Generic;
 using System.ComponentModel;
 using BMW.Authoring.Session.Interface;

@@ -1,8 +1,6 @@
-﻿using BMW.Authoring.Vehicle;
-using BMW.Rheingold.CoreFramework;
+﻿using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
-using PsdzClient;
 using System;
 
 namespace BMW.Rheingold.RheingoldSessionController

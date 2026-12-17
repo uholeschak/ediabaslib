@@ -1,6 +1,4 @@
-﻿using System.Numerics;
-
-namespace BMW.Rheingold.Measurement.Common
+﻿namespace BMW.Rheingold.Measurement.Common
 {
     public struct DsoMeasuringValue
     {

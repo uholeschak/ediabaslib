@@ -8,7 +8,6 @@ using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.InfoProvider.SVMD.Interface;
 using System;
 using System.Collections.Generic;
-using BMW.ISPI.TRIC.ISTA.Contracts;
 using BMW.ISPI.TRIC.ISTA.Contracts.Interfaces.VehicleIdent;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD;
 using BMW.ISPI.TRIC.ISTA.Contracts.Models.VehicleVin7Resolver;

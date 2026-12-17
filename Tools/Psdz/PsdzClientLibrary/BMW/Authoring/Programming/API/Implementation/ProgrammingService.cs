@@ -1,13 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using BMW.Authoring;
 using BMW.Authoring.API;
-using BMW.Authoring.Programming.API.Interface;
 using BMW.Authoring.Programming.API.Models.Implementation;
-using BMW.Authoring.Programming.API.Models.Interfaces;
 using BMW.Rheingold.CoreFramework.Contracts.Programming;
-using BMW.Rheingold.CoreFramework.Contracts.Vehicle;
 using BMW.Rheingold.RheingoldSessionController;
 
 #pragma warning disable CS0618

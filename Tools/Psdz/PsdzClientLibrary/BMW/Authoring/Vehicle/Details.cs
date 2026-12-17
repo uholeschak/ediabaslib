@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using BMW.Rheingold.CoreFramework.Contracts;
 
 namespace BMW.Authoring.Vehicle
 {

@@ -5,7 +5,6 @@ using BMW.ISPI.TRIC.ISTA.Contracts.Models.SVMD.DTOs;
 using System;
 using System.Globalization;
 using System.Linq;
-using BMW.ISPI.TRIC.ISTA.Contracts;
 
 namespace BMW.ISPI.TRIC.ISTA.MappingBackendsResponses.SVMD
 {

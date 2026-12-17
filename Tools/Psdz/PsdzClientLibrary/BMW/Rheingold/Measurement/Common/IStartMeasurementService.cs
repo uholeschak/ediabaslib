@@ -1,5 +1,4 @@
 ﻿using System.Threading.Tasks;
-using PsdzClient;
 using BMW.Rheingold.CoreFramework;
 using BMW.Rheingold.CoreFramework.Measurement;
 using BMW.Rheingold.Measurement.Common.Contract;
