@@ -63,12 +63,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private readonly FaultFilter faultFilterSettings;
 
-        [PreserveSource(Added = true)]
-        private readonly ClientContext clientContext;
-
-        [PreserveSource(Added = true)]
-        private readonly ProgrammingJobs programmingJobs;
-
+        [PreserveSource(Hint = "IDatabaseProvider", Placeholder = true)]
         private readonly PsdzDatabase database;
 
         protected MultidimensionalApplicationState applicationState;
@@ -77,7 +72,7 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public bool fastaRunningBackground;
 
-        private Vehicle vecInfo;
+        private BMW.Rheingold.CoreFramework.DatabaseProvider.Vehicle vecInfo;
 
         private IOperationServices services;
 
@@ -115,6 +110,8 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private bool isSendFastaDataForbiddenBitsQueueFullField;
 
+        protected bool vehicleServiceInfoStartSessionSent;
+
         private List<VinNotSendDataModel> restrictedVins = new List<VinNotSendDataModel>();
 
         public bool operationIsBeingCreated;
@@ -129,9 +126,17 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         private Action calculateTestplan;
 
-        private Dealer dealer;
+        private BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer.Dealer dealer;
+
+        //private IEDGEProcessor _edgeProcessor;
 
         private SessionInfo sessionInfo;
+
+        [PreserveSource(Added = true)]
+        private readonly ClientContext clientContext;
+
+        [PreserveSource(Added = true)]
+        private readonly ProgrammingJobs programmingJobs;
 
         public bool IsPrintPopupOpen { get; set; }
 
