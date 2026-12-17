@@ -1,4 +1,4 @@
-using Android.App.Backup;
+﻿using Android.App.Backup;
 using Android.Bluetooth;
 using Android.Content;
 using Android.Content.PM;
@@ -8074,10 +8074,12 @@ namespace BmwDeepObd
 
                                     mlKitTransList = MlKitTranslator.Translate(transList, _transCurrentLang, out string mlKitError);
                                     success = mlKitTransList != null;
+#if DEBUG
                                     if (!success && !string.IsNullOrEmpty(mlKitError))
                                     {
                                         Android.Util.Log.Warn(Tag, string.Format("ML Kit translation failed: {0}", mlKitError));
                                     }
+#endif
                                     break;
                                 }
                         }
