@@ -9,12 +9,11 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace BMW.Rheingold.InfoProvider.CeSIM.Services;
-
 internal class CESIMService : InfoProvider, IWebcallSpy
 {
     internal HttpWebResponse SendCeSIMData(string message)
     {
-        base.Request = message;
+        Request = message;
         StringBuilder stringBuilder = new StringBuilder();
         HttpWebRequest httpWebRequest = CreateRequest(message);
         HttpWebResponse httpWebResponse = null;
@@ -22,7 +21,7 @@ internal class CESIMService : InfoProvider, IWebcallSpy
         try
         {
             httpWebResponse = httpWebRequest.GetResponseAsync().Result as HttpWebResponse;
-            base.StatusCode = httpWebResponse.StatusCode;
+            StatusCode = httpWebResponse.StatusCode;
             stringBuilder.AppendLine($"StatusCode: {httpWebResponse.StatusCode}");
             value = ReadStreamFromResponseAsync(httpWebResponse).Result;
             stringBuilder.AppendLine(value);
@@ -31,11 +30,13 @@ internal class CESIMService : InfoProvider, IWebcallSpy
         {
             value = string.Empty;
         }
+
         if (string.IsNullOrEmpty(value))
         {
             stringBuilder.AppendLine("No response content available.");
         }
-        base.Response = stringBuilder.ToString();
+
+        Response = stringBuilder.ToString();
         return httpWebResponse;
     }
 
@@ -52,12 +53,13 @@ internal class CESIMService : InfoProvider, IWebcallSpy
 
     private HttpWebRequest CreateRequest(string message)
     {
-        HttpWebRequest httpWebRequest = GetWebRequest(new Uri(base.Url), BackendServiceType.CeSIM) as HttpWebRequest;
-        if (!base.PreAuthenticate && BMW.Rheingold.CoreFramework.CoreFramework.OSSModeActive)
+        HttpWebRequest httpWebRequest = GetWebRequest(new Uri(Url), BackendServiceType.CeSIM) as HttpWebRequest;
+        if (!PreAuthenticate && BMW.Rheingold.CoreFramework.CoreFramework.OSSModeActive)
         {
             httpWebRequest.ClientCertificates.Add(CertificateInstaller.GetOssCertificateFromStore());
             httpWebRequest.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.ASCII.GetBytes(ConfigSettings.getConfigString("BMW.Rheingold.WebService.NetworkCredential.Username", "istanext") + ":" + ConfigSettings.getConfigString("BMW.Rheingold.WebService.NetworkCredential.Password", "ZkvDkROqrRi36N0JhHYDbkPWuSmlUhgj")));
         }
+
         byte[] bytes = Encoding.UTF8.GetBytes(message);
         httpWebRequest.Method = "PUT";
         httpWebRequest.ContentType = "application/json; charset=utf-8";
