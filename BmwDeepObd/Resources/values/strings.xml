@@ -224,6 +224,13 @@
   <string name="trans_translator_yandex_cloud">Yandex Cloud</string>
   <string name="trans_translator_google_apis">Google APIs</string>
   <string name="trans_translator_mlkit">On-device (offline, ML Kit)</string>
+  <string name="trans_mlkit_privacy">Data sent to Google</string>
+  <string name="trans_mlkit_consent_title">On-device translation: data sent to Google</string>
+  <string name="trans_mlkit_consent_text">The texts are translated on this device and are not sent anywhere. The translation library (Google ML Kit) sends the following data to Google for diagnostics and usage statistics, encrypted, and not shared with third parties:\n\n• Device information (manufacturer, model, Android version)\n• App information (package name, app version)\n• Performance metrics (for example the translation time)\n• Error codes\n• API configuration: source and target language\n\nThe language model (about 30 MB) is downloaded from Google once.\n\nWithout your consent the on-device translator is not used and ML Kit is not started.</string>
+  <string name="trans_mlkit_consent_accept">Accept</string>
+  <string name="trans_mlkit_consent_reject">Reject</string>
+  <string name="trans_mlkit_consent_withdraw">Withdraw consent</string>
+  <string name="trans_mlkit_consent_keep">Keep</string>
   <string name="trans_mlkit_desc">{0} translates directly on this device without API key. The language model (about 30 MB) is downloaded once on first use, after that no internet connection is required.</string>
   <string name="trans_key_desc">For automatic translation with {0} a (free) API key and account is required, that allows a limited amount of translations per day.\nWith the buttons below log in to your account and create a key or display your existing ones.\nCopy the key from the web browser and paste it in the field below with the paste button.</string>
   <string name="trans_public_desc">For automatic translation with {0}, public undocumented APIs are used, which could change anytime without notice.\nWith the buttons below you could copy and paste the currently active API URLs.</string>

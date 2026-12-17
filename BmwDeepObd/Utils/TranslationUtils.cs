@@ -636,7 +636,7 @@ namespace BmwDeepObd
                     return !string.IsNullOrWhiteSpace(ActivityCommon.GoogleApisUrl);
 
                 case ActivityCommon.TranslatorType.MlKitOnDevice:
-                    return true;
+                    return MlKitTranslator.HasConsent();
             }
 
             return false;

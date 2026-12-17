@@ -1,7 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Android.Content;
 using Android.Gms.Tasks;
 using Xamarin.Google.MLKit.Common.Model;
+using Xamarin.Google.MLKit.Common.SDKInternal;
 using Xamarin.Google.MLKit.NL.Translate;
 
 namespace BmwDeepObd
@@ -10,11 +12,16 @@ namespace BmwDeepObd
     /// On-device German translation with Google ML Kit.
     /// The language model is downloaded once (about 30 MB per language), after that no network access is required.
     /// All methods are blocking and must not be called from the UI thread.
+    /// ML Kit sends diagnostic and usage data to Google. Its automatic start (MlKitInitProvider) is removed in the manifest,
+    /// ML Kit is only initialized and used after the user agreed to this data collection (opt-in).
     /// </summary>
     public static class MlKitTranslator
     {
         public const int MaxStringsPerRequest = 50;
+        private const string PrefsName = "mlkit_translator";
+        private const string PrefsConsent = "data_consent";
         private static readonly object TranslatorLock = new object();
+        private static bool _initialized;
         private static ITranslator _translator;
         private static string _translatorTargetLang;
 
@@ -42,13 +49,61 @@ namespace BmwDeepObd
             return langList;
         }
 
+        /// <summary>
+        /// True if the user agreed that ML Kit sends diagnostic and usage data to Google.
+        /// </summary>
+        public static bool HasConsent(Context context = null)
+        {
+            try
+            {
+                ISharedPreferences prefs = (context ?? Android.App.Application.Context).GetSharedPreferences(PrefsName, FileCreationMode.Private);
+                return prefs?.GetBoolean(PrefsConsent, false) ?? false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        public static void SetConsent(Context context, bool consent)
+        {
+            try
+            {
+                ISharedPreferences prefs = (context ?? Android.App.Application.Context).GetSharedPreferences(PrefsName, FileCreationMode.Private);
+                ISharedPreferencesEditor editor = prefs?.Edit();
+                editor?.PutBoolean(PrefsConsent, consent);
+                editor?.Apply();
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
+
+            if (!consent)
+            {
+                CloseTranslator();
+            }
+        }
+
         public static List<string> Translate(List<string> textList, string targetLang, out string errorMessage)
         {
             errorMessage = null;
+            if (!HasConsent())
+            {
+                errorMessage = "No consent for the ML Kit data collection";
+                return null;
+            }
+
             try
             {
                 lock (TranslatorLock)
                 {
+                    if (!_initialized)
+                    {
+                        MlKitContext.InitializeIfNeeded(Android.App.Application.Context);
+                        _initialized = true;
+                    }
+
                     ITranslator translator = GetTranslator(targetLang);
                     if (translator == null)
                     {

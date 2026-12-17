@@ -49,6 +49,11 @@
               android:layout_height="wrap_content"
               android:text="@string/trans_translator_mlkit" />
         </RadioGroup>
+        <Button
+            android:id="@+id/buttonMlKitPrivacy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/trans_mlkit_privacy" />
         <TextView
             android:id="@+id/textViewTransKeyDesc"
             android:layout_width="match_parent"
