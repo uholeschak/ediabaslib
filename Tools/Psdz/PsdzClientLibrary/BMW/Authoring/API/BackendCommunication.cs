@@ -13,6 +13,7 @@ using System;
 using BMW.Authoring.API.Implementation.HighVoltageBattery;
 using BMW.Authoring.API.Implementation.SeamLM2Demand;
 using BMW.ISPI.IstaServices.Client;
+using BMW.Rheingold.InfoProvider;
 using BMW.Rheingold.InfoProvider.CalibrationValue;
 using BMW.Rheingold.InfoProvider.HighVoltageBatteryPass;
 using BMW.Rheingold.InfoProvider.HighVoltageBatteryPass.Factories;
@@ -65,9 +66,7 @@ namespace BMW.Authoring.API
 
         public IApiResult SendCustomerSimDataToBackend(string eid, string imei, string euicc)
         {
-            //[-] return new ApiResult(new CeSIMProcessorImpl(logic.Value.BackendCallWatchDog).SendCeSIMDataToBackend(authoringModule.Vehicle.VIN17, eid, imei, euicc));
-            //[+] return new ApiResult();
-            return new ApiResult();
+            return new ApiResult(new CeSIMProcessorImpl(logic.Value.BackendCallWatchDog).SendCeSIMDataToBackend(authoringModule.Vehicle.VIN17, eid, imei, euicc));
         }
 
         public IVtgDataHandler GetVtgDataHandler()
