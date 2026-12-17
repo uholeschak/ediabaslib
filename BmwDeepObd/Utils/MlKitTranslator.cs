@@ -114,6 +114,31 @@ namespace BmwDeepObd
                     DownloadConditions conditions = new DownloadConditions.Builder().Build();
                     TasksClass.Await(translator.DownloadModelIfNeeded(conditions));
 
+                    // Start all translations first and wait for the results afterwards,
+                    // waiting for each text before starting the next one is much slower.
+                    // Identical texts are translated only once.
+                    Dictionary<string, Android.Gms.Tasks.Task> taskDict = new Dictionary<string, Android.Gms.Tasks.Task>();
+                    foreach (string text in textList)
+                    {
+                        if (string.IsNullOrWhiteSpace(text))
+                        {
+                            continue;
+                        }
+
+                        string request = text.TrimEnd();
+                        if (!taskDict.ContainsKey(request))
+                        {
+                            taskDict.Add(request, translator.Translate(request));
+                        }
+                    }
+
+                    Dictionary<string, string> translationDict = new Dictionary<string, string>();
+                    foreach (KeyValuePair<string, Android.Gms.Tasks.Task> entry in taskDict)
+                    {
+                        Java.Lang.Object result = TasksClass.Await(entry.Value);
+                        translationDict[entry.Key] = result?.ToString();
+                    }
+
                     List<string> resultList = new List<string>();
                     foreach (string text in textList)
                     {
@@ -123,8 +148,7 @@ namespace BmwDeepObd
                             continue;
                         }
 
-                        Java.Lang.Object result = TasksClass.Await(translator.Translate(text.TrimEnd()));
-                        string translation = result?.ToString();
+                        translationDict.TryGetValue(text.TrimEnd(), out string translation);
                         resultList.Add(string.IsNullOrEmpty(translation) ? text : translation);
                     }
 
