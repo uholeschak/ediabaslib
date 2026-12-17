@@ -233,10 +233,7 @@
   <string name="trans_mlkit_consent_keep">Keep</string>
   <string name="trans_mlkit_model">Language model</string>
   <string name="trans_mlkit_model_title">On-device translation: language model</string>
-  <string name="trans_mlkit_model_status">Downloaded language models: {0}
-
-Update: downloads the models for German and the app language again if Google offers a newer version (about 30 MB per language, use Wi-Fi).
-Delete: removes the models from this device, they are downloaded again with the next translation.</string>
+  <string name="trans_mlkit_model_status">Downloaded language models:{0}\n\nUpdate: downloads the models for German and the app language again if Google offers a newer version (about 30 MB per language, use Wi-Fi).\nDelete: removes the models from this device, they are downloaded again with the next translation.</string>
   <string name="trans_mlkit_model_none">none</string>
   <string name="trans_mlkit_model_update">Update</string>
   <string name="trans_mlkit_model_delete">Delete</string>

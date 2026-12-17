@@ -189,9 +189,22 @@ namespace BmwDeepObd
         }
 
         /// <summary>
-        /// Returns the downloaded language models (language codes), null on error.
+        /// A downloaded language model. ML Kit offers no model version (RemoteModel.getModelHash is not available at runtime).
         /// </summary>
-        public static List<string> GetDownloadedModels(out string errorMessage)
+        public class ModelInfo
+        {
+            public ModelInfo(string language)
+            {
+                Language = language;
+            }
+
+            public string Language { get; }
+        }
+
+        /// <summary>
+        /// Returns the downloaded language models, null on error.
+        /// </summary>
+        public static List<ModelInfo> GetDownloadedModels(out string errorMessage)
         {
             errorMessage = null;
             if (!HasConsent())
@@ -206,7 +219,7 @@ namespace BmwDeepObd
                 {
                     EnsureInitialized();
                     Java.Lang.Object result = TasksClass.Await(RemoteModelManager.Instance.GetDownloadedModels(Java.Lang.Class.FromType(typeof(TranslateRemoteModel))));
-                    List<string> langList = new List<string>();
+                    List<ModelInfo> modelList = new List<ModelInfo>();
                     Java.Util.ICollection modelSet = result != null ? Android.Runtime.Extensions.JavaCast<Java.Util.ICollection>(result) : null;
                     Java.Lang.Object[] models = modelSet?.ToArray();
                     if (models != null)
@@ -216,13 +229,13 @@ namespace BmwDeepObd
                             TranslateRemoteModel model = Android.Runtime.Extensions.JavaCast<TranslateRemoteModel>(item);
                             if (!string.IsNullOrEmpty(model?.Language))
                             {
-                                langList.Add(model.Language);
+                                modelList.Add(new ModelInfo(model.Language));
                             }
                         }
                     }
 
-                    langList.Sort(StringComparer.OrdinalIgnoreCase);
-                    return langList;
+                    modelList.Sort((a, b) => string.Compare(a.Language, b.Language, StringComparison.OrdinalIgnoreCase));
+                    return modelList;
                 }
             }
             catch (Exception ex)
@@ -274,8 +287,8 @@ namespace BmwDeepObd
         public static bool DeleteModels(out string errorMessage)
         {
             errorMessage = null;
-            List<string> langList = GetDownloadedModels(out errorMessage);
-            if (langList == null)
+            List<ModelInfo> modelList = GetDownloadedModels(out errorMessage);
+            if (modelList == null)
             {
                 return false;
             }
@@ -285,8 +298,9 @@ namespace BmwDeepObd
                 lock (TranslatorLock)
                 {
                     CloseTranslatorInternal();
-                    foreach (string lang in langList)
+                    foreach (ModelInfo modelInfo in modelList)
                     {
+                        string lang = modelInfo.Language;
                         if (string.Compare(lang, TranslateLanguage.English, StringComparison.OrdinalIgnoreCase) == 0)
                         {   // the English model is part of ML Kit and can't be deleted
                             continue;

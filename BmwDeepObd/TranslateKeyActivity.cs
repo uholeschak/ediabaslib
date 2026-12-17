@@ -604,20 +604,41 @@ namespace BmwDeepObd
                 return;
             }
 
-            List<string> langList = null;
+            List<MlKitTranslator.ModelInfo> modelList = null;
             RunMlKitModelTask(Resource.String.trans_mlkit_model_reading, () =>
             {
-                langList = MlKitTranslator.GetDownloadedModels(out string errorMessage);
+                modelList = MlKitTranslator.GetDownloadedModels(out string errorMessage);
                 return errorMessage;
             }, errorMessage =>
             {
-                if (langList == null)
+                if (modelList == null)
                 {
                     ShowMlKitModelResult(errorMessage, 0);
                     return;
                 }
 
-                string models = langList.Count > 0 ? string.Join(", ", langList) : GetString(Resource.String.trans_mlkit_model_none);
+                StringBuilder sbModels = new StringBuilder();
+                foreach (MlKitTranslator.ModelInfo modelInfo in modelList)
+                {
+                    string langName = modelInfo.Language;
+                    try
+                    {
+                        string displayName = new Java.Util.Locale(modelInfo.Language).GetDisplayLanguage(Java.Util.Locale.English);
+                        if (!string.IsNullOrEmpty(displayName) && string.Compare(displayName, modelInfo.Language, StringComparison.OrdinalIgnoreCase) != 0)
+                        {
+                            langName = string.Format("{0} – {1}", modelInfo.Language, displayName);
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // ignored
+                    }
+
+                    sbModels.Append("\n• ");
+                    sbModels.Append(langName);
+                }
+
+                string models = modelList.Count > 0 ? sbModels.ToString() : " " + GetString(Resource.String.trans_mlkit_model_none);
                 new AlertDialog.Builder(this)
                     .SetTitle(Resource.String.trans_mlkit_model_title)
                     .SetMessage(string.Format(GetString(Resource.String.trans_mlkit_model_status), models))
