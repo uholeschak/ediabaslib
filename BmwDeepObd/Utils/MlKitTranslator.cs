@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Android.Content;
+using Android.Content.Res;
 using Android.Gms.Tasks;
 using Xamarin.Google.MLKit.Common.Model;
 using Xamarin.Google.MLKit.Common.SDKInternal;
@@ -14,16 +15,39 @@ namespace BmwDeepObd
     /// All methods are blocking and must not be called from the UI thread.
     /// ML Kit sends diagnostic and usage data to Google. Its automatic start (MlKitInitProvider) is removed in the manifest,
     /// ML Kit is only initialized and used after the user agreed to this data collection (opt-in).
+    /// The translator (about 40 MB of native memory for the model) stays open while texts are translated,
+    /// it is closed after <see cref="IdleCloseTime"/> without translation and when the app goes to the background.
     /// </summary>
     public static class MlKitTranslator
     {
         public const int MaxStringsPerRequest = 50;
+        public static readonly TimeSpan IdleCloseTime = TimeSpan.FromMinutes(2);
         private const string PrefsName = "mlkit_translator";
         private const string PrefsConsent = "data_consent";
         private static readonly object TranslatorLock = new object();
         private static bool _initialized;
         private static ITranslator _translator;
         private static string _translatorTargetLang;
+        private static System.Threading.Timer _idleTimer;
+        private static MemoryCallbacks _memoryCallbacks;
+        private static ActivityCallbacks _activityCallbacks;
+
+        /// <summary>
+        /// Called at app start: watches the visible activities and the memory state to release the model.
+        /// This does not start ML Kit.
+        /// </summary>
+        public static void RegisterAppCallbacks(Android.App.Application application)
+        {
+            if (application == null || _activityCallbacks != null)
+            {
+                return;
+            }
+
+            _activityCallbacks = new ActivityCallbacks();
+            application.RegisterActivityLifecycleCallbacks(_activityCallbacks);
+            _memoryCallbacks = new MemoryCallbacks();
+            application.RegisterComponentCallbacks(_memoryCallbacks);
+        }
 
         public static List<string> GetLanguages()
         {
@@ -100,6 +124,10 @@ namespace BmwDeepObd
                 {
                     EnsureInitialized();
 
+                    // closed again after the idle time, a following batch restarts the timer
+                    _idleTimer ??= new System.Threading.Timer(state => CloseTranslator(), null, System.Threading.Timeout.InfiniteTimeSpan, System.Threading.Timeout.InfiniteTimeSpan);
+                    _idleTimer.Change(IdleCloseTime, System.Threading.Timeout.InfiniteTimeSpan);
+
                     ITranslator translator = GetTranslator(targetLang);
                     if (translator == null)
                     {
@@ -148,6 +176,7 @@ namespace BmwDeepObd
                         resultList.Add(string.IsNullOrEmpty(translation) ? text : translation);
                     }
 
+                    _idleTimer.Change(IdleCloseTime, System.Threading.Timeout.InfiniteTimeSpan);
                     return resultList;
                 }
             }
@@ -328,6 +357,76 @@ namespace BmwDeepObd
             _translator = Translation.GetClient(options);
             _translatorTargetLang = mlKitTarget;
             return _translator;
+        }
+
+        /// <summary>
+        /// Releases the model when the app is no longer visible or the system is low on memory.
+        /// </summary>
+        private class MemoryCallbacks : Java.Lang.Object, IComponentCallbacks2
+        {
+            public void OnTrimMemory(TrimMemory level)
+            {
+                if (level >= TrimMemory.UiHidden)
+                {
+                    CloseTranslator();
+                }
+            }
+
+            public void OnLowMemory()
+            {
+                CloseTranslator();
+            }
+
+            public void OnConfigurationChanged(Configuration newConfig)
+            {
+            }
+        }
+
+        /// <summary>
+        /// Releases the model when no activity of the app is visible any more.
+        /// UI_HIDDEN is not sent while a foreground service (MCP server) keeps the process in the foreground.
+        /// </summary>
+        private class ActivityCallbacks : Java.Lang.Object, Android.App.Application.IActivityLifecycleCallbacks
+        {
+            private int _startedCount;
+
+            public void OnActivityStarted(Android.App.Activity activity)
+            {
+                _startedCount++;
+            }
+
+            public void OnActivityStopped(Android.App.Activity activity)
+            {
+                if (_startedCount > 0)
+                {
+                    _startedCount--;
+                }
+
+                if (_startedCount == 0 && !activity.IsChangingConfigurations)
+                {
+                    System.Threading.Tasks.Task.Run(CloseTranslator);
+                }
+            }
+
+            public void OnActivityCreated(Android.App.Activity activity, Android.OS.Bundle savedInstanceState)
+            {
+            }
+
+            public void OnActivityResumed(Android.App.Activity activity)
+            {
+            }
+
+            public void OnActivityPaused(Android.App.Activity activity)
+            {
+            }
+
+            public void OnActivitySaveInstanceState(Android.App.Activity activity, Android.OS.Bundle outState)
+            {
+            }
+
+            public void OnActivityDestroyed(Android.App.Activity activity)
+            {
+            }
         }
 
         private static void CloseTranslatorInternal()
