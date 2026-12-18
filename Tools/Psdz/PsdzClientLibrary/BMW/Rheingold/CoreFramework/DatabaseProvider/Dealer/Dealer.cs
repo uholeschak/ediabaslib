@@ -1,9 +1,10 @@
 ﻿
-using System.Text;
 using BMW.ISPI.TRIC.ISTA.Contracts.Enums;
 using BMW.ISPI.TRIC.ISTA.Contracts.Interfaces;
 using BMW.Rheingold.CoreFramework.Contracts;
 using PsdzClient;
+using System.Collections.Generic;
+using System.Text;
 
 #pragma warning disable CS0649, CS0618
 namespace BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer
@@ -100,6 +101,11 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider.Dealer
         public string GetDistributionPartnerNumber(int length)
         {
             return ConfigSettings.TEST_DISTRIBUTION_PARTNER_NUMBER;
+        }
+
+        public ISet<string> RetrieveInternationalDealerNumbers()
+        {
+            return new HashSet<string>();
         }
     }
 }

@@ -16,7 +16,9 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
 using BMW.Rheingold.CoreFramework.DatabaseProvider.SWT;
+using BMW.Rheingold.InfoProvider.SWT.Services;
 
+#pragma warning disable CS0219
 namespace BMW.Rheingold.InfoProvider
 {
     public class SWTProcessorImpl : WebcallProcessor<SWTProcessorImpl>, ISwtProcessorImpl, ISWTProcessor, ISWTProcessorInternal

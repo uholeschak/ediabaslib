@@ -1,11 +1,12 @@
-﻿using System.IO;
+﻿using PsdzClient;
 using System.Net;
 using System.Threading;
-using System.Web.Services.Protocols;
 using System.Xml;
+using BMW.Rheingold.InfoProvider.WebcallSpy;
 
 namespace System.Web.Services.Protocols
 {
+    [PreserveSource(Hint = "Dummy class")]
     public class SoapHttpClientProtocol : HttpWebClientProtocol
     {
         private class InvokeAsyncState
@@ -35,6 +36,26 @@ namespace System.Web.Services.Protocols
         protected void InvokeAsync(string methodName, object[] parameters, SendOrPostCallback callback, object userState)
         {
 
+        }
+
+        protected virtual XmlWriter GetWriterForMessage(SoapClientMessage message, int bufferSize)
+        {
+            return null;
+        }
+
+        protected virtual WebResponse GetWebResponse(WebRequest request)
+        {
+            return null;
+        }
+
+        protected virtual WebResponse GetWebResponse(WebRequest request, IAsyncResult result)
+        {
+            return null;
+        }
+
+        protected virtual XmlReader GetReaderForMessage(SoapClientMessage message, int bufferSize)
+        {
+            return null;
         }
     }
 }

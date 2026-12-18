@@ -37,9 +37,11 @@ using BMW.Rheingold.CoreFramework.Localization;
 using BMW.Rheingold.CoreFramework.Metrics;
 using BMW.Rheingold.CoreFramework.SessionController;
 using BMW.Rheingold.Diagnostics;
+using BMW.Rheingold.InfoProvider;
 using BMW.Rheingold.InfoProvider.CalibrationValue;
 using BMW.Rheingold.InfoProvider.EDGE;
 using BMW.Rheingold.InfoProvider.EDGE.Factories;
+using BMW.Rheingold.InfoProvider.SWT;
 using BMW.Rheingold.RheingoldSessionController.Core;
 using BMW.Rheingold.RheingoldSessionController.Module;
 using BMW.Rheingold.RheingoldSessionController.Utilities;
@@ -636,7 +638,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             InitProgrammingSessionData();
             if (ReadBooleanRegistryKey("BMW.Rheingold.RheingoldSessionController.Logic.SetupSWTProcessorV1"))
             {
-                //[-] swtProcessor = new SwtProcessorService(new SWTProcessorImpl(this));
+                swtProcessor = new SwtProcessorService(new SWTProcessorImpl(this));
             }
             else
             {
