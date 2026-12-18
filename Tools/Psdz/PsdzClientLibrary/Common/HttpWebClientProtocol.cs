@@ -12,7 +12,14 @@ namespace System.Web.Services.Protocols
         public NetworkCredential Credentials { get; set; }
         public bool PreAuthenticate { get; set; }
 
+        public bool UseDefaultCredentials { get; set; }
+
         public string Url { get; set; }
+
+        protected void CancelAsync(object userState)
+        {
+
+        }
 
         protected virtual WebRequest GetWebRequest(Uri uri)
         {
