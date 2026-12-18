@@ -13,14 +13,16 @@ namespace BMW.Rheingold.CoreFramework
 {
     public class InfoObjectFactory : IInfoObjectFactory
     {
-        private static readonly IInfoObjectFactory FactoryInstance = new InfoObjectFactory(DatabaseProviderFactory.Instance);
+        [PreserveSource(Hint = "Removed", Placeholder = true)]
+        private static readonly PlaceholderType FactoryInstance;
 
         [PreserveSource(Hint = "IDatabaseProvider", Placeholder = true)]
         private readonly PsdzDatabase database;
 
         private readonly Dictionary<decimal, InfoObject> infoObjects = new Dictionary<decimal, InfoObject>();
 
-        public static IInfoObjectFactory Instance => FactoryInstance;
+        [PreserveSource(Hint = "Removed", Placeholder = true)]
+        public static PlaceholderType Instance => FactoryInstance;
 
         [PreserveSource(Hint = "IDatabaseProvider", SignatureModified = true)]
         public InfoObjectFactory(PsdzDatabase db)
@@ -30,8 +32,10 @@ namespace BMW.Rheingold.CoreFramework
 
         public ICollection<InfoObject> GetXepInfoObjectsNews(NewsPeriod period)
         {
-            ICollection<IXepInfoObject> xepInfoObjectsNews = database.GetXepInfoObjectsNews(period);
-            ICollection<InfoObject> collection = new Collection<InfoObject>();
+            //[-] ICollection<IXepInfoObject> xepInfoObjectsNews = database.GetXepInfoObjectsNews(period);
+            //[+] ICollection<IXepInfoObject> xepInfoObjectsNews = new List<IXepInfoObject>();
+            ICollection<IXepInfoObject> xepInfoObjectsNews = new List<IXepInfoObject>();
+            ICollection <InfoObject> collection = new Collection<InfoObject>();
             ResetDocumentTransformationForCachedInfoObjects();
             foreach (IXepInfoObject item in xepInfoObjectsNews)
             {
@@ -54,7 +58,9 @@ namespace BMW.Rheingold.CoreFramework
         public ICollection<InfoObject> GetDocumentByDiagObjects(ICollection<XEP_DIAGNOSISOBJECTSEX> diagObjects, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
         {
             ICollection<InfoObject> collection = new Collection<InfoObject>();
-            ICollection<IXepInfoObject> documentsByDiagObjects = database.GetDocumentsByDiagObjects(diagObjects, vehicle, ffmDynamicResolver, getHidden);
+            //[-] ICollection<IXepInfoObject> documentsByDiagObjects = database.GetDocumentsByDiagObjects(diagObjects, vehicle, ffmDynamicResolver, getHidden);
+            //[+] ICollection<IXepInfoObject> documentsByDiagObjects = new List<IXepInfoObject>();
+            ICollection<IXepInfoObject> documentsByDiagObjects = new List<IXepInfoObject>();
             int num = 1;
             foreach (IXepInfoObject item in documentsByDiagObjects)
             {
@@ -94,18 +100,20 @@ namespace BMW.Rheingold.CoreFramework
         public ICollection<InfoObject> GetDocumentByAttributWert(string attributWert, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
         {
             ICollection<InfoObject> collection = new Collection<InfoObject>();
-            foreach (IXepInfoObject item in database.GetDocumentByAttributWert(attributWert, vehicle, ffmDynamicResolver, getHidden))
-            {
-                collection.Add(CeateInfoObjectWithContent(item, vehicle, ffmDynamicResolver));
-            }
+            //[-] foreach (IXepInfoObject item in database.GetDocumentByAttributWert(attributWert, vehicle, ffmDynamicResolver, getHidden))
+            //{
+            //    collection.Add(CeateInfoObjectWithContent(item, vehicle, ffmDynamicResolver));
+            //}
             return collection;
         }
 
         public ICollection<InfoObject> GetIndirectDocument(Vehicle vehicle, decimal diagObjId, string nodeClassName, string informationsTyp, IFFMDynamicResolver ffmResolver, bool getHidden)
         {
             Log.Info("InfoObjectFactory.GetIndirectDocument()", "Called with diagObjId {0}, node class name {1},information typ {2}, getHidden{0} ", diagObjId, nodeClassName, informationsTyp, getHidden);
-            ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, diagObjId, nodeClassName, informationsTyp, ffmResolver, getHidden);
-            ICollection<InfoObject> collection = new Collection<InfoObject>();
+            //[-] ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, diagObjId, nodeClassName, informationsTyp, ffmResolver, getHidden);
+            //[+] ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
+            ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
+            ICollection <InfoObject> collection = new Collection<InfoObject>();
             foreach (IXepInfoObject item in indirectDocument)
             {
                 Log.Info("InfoObjectFactory.GetIndirectDocument()", "Document {0} found.", item.Id);
@@ -122,7 +130,9 @@ namespace BMW.Rheingold.CoreFramework
         public ICollection<InfoObject> GetIndirectDocument(Vehicle vehicle, string title, string nodeClassName, string informationsTyp, IFFMDynamicResolver ffmResolver, bool getHidden)
         {
             Log.Info("InfoObjectFactory.GetIndirectDocument()", "Called with Title {0}, node class name {1},information typ {2}, getHidden{3} ", title, nodeClassName, informationsTyp, getHidden);
-            ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, title, nodeClassName, informationsTyp, ffmResolver, getHidden);
+            //[-] ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, title, nodeClassName, informationsTyp, ffmResolver, getHidden);
+            //[+] ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
+            ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
             ICollection<InfoObject> collection = new Collection<InfoObject>();
             foreach (IXepInfoObject item in indirectDocument)
             {
@@ -197,13 +207,19 @@ namespace BMW.Rheingold.CoreFramework
             {
                 try
                 {
-                    RG_ECUFAULT_DOCIDS rgEcuFaultDocIdsByFaultCodeId = database.GetRgEcuFaultDocIdsByFaultCodeId(faulCodeId, vehicle, null);
+                    //[-] RG_ECUFAULT_DOCIDS rgEcuFaultDocIdsByFaultCodeId = database.GetRgEcuFaultDocIdsByFaultCodeId(faulCodeId, vehicle, null);
+                    //[+] RG_ECUFAULT_DOCIDS rgEcuFaultDocIdsByFaultCodeId = new RG_ECUFAULT_DOCIDS();
+                    RG_ECUFAULT_DOCIDS rgEcuFaultDocIdsByFaultCodeId = new RG_ECUFAULT_DOCIDS();
                     XepInfoObject xep = new XepInfoObject();
                     InfoObject infoObject = new InfoObject(xep);
                     if (rgEcuFaultDocIdsByFaultCodeId != null)
                     {
-                        XepInfoObject xepInfoObject = database.GetInfoObjectById(rgEcuFaultDocIdsByFaultCodeId.InfoObjectId.Value, vehicle, null, getHidden: true) as XepInfoObject;
-                        IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xepInfoObject, vehicle, null);
+                        //[-] XepInfoObject xepInfoObject = database.GetInfoObjectById(rgEcuFaultDocIdsByFaultCodeId.InfoObjectId.Value, vehicle, null, getHidden: true) as XepInfoObject;
+                        //[+] XepInfoObject xepInfoObject = new XepInfoObject();
+                        XepInfoObject xepInfoObject = new XepInfoObject();
+                        //[-] IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xepInfoObject, vehicle, null);
+                        //[+] IInfoObjectContent infoObjectContent = new InfoObjectContent();
+                        IInfoObjectContent infoObjectContent = new InfoObjectContent();
                         if (infoObjectContent == null)
                         {
                             CreateDummyDocument(faulCodeId, fortAsHexString, xep, infoObject);
@@ -216,7 +232,7 @@ namespace BMW.Rheingold.CoreFramework
                             xepInfoObject.ControlId = faulCodeId;
                             infoObject = new InfoObject(xepInfoObject);
                             infoObject.Content.Doc = "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>" + infoObjectContent.Doc;
-                            infoObject.Content.StyleSheet = database.GetStyleSheet("FKB-FKB-XML-1");
+                            //[-] infoObject.Content.StyleSheet = database.GetStyleSheet("FKB-FKB-XML-1");
                             infoObject.DoDocumentTransformation();
                         }
                     }
@@ -269,7 +285,9 @@ namespace BMW.Rheingold.CoreFramework
             try
             {
                 InfoObject infoObject = CachedDocument(xep);
-                IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xep, vehicle, ffmDynamicResolver);
+                //[-] IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xep, vehicle, ffmDynamicResolver);
+                //[+] IInfoObjectContent infoObjectContent = new InfoObjectContent();
+                IInfoObjectContent infoObjectContent = new InfoObjectContent();
                 if (infoObjectContent == null)
                 {
                     return null;
@@ -325,7 +343,9 @@ namespace BMW.Rheingold.CoreFramework
         {
             try
             {
-                IXepInfoObject document = database.GetDocument(vehicle, ffmDynamicResolver, controlIdXepInfoobjects, isRgNews);
+                //[-] IXepInfoObject document = database.GetDocument(vehicle, ffmDynamicResolver, controlIdXepInfoobjects, isRgNews);
+                //[+] IXepInfoObject document = new XepInfoObject();
+                IXepInfoObject document = new XepInfoObject();
                 if (document == null)
                 {
                     return null;
@@ -350,7 +370,9 @@ namespace BMW.Rheingold.CoreFramework
         private InfoObject GetIndirectDocumentFilter(IXepInfoObject infoObject, Vehicle vehicle, IFFMDynamicResolver ffmResolver)
         {
             InfoObject infoObject2 = null;
-            IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(infoObject, vehicle, ffmResolver);
+            //[-] IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(infoObject, vehicle, ffmResolver);
+            //[+] IInfoObjectContent infoObjectContent = new InfoObjectContent();
+            IInfoObjectContent infoObjectContent = new InfoObjectContent();
             if (infoObjectContent == null || infoObjectContent.Doc == null)
             {
                 return null;

@@ -40,6 +40,7 @@ using BMW.Rheingold.Diagnostics;
 using BMW.Rheingold.InfoProvider.CalibrationValue;
 using BMW.Rheingold.InfoProvider.EDGE;
 using BMW.Rheingold.InfoProvider.EDGE.Factories;
+using BMW.Rheingold.RheingoldSessionController.Core;
 using BMW.Rheingold.RheingoldSessionController.Module;
 using BMW.Rheingold.RheingoldSessionController.Utilities;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
@@ -562,46 +563,63 @@ namespace BMW.Rheingold.RheingoldSessionController
             return vecIdent?.SgbmIdNavD;
         }
 
+        [PreserveSource(Hint = "IDatabaseProvider replaced", SignatureModified = true)]
         public Logic()
-            : this(null, null)
+            : this(null, null, null)
         {
         }
 
-        public Logic(ClientContext clientContext, ProgrammingJobs programmingJobs)
+        [PreserveSource(Hint = "IDatabaseProvider replaced", SignatureModified = true)]
+        public Logic(ClientContext clientContext, ProgrammingJobs programmingJobs, IFasta2Service fasta2, IstaOperationDataContext operationDataContext)
+            : this(clientContext, programmingJobs, fasta2)
+        {
+            this.operationDataContext = operationDataContext;
+        }
+
+        [PreserveSource(Hint = "IDatabaseProvider replaced", SignatureModified = true)]
+        public Logic(ClientContext clientContext, ProgrammingJobs programmingJobs, IFasta2Service fasta2)
         {
             Lang = new List<string>();
             Lang.Add("de-DE");
+            //[+] this.clientContext = clientContext;
             this.clientContext = clientContext;
+            //[+] this.programmingJobs = programmingJobs;
             this.programmingJobs = programmingJobs;
+            //[-] this.database = database ?? new DatabaseProviderNone();
+            //[+] this.database = clientContext.Database;
             this.database = clientContext.Database;
             FaultPatternImportedFromPuk = new HashSet<decimal>();
             PukCaseInfoGuid = new List<string>();
-            Services = new OperationServices(new WcfNavigationService(), new InteractionController());
-            //LogicAssemblyVersionInfo logicAssemblyVersionInfo = new LogicAssemblyVersionInfo();
-            //VersionInfo = new VersionInformation(logicAssemblyVersionInfo.GetInfo(), ConfigSettings.GetIstaConfigString("ProductVersion", null), ConfigSettings.GetIstaConfigString("DataVersion", null), ConfigSettings.GetIstaConfigString("MainProductVersion", null), ConfigSettings.GetIstaConfigString("SWIData", null), this.database, ConfigSettings.GetIstaConfigString("SWIVersionQueue", null));
+            Services = null;
+            LogicAssemblyVersionInfo logicAssemblyVersionInfo = new LogicAssemblyVersionInfo();
+            VersionInfo = new VersionInformation(logicAssemblyVersionInfo.GetInfo(), ConfigSettings.GetIstaConfigString("ProductVersion", null), ConfigSettings.GetIstaConfigString("DataVersion", null), ConfigSettings.GetIstaConfigString("MainProductVersion", null), ConfigSettings.GetIstaConfigString("SWIData", null), this.database, ConfigSettings.GetIstaConfigString("SWIVersionQueue", null));
             SetLauncherLangVersion(ConfigSettings.CurrentUICulture);
             LogVersionInfo();
             SessionLogic = null;
-            //Factory = InfoObjectFactory.Instance;
-            //Fasta2Service = fasta2;
+            //[-] Factory = InfoObjectFactory.Instance;
+            //[+] Factory = new InfoObjectFactory(database);
+            Factory = new InfoObjectFactory(database);
+            Fasta2Service = fasta2;
+            //[-] if (ConfigSettings.OperationalMode == OperationalMode.RITA)
+            //[+] if (Fasta2Service == null)
             if (Fasta2Service == null)
             {
                 Fasta2Service = new Fasta2ServiceNop();
             }
-            //applicationState = new MultidimensionalApplicationState(this);
-            //FeedbackViewHeaderTitleHelper = ServiceLocator.Current.GetService<IFeedbackViewHeaderTitleHelper>();
-            //if (FeedbackViewHeaderTitleHelper == null)
-            //{
-                //ServiceLocator.Current.RemoveService<IFeedbackViewHeaderTitleHelper>();
-                //FeedbackViewHeaderTitleHelper = new FeedbackViewHeaderTitleHelper();
-                //ServiceLocator.Current.AddService(FeedbackViewHeaderTitleHelper);
-            //}
+            applicationState = new MultidimensionalApplicationState(this);
+            FeedbackViewHeaderTitleHelper = ServiceLocator.Current.GetService<IFeedbackViewHeaderTitleHelper>();
+            if (FeedbackViewHeaderTitleHelper == null)
+            {
+                ServiceLocator.Current.RemoveService<IFeedbackViewHeaderTitleHelper>();
+                FeedbackViewHeaderTitleHelper = new FeedbackViewHeaderTitleHelper();
+                ServiceLocator.Current.AddService(FeedbackViewHeaderTitleHelper);
+            }
             Log.LocalIP();
             Log.Threads();
-            //GlobalSettings = GlobalSettingsObject.TryLoadFromRegistry();
-            //GlobalSettings.PropertyChanged += GlobalSettingsPropertyChanged;
-            //SetupVehicle(new VCIDevice(VCIDeviceType.UNKNOWN, "none", "none"));
-            //faultFilterSettings = new FaultFilter();
+            GlobalSettings = GlobalSettingsObject.TryLoadFromRegistry();
+            GlobalSettings.PropertyChanged += GlobalSettingsPropertyChanged;
+            SetupVehicle(new VCIDevice(VCIDeviceType.UNKNOWN, "none", "none"));
+            faultFilterSettings = new FaultFilter();
             backendCallsWatchDogLogic = ServiceLocator.Current.GetService<IBackendCallsWatchDog>();
             if (ConfigSettings.OperationalMode != OperationalMode.ISTA && ConfigSettings.OperationalMode != OperationalMode.OPAPI)
             {
@@ -613,22 +631,30 @@ namespace BMW.Rheingold.RheingoldSessionController
                 hideBogusFaults = true;
                 hideUnknownFaults = true;
             }
-            //vehicleDataLogic = null;
-            //ProgrammingSession = CreateProgrammingSession();
+            vehicleDataLogic = null;
+            //[-] ProgrammingSession = CreateProgrammingSession();
             InitProgrammingSessionData();
             if (ReadBooleanRegistryKey("BMW.Rheingold.RheingoldSessionController.Logic.SetupSWTProcessorV1"))
             {
-                //swtProcessor = new SwtProcessorService(new SWTProcessorImpl(this));
+                //[-] swtProcessor = new SwtProcessorService(new SWTProcessorImpl(this));
             }
             else
             {
-                //swtProcessor = new SwtProcessorV3Service(new SWTProcessorV3Impl(this));
+                //[-] swtProcessor = new SwtProcessorV3Service(new SWTProcessorV3Impl(this), new LoggerFactory());
             }
             vdc = new VehicleDataConverter(this.database);
             ConnectionPort = -1;
             ZgwRepairEscalation = 0;
             diagnosticsBusinessData = ServiceLocator.Current.GetService<IDiagnosticsBusinessData>();
             SetCaseId();
+        }
+
+        ~Logic()
+        {
+            if (GlobalSettings != null)
+            {
+                GlobalSettings.PropertyChanged -= GlobalSettingsPropertyChanged;
+            }
         }
 
         protected virtual void SetCaseId()
