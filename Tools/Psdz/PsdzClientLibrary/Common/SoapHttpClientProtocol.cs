@@ -15,8 +15,6 @@ namespace System.Web.Services.Protocols
 
             public object[] Parameters;
 
-            //public SoapClientMessage Message;
-
             public InvokeAsyncState(string methodName, object[] parameters)
             {
                 MethodName = methodName;
