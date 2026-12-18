@@ -7274,7 +7274,8 @@ WHERE rde.PROGRAM_ACTION = 'T' AND rde.DIAGCODE = @diagCode";
 
         IEnumerable<IDatabaseInformationObject> GetDatabaseInformation()
         {
-            return null;
+            List<IDatabaseInformationObject> list = new List<IDatabaseInformationObject>();
+            return list;
         }
 
         private void InitializeFaultCodeRelevanceCache()
