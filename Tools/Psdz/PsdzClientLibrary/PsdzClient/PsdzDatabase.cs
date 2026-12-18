@@ -4224,6 +4224,36 @@ namespace PsdzClient
             return swiInfoObjList;
         }
 
+        public IXepInfoObject GetInfoObjectById(decimal infoObjectId)
+        {
+            IXepInfoObject swiInfoObj = null;
+            try
+            {
+                string sql = string.Format(CultureInfo.InvariantCulture,
+                    "SELECT XEP_INFOOBJECTS.ID, XEP_INFOOBJECTS.NODECLASS, XEP_INFOOBJECTS.ASSEMBLY, XEP_INFOOBJECTS.DEBUGINFO, XEP_INFOOBJECTS.USEDDEVICEADAPTERS, XEP_INFOOBJECTS.VERSIONNUMBER, XEP_INFOOBJECTS.PROGRAMTYPE, XEP_INFOOBJECTS.VALIDFROM, XEP_INFOOBJECTS.VALIDTO, XEP_INFOOBJECTS.SICHERHEITSRELEVANT, XEP_INFOOBJECTS.TITLEID, XEP_INFOOBJECTS.TITLE_DEDE, XEP_INFOOBJECTS.TITLE_ENGB, XEP_INFOOBJECTS.TITLE_ENUS, XEP_INFOOBJECTS.TITLE_FR, XEP_INFOOBJECTS.TITLE_TH, XEP_INFOOBJECTS.TITLE_SV, XEP_INFOOBJECTS.TITLE_IT, XEP_INFOOBJECTS.TITLE_ES, XEP_INFOOBJECTS.TITLE_ID, XEP_INFOOBJECTS.TITLE_KO, XEP_INFOOBJECTS.TITLE_EL, XEP_INFOOBJECTS.TITLE_TR, XEP_INFOOBJECTS.TITLE_ZHCN, XEP_INFOOBJECTS.TITLE_RU, XEP_INFOOBJECTS.TITLE_NL, XEP_INFOOBJECTS.TITLE_PT, XEP_INFOOBJECTS.TITLE_ZHTW, XEP_INFOOBJECTS.TITLE_JA, XEP_INFOOBJECTS.TITLE_CSCZ, XEP_INFOOBJECTS.TITLE_PLPL, XEP_INFOOBJECTS.GENERELL, XEP_INFOOBJECTS.TELESERVICEKENNUNG, XEP_INFOOBJECTS.FAHRZEUGKOMMUNIKATION, XEP_INFOOBJECTS.MESSTECHNIK, XEP_INFOOBJECTS.VERSTECKT, XEP_INFOOBJECTS.HINWEISID, XEP_INFOOBJECTS.HINWEIS_DEDE, XEP_INFOOBJECTS.HINWEIS_ENGB, XEP_INFOOBJECTS.HINWEIS_ENUS, XEP_INFOOBJECTS.HINWEIS_FR, XEP_INFOOBJECTS.HINWEIS_TH, XEP_INFOOBJECTS.HINWEIS_SV, XEP_INFOOBJECTS.HINWEIS_IT, XEP_INFOOBJECTS.HINWEIS_ES, XEP_INFOOBJECTS.HINWEIS_ID, XEP_INFOOBJECTS.HINWEIS_KO, XEP_INFOOBJECTS.HINWEIS_EL, XEP_INFOOBJECTS.HINWEIS_TR, XEP_INFOOBJECTS.HINWEIS_ZHCN, XEP_INFOOBJECTS.HINWEIS_RU, XEP_INFOOBJECTS.HINWEIS_NL, XEP_INFOOBJECTS.HINWEIS_PT, XEP_INFOOBJECTS.HINWEIS_ZHTW, XEP_INFOOBJECTS.HINWEIS_JA, XEP_INFOOBJECTS.HINWEIS_CSCZ, XEP_INFOOBJECTS.HINWEIS_PLPL, XEP_INFOOBJECTS.NAME, XEP_INFOOBJECTS.INFORMATIONSTYP, XEP_INFOOBJECTS.IDENTIFIKATOR, XEP_INFOOBJECTS.CREATEDATE, XEP_INFOOBJECTS.EXPIRYDATE, XEP_INFOOBJECTS.CHANGEDATE, XEP_INFOOBJECTS.LAUNCHDATE, XEP_INFOOBJECTS.ABGASRELEVANT, XEP_INFOOBJECTS.DRINGLICHKEIT, XEP_INFOOBJECTS.INFORMATIONSFORMAT, XEP_INFOOBJECTS.GROBZEICHEN, XEP_INFOOBJECTS.AWNUMMER, XEP_INFOOBJECTS.SWZNUMMER, XEP_INFOOBJECTS.SINUMMER, XEP_INFOOBJECTS.ZIELISTUFE, XEP_INFOOBJECTS.CONTROLID, XEP_INFOOBJECTS.MODIFICATIONTIME, XEP_INFOOBJECTS.INFOTYPE, XEP_INFOOBJECTS.INFOFORMAT, XEP_INFOOBJECTS.DOCNUMBER, XEP_INFOOBJECTS.PRIORITY, XEP_INFOOBJECTS.IDENTIFIER, XEP_INFOOBJECTS.SAFETY_RELATED_INFO, XEP_INFOOBJECTS.FAST_NAVIGATION FROM XEP_INFOOBJECTS WHERE XEP_INFOOBJECTS.ID = {0}",
+                    infoObjectId);
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            swiInfoObj = ReadXepInfoObj(reader);
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetInfoObjectById Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            return swiInfoObj;
+        }
+
         public SwiInfoObj GetInfoObjectById(string infoObjectId, string linkTypeId, bool contextHddUpdate = false)
         {
             if (string.IsNullOrEmpty(infoObjectId))
@@ -7567,6 +7597,78 @@ WHERE rde.PROGRAM_ACTION = 'T' AND rde.DIAGCODE = @diagCode";
             string controlId = reader["CONTROLID"].ToString()?.Trim();
             string sortOrder = reader["SORT_ORDER"].ToString()?.Trim();
             return new SwiDiagObj(id, nodeClass, titleId, versionNum, name, failWeight, hidden, validFrom, validTo, safetyRelevant, grobzeichen, hgNummer, hgugNummer, controlId, sortOrder, GetTranslation(reader));
+        }
+
+        private static XepInfoObject ReadXepInfoObj(SqliteDataReader reader)
+        {
+            XepInfoObject xepInfoObject = new XepInfoObject();
+            xepInfoObject.Id = GetReaderDecimal(reader, "ID") ?? 0;
+            xepInfoObject.Abgasrelevant = GetReaderDecimal(reader, "ABGASRELEVANT");
+            xepInfoObject.Assembly = GetReaderDecimal(reader, "ASSEMBLY");
+            xepInfoObject.AwNummer = GetReaderString(reader, "AWNUMMER");
+            xepInfoObject.ChangeDate = GetReaderDateTime(reader, "CHANGEDATE");
+            xepInfoObject.ControlId = GetReaderDecimal(reader, "CONTROLID");
+            xepInfoObject.CreateDate = GetReaderDateTime(reader, "CREATEDATE");
+            xepInfoObject.DebugInfo = GetReaderDecimal(reader, "DEBUGINFO");
+            xepInfoObject.DocNumber = GetReaderString(reader, "DOCNUMBER");
+            xepInfoObject.Dringlichkeit = GetReaderString(reader, "DRINGLICHKEIT");
+            xepInfoObject.ExpiryDate = GetReaderDateTime(reader, "EXPIRYDATE");
+            xepInfoObject.FahrzeugKommunikation = GetReaderDecimal(reader, "FAHRZEUGKOMMUNIKATION");
+            xepInfoObject.Generell = GetReaderDecimal(reader, "GENERELL");
+            xepInfoObject.Grobzeichen = GetReaderString(reader, "GROBZEICHEN");
+            xepInfoObject.Hinweis_dede = GetReaderString(reader, "HINWEIS_DEDE");
+            xepInfoObject.Hinweis_el = GetReaderString(reader, "HINWEIS_EL");
+            xepInfoObject.Hinweis_engb = GetReaderString(reader, "HINWEIS_ENGB");
+            xepInfoObject.Hinweis_enus = GetReaderString(reader, "HINWEIS_ENUS");
+            xepInfoObject.Hinweis_es = GetReaderString(reader, "HINWEIS_ES");
+            xepInfoObject.Hinweis_fr = GetReaderString(reader, "HINWEIS_FR");
+            xepInfoObject.Hinweis_id = GetReaderString(reader, "HINWEIS_ID");
+            xepInfoObject.Hinweis_it = GetReaderString(reader, "HINWEIS_IT");
+            xepInfoObject.Hinweis_ja = GetReaderString(reader, "HINWEIS_JA");
+            xepInfoObject.Hinweis_ko = GetReaderString(reader, "HINWEIS_KO");
+            xepInfoObject.Hinweis_nl = GetReaderString(reader, "HINWEIS_NL");
+            xepInfoObject.Hinweis_pt = GetReaderString(reader, "HINWEIS_PT");
+            xepInfoObject.Hinweis_ru = GetReaderString(reader, "HINWEIS_RU");
+            xepInfoObject.Hinweis_sv = GetReaderString(reader, "HINWEIS_SV");
+            xepInfoObject.Hinweis_th = GetReaderString(reader, "HINWEIS_TH");
+            xepInfoObject.Hinweis_tr = GetReaderString(reader, "HINWEIS_TR");
+            xepInfoObject.Hinweis_zhcn = GetReaderString(reader, "HINWEIS_ZHCN");
+            xepInfoObject.Hinweis_zhtw = GetReaderString(reader, "HINWEIS_ZHTW");
+            xepInfoObject.Hinweis_cscz = GetReaderString(reader, "HINWEIS_CSCZ");
+            xepInfoObject.Hinweis_plpl = GetReaderString(reader, "HINWEIS_PLPL");
+            xepInfoObject.HinweisId = GetReaderDecimal(reader, "HINWEISID");
+            xepInfoObject.Identifier = GetReaderString(reader, "IDENTIFIER");
+            xepInfoObject.Identifikator = GetReaderString(reader, "IDENTIFIKATOR");
+            xepInfoObject.InfoFormat = GetReaderString(reader, "INFOFORMAT");
+            xepInfoObject.Informationsformat = GetReaderString(reader, "INFORMATIONSFORMAT");
+            xepInfoObject.InformationsTyp = GetReaderString(reader, "INFORMATIONSTYP");
+            xepInfoObject.InfoType = GetReaderString(reader, "INFOTYPE");
+            xepInfoObject.LaunchDate = GetReaderDateTime(reader, "LAUNCHDATE");
+            xepInfoObject.Messtechnik = GetReaderDecimal(reader, "MESSTECHNIK");
+            xepInfoObject.ModificationTime = GetReaderDateTime(reader, "MODIFICATIONTIME");
+            xepInfoObject.Name = GetReaderString(reader, "NAME");
+            xepInfoObject.Nodeclass = GetReaderDecimal(reader, "NODECLASS");
+            xepInfoObject.Priority = GetReaderDecimal(reader, "PRIORITY");
+            xepInfoObject.ProgramType = GetReaderString(reader, "PROGRAMTYPE");
+            xepInfoObject.SicherheitsRelevant = GetReaderDecimal(reader, "SICHERHEITSRELEVANT");
+            xepInfoObject.SiNummer = GetReaderString(reader, "SINUMMER");
+            xepInfoObject.SwzNummer = GetReaderString(reader, "SWZNUMMER");
+            xepInfoObject.TeleserviceKennung = GetReaderDecimal(reader, "TELESERVICEKENNUNG");
+
+            xepInfoObject.TitleId = GetReaderDecimal(reader, "TITLEID");
+            xepInfoObject.UsedDeviceAdapters = GetReaderString(reader, "USEDDEVICEADAPTERS");
+            xepInfoObject.ValidFrom = GetReaderDateTime(reader, "VALIDFROM");
+            xepInfoObject.ValidTo = GetReaderDateTime(reader, "VALIDTO");
+            xepInfoObject.VersionNumber = GetReaderDecimal(reader, "VERSIONNUMBER");
+            xepInfoObject.Versteckt = GetReaderDecimal(reader, "VERSTECKT");
+            xepInfoObject.ZielIStufe = GetReaderString(reader, "ZIELISTUFE");
+            xepInfoObject.SafetyRelatedInfo = GetReaderDecimal(reader, "SAFETY_RELATED_INFO");
+            xepInfoObject.SetFastNavigation(GetReaderDecimal(reader, "FAST_NAVIGATION"));
+            xepInfoObject.DocumentType = GetReaderString(reader, "INFORMATIONSFORMAT");
+
+            EcuTranslation translation = GetTranslation(reader);
+            XepConverter.CopyEcuTranslation(translation, xepInfoObject);
+            return xepInfoObject;
         }
 
         private static FaultCode ReadXepFaultCode(SqliteDataReader reader)
