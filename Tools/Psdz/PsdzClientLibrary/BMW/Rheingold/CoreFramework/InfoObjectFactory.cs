@@ -5,10 +5,10 @@ using BMW.Rheingold.CoreFramework.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Net;
 using PsdzClient;
 
+#pragma warning disable CS0649
 namespace BMW.Rheingold.CoreFramework
 {
     public class InfoObjectFactory : IInfoObjectFactory
