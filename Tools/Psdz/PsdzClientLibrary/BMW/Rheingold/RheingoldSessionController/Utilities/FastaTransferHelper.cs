@@ -1,6 +1,6 @@
 ﻿using BMW.Rheingold.CoreFramework;
 
-namespace BMW.Rheingold.RheingoldSessionController
+namespace BMW.Rheingold.RheingoldSessionController.Utilities
 {
     public static class FastaTransferHelper
     {
