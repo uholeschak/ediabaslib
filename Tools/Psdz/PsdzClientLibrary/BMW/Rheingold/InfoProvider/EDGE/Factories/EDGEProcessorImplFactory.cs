@@ -1,6 +1,6 @@
 ﻿using BMW.Rheingold.CoreFramework.Contracts.Programming;
 
-namespace BMW.Rheingold.InfoProvider.EDGE
+namespace BMW.Rheingold.InfoProvider.EDGE.Factories
 {
     public class EDGEProcessorImplFactory
     {
