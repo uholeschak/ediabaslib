@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using BMW.Rheingold.CoreFramework.Contracts;
-using BMW.Rheingold.InfoProvider.SWTOnline;
+using BMW.Rheingold.InfoProvider.SWTOnlineV301;
 
 namespace BMW.Rheingold.InfoProvider.SWT
 {
