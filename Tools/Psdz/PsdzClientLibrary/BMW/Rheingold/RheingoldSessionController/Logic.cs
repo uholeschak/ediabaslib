@@ -45,6 +45,7 @@ using BMW.Rheingold.InfoProvider.SWT;
 using BMW.Rheingold.RheingoldSessionController.Core;
 using BMW.Rheingold.RheingoldSessionController.Module;
 using BMW.Rheingold.RheingoldSessionController.Utilities;
+using Microsoft.Extensions.Logging;
 using RheingoldPsdzWebApi.Adapter.Contracts.Model;
 
 #pragma warning disable CS0649, CS0618, CS0169
@@ -642,7 +643,7 @@ namespace BMW.Rheingold.RheingoldSessionController
             }
             else
             {
-                //[-] swtProcessor = new SwtProcessorV3Service(new SWTProcessorV3Impl(this), new LoggerFactory());
+                swtProcessor = new SwtProcessorV3Service(new SWTProcessorV3Impl(this), new LoggerFactory());
             }
             vdc = new VehicleDataConverter(this.database);
             ConnectionPort = -1;
@@ -1196,7 +1197,6 @@ namespace BMW.Rheingold.RheingoldSessionController
 
         public string SendFastaDataToFBM(string filename, bool forceSend)
         {
-            //Discarded unreachable code: IL_0085, IL_00b9, IL_0163
             return filename;
         }
 #if false

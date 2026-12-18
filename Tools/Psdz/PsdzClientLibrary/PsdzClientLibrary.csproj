@@ -97,6 +97,7 @@
     <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="RestSharp" Version="114.1.0" />
     <PackageReference Include="SharpLearning.Containers" Version="0.31.8" />
