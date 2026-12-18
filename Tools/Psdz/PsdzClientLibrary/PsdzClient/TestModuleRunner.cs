@@ -102,7 +102,7 @@ namespace PsdzClient
             DetectVehicle detectVehicle = programmingJobs?.PsdzContext?.DetectVehicle;
             ECUKom ecuKom = detectVehicle?.CreateEcuKom("TestModuleRunner");
 
-            _logic = new Logic(clientContext, programmingJobs);
+            _logic = new Logic(clientContext, programmingJobs, null);
             _logic.VecInfo = vehicle;
             _logic.EcuKom = ecuKom;
             _serviceProgramController = new ServiceProgramController(ModuleData.CreateModuleDataFromModuleName(_moduleName));
