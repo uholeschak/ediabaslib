@@ -3,6 +3,7 @@ using BMW.Rheingold.CoreFramework.Contracts;
 using BMW.Rheingold.InfoProvider.SWT.DTOs;
 using BMW.Rheingold.InfoProvider.SWTOnlineV301;
 using System.Collections.Generic;
+using BMW.Rheingold.InfoProvider.SWT.Mapper;
 using Microsoft.Extensions.Logging;
 
 namespace BMW.Rheingold.InfoProvider.SWT

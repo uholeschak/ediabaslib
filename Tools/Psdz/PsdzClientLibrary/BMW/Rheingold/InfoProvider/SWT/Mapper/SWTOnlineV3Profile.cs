@@ -1,7 +1,8 @@
 ﻿using AutoMapper;
+using BMW.Rheingold.InfoProvider.SWT.DTOs;
 using BMW.Rheingold.InfoProvider.SWTOnline;
 
-namespace BMW.Rheingold.InfoProvider.SWT.DTOs
+namespace BMW.Rheingold.InfoProvider.SWT.Mapper
 {
     public class SWTOnlineV3Profile : Profile
     {
