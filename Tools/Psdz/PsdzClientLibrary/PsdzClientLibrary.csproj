@@ -90,6 +90,7 @@
       </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.3.0" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="FreeSpire.PDF" Version="12.4.0" />
     <PackageReference Include="Lib.Harmony" Version="2.4.3" />
@@ -114,5 +115,8 @@
     <None Update="IgnoreAssemblies.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="BMW\Rheingold\InfoProvider\SWT\Mapper\" />
   </ItemGroup>
 </Project>
