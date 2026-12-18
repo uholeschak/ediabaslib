@@ -15,43 +15,28 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
     public class GlobalSettingsObject : IGlobalSettingsObject, INotifyPropertyChanged
     {
         private bool initialized;
-
         private uint orderDataRetainingDays;
-
         private string zgwBroadCast;
-
         private UiBrand brand;
-
         private EnumOrderTypePreselection breakdownPreSelection;
-
         private EnumFASTATransferMode fastaTransferMode;
-
         private NewsPeriod newsPeriod;
-
         private PrintType printingConfiguration;
-
         private PrintFormat printingFormat;
-
         private EnumVCIConnectionType appVCIConnectionType;
-
         private EnumConfigTypes appLanguage;
-
         private bool isTraceEnabled;
-
         private bool isSpringbootDebugEnabled;
-
         private bool isInputNotificationEnabled;
-
         private AirJump airJumpConfiguration;
-
         private ICOMLogTracingMode icomLogTracingModeConfig;
-
         public bool IsTraceEnabled
         {
             get
             {
                 return isTraceEnabled;
             }
+
             set
             {
                 isTraceEnabled = value;
@@ -65,6 +50,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return isSpringbootDebugEnabled;
             }
+
             set
             {
                 isSpringbootDebugEnabled = value;
@@ -78,6 +64,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return isInputNotificationEnabled;
             }
+
             set
             {
                 isInputNotificationEnabled = value;
@@ -91,6 +78,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return breakdownPreSelection;
             }
+
             set
             {
                 breakdownPreSelection = value;
@@ -104,13 +92,14 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return appLanguage;
             }
+
             set
             {
                 if (appLanguage != value)
                 {
                     appLanguage = value;
                     OnPropertyChanged("AppLanguage");
-                    this.AppLanguageChanged?.Invoke(this, appLanguage);
+                    AppLanguageChanged?.Invoke(this, appLanguage);
                     GC.Collect();
                 }
             }
@@ -122,6 +111,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return appVCIConnectionType;
             }
+
             set
             {
                 appVCIConnectionType = value;
@@ -135,6 +125,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return brand;
             }
+
             set
             {
                 brand = value;
@@ -148,6 +139,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return fastaTransferMode;
             }
+
             set
             {
                 fastaTransferMode = value;
@@ -161,6 +153,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return newsPeriod;
             }
+
             set
             {
                 newsPeriod = value;
@@ -174,6 +167,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return orderDataRetainingDays;
             }
+
             set
             {
                 orderDataRetainingDays = value;
@@ -187,6 +181,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return zgwBroadCast;
             }
+
             set
             {
                 zgwBroadCast = value;
@@ -200,6 +195,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return printingConfiguration;
             }
+
             set
             {
                 printingConfiguration = value;
@@ -213,6 +209,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return printingFormat;
             }
+
             set
             {
                 printingFormat = value;
@@ -226,6 +223,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return airJumpConfiguration;
             }
+
             set
             {
                 airJumpConfiguration = value;
@@ -239,6 +237,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 return icomLogTracingModeConfig;
             }
+
             set
             {
                 icomLogTracingModeConfig = value;
@@ -247,9 +246,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public event EventHandler<EnumConfigTypes> AppLanguageChanged;
-
         protected GlobalSettingsObject()
         {
             initialized = false;
@@ -257,9 +254,10 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
 
         public void CopyTo(IGlobalSettingsObject target)
         {
-            foreach (PropertyInfo item in from x in typeof(GlobalSettingsObject).GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                                          where x.CanRead && x.CanWrite
-                                          select x)
+            foreach (PropertyInfo item in
+                from x in typeof(GlobalSettingsObject).GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                where x.CanRead && x.CanWrite
+                select x)
             {
                 item.SetValue(target, item.GetValue(this));
             }
@@ -316,6 +314,7 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
                 {
                     ConfigSettings.putConfigString("BMW.Rheingold.AIR.Jump.Select", settings.AirJumpConfiguration.ToString());
                 }
+
                 if (ConfigSettings.GetFeatureEnabledStatus("ShowIcomTracingOption").IsActive)
                 {
                     ConfigSettings.putConfigString("BMW.Rheingold.ICOM.Log.Tracing.Mode", settings.ICOMLogTracingModeConfig.ToString());
@@ -330,12 +329,14 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
         public override string ToString()
         {
             StringBuilder stringBuilder = new StringBuilder();
-            foreach (PropertyInfo item in from x in typeof(GlobalSettingsObject).GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                                          where x.CanRead
-                                          select x)
+            foreach (PropertyInfo item in
+                from x in typeof(GlobalSettingsObject).GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                where x.CanRead
+                select x)
             {
                 stringBuilder.Append(string.Format(CultureInfo.InvariantCulture, "{0}: \"{1}\"", item.Name, item.GetValue(this)));
             }
+
             initialized = true;
             return stringBuilder.ToString();
         }
@@ -346,7 +347,8 @@ namespace BMW.Rheingold.RheingoldSessionController.Core
             {
                 Log.Info("GlobalSettingsObject.OnPropertyChanged()", "Found GlobalSettings: {0}", ToString());
             }
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

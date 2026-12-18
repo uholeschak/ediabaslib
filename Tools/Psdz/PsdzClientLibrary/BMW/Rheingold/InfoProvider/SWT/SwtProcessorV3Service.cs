@@ -10,11 +10,8 @@ namespace BMW.Rheingold.InfoProvider.SWT
     public class SwtProcessorV3Service : ISwtProcessorV3Service, ISWTProcessor, ISWTProcessorInternal
     {
         private readonly ISwtProcessorV3Impl swtProcessorImpl;
-
         private readonly ILoggerFactory loggerFactory;
-
         private readonly IMapper mapper;
-
         public SwtProcessorV3Service(ISwtProcessorV3Impl swtProcessorImpl, ILoggerFactory loggerFactory)
         {
             this.loggerFactory = loggerFactory;
@@ -81,7 +78,7 @@ namespace BMW.Rheingold.InfoProvider.SWT
 
         private IMapper CreateMapper()
         {
-            return new MapperConfiguration(delegate (IMapperConfigurationExpression cfg)
+            return new MapperConfiguration((IMapperConfigurationExpression cfg) =>
             {
                 cfg.AddProfile(new SWTOnlineV3Profile());
             }, loggerFactory).CreateMapper();

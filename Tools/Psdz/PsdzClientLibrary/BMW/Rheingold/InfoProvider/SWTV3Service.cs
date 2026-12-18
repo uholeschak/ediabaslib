@@ -14,20 +14,16 @@ namespace BMW.Rheingold.InfoProvider
     internal class SWTV3Service : fscv030200, IWebcallSpy
     {
         private XmlReaderSpy _xmlReaderSpy;
-
         private XmlWriterSpy _xmlWriterSpy;
-
         public string Request => _xmlWriterSpy?.Xml ?? string.Empty;
-
         public string Response => _xmlReaderSpy?.Xml ?? string.Empty;
-
         public HttpStatusCode? StatusCode { get; private set; }
 
         protected override WebRequest GetWebRequest(Uri uri)
         {
             HttpWebRequest httpWebRequest = new InfoProvider
             {
-                PreAuthenticate = base.PreAuthenticate
+                PreAuthenticate = PreAuthenticate
             }.GetWebRequest(uri, BackendServiceType.BrokerMonitor) as HttpWebRequest;
             httpWebRequest.ContentType = "text/xml";
             if (BMW.Rheingold.CoreFramework.CoreFramework.OSSModeActive)
@@ -35,6 +31,7 @@ namespace BMW.Rheingold.InfoProvider
                 httpWebRequest.ClientCertificates.Add(CertificateInstaller.GetOssCertificateFromStore());
                 httpWebRequest.Headers[HttpRequestHeader.Authorization] = "Basic " + Convert.ToBase64String(Encoding.ASCII.GetBytes(ConfigSettings.getConfigString("BMW.Rheingold.WebService.NetworkCredential.Username", "istanext") + ":" + ConfigSettings.getConfigString("BMW.Rheingold.WebService.NetworkCredential.Password", "ZkvDkROqrRi36N0JhHYDbkPWuSmlUhgj")));
             }
+
             httpWebRequest.ServicePoint.Expect100Continue = InfoProvider.Expect100Continue;
             return httpWebRequest;
         }

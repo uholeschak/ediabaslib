@@ -12,8 +12,7 @@ namespace BMW.Rheingold.InfoProvider.EDGE
 {
     public class EDGEProcessorImpl : WebcallProcessor<EDGEProcessorImpl>, IEDGEProcessorImpl
     {
-        public EDGEProcessorImpl(IBackendCallsWatchDog watchDog)
-            : base(watchDog, 0)
+        public EDGEProcessorImpl(IBackendCallsWatchDog watchDog) : base(watchDog, 0)
         {
         }
 
@@ -27,13 +26,14 @@ namespace BMW.Rheingold.InfoProvider.EDGE
                 if (num < array.Length)
                 {
                     string url = array[num] + "/" + vin17;
-                    base.VIN = vin17;
+                    VIN = vin17;
                     fasta2service = ServiceLocator.Current.GetService<IFasta2Service>();
                     int retries = -1;
                     if (backendServiceType == BackendServiceType.EDGEPDI)
                     {
                         retries = 1;
                     }
+
                     return ExecuteWebCall((EDGERestWS serviceClient) => serviceClient.HttpPost(data), url, networkCredentials, backendServiceType, preAuthenticate: true, doLogging: false, -1, retries, "SendDataToBackend")?.Response ?? HttpStatusCode.ServiceUnavailable;
                 }
             }
@@ -41,6 +41,7 @@ namespace BMW.Rheingold.InfoProvider.EDGE
             {
                 Log.WarningException(Log.CurrentMethod(), exception);
             }
+
             return HttpStatusCode.ServiceUnavailable;
         }
     }

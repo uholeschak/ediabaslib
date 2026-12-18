@@ -5,55 +5,34 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
     public class RG_ECUFAULT_DOCIDS : INotifyPropertyChanged
     {
         private decimal eCUFAULT_IDField;
-
         private decimal? infoObjectIdField;
-
         private decimal? cONTENT_DEDEField;
-
         private decimal? cONTENT_ENGBField;
-
         private decimal? cONTENT_ENUSField;
-
         private decimal? cONTENT_FRField;
-
         private decimal? cONTENT_THField;
-
         private decimal? cONTENT_SVField;
-
         private decimal? cONTENT_ITField;
-
         private decimal? cONTENT_ESField;
-
         private decimal? cONTENT_IDField;
-
         private decimal? cONTENT_KOField;
-
         private decimal? cONTENT_ELField;
-
         private decimal? cONTENT_TRField;
-
         private decimal? cONTENT_ZHCNField;
-
         private decimal? cONTENT_RUField;
-
         private decimal? cONTENT_NLField;
-
         private decimal? cONTENT_PTField;
-
         private decimal? cONTENT_ZHTWField;
-
         private decimal? cONTENT_JAField;
-
         private decimal? cONTENT_CSCZField;
-
         private decimal? cONTENT_PLPLField;
-
         public decimal ECUFAULT_ID
         {
             get
             {
                 return eCUFAULT_IDField;
             }
+
             set
             {
                 _ = eCUFAULT_IDField;
@@ -71,6 +50,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return infoObjectIdField;
             }
+
             set
             {
                 if (infoObjectIdField.HasValue)
@@ -95,6 +75,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_DEDEField;
             }
+
             set
             {
                 if (cONTENT_DEDEField.HasValue)
@@ -119,6 +100,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_ENGBField;
             }
+
             set
             {
                 if (cONTENT_ENGBField.HasValue)
@@ -143,6 +125,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_ENUSField;
             }
+
             set
             {
                 if (cONTENT_ENUSField.HasValue)
@@ -167,6 +150,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_FRField;
             }
+
             set
             {
                 if (cONTENT_FRField.HasValue)
@@ -191,6 +175,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_THField;
             }
+
             set
             {
                 if (cONTENT_THField.HasValue)
@@ -215,6 +200,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_SVField;
             }
+
             set
             {
                 if (cONTENT_SVField.HasValue)
@@ -239,6 +225,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_ITField;
             }
+
             set
             {
                 if (cONTENT_ITField.HasValue)
@@ -263,6 +250,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_ESField;
             }
+
             set
             {
                 if (cONTENT_ESField.HasValue)
@@ -287,6 +275,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_IDField;
             }
+
             set
             {
                 if (cONTENT_IDField.HasValue)
@@ -311,6 +300,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_KOField;
             }
+
             set
             {
                 if (cONTENT_KOField.HasValue)
@@ -335,6 +325,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_ELField;
             }
+
             set
             {
                 if (cONTENT_ELField.HasValue)
@@ -359,6 +350,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_TRField;
             }
+
             set
             {
                 if (cONTENT_TRField.HasValue)
@@ -383,6 +375,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_ZHCNField;
             }
+
             set
             {
                 if (cONTENT_ZHCNField.HasValue)
@@ -407,6 +400,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_RUField;
             }
+
             set
             {
                 if (cONTENT_RUField.HasValue)
@@ -431,6 +425,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_NLField;
             }
+
             set
             {
                 if (cONTENT_NLField.HasValue)
@@ -455,6 +450,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_PTField;
             }
+
             set
             {
                 if (cONTENT_PTField.HasValue)
@@ -479,6 +475,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_ZHTWField;
             }
+
             set
             {
                 if (cONTENT_ZHTWField.HasValue)
@@ -503,6 +500,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_JAField;
             }
+
             set
             {
                 if (cONTENT_JAField.HasValue)
@@ -527,6 +525,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_CSCZField;
             }
+
             set
             {
                 if (cONTENT_CSCZField.HasValue)
@@ -551,6 +550,7 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return cONTENT_PLPLField;
             }
+
             set
             {
                 if (cONTENT_PLPLField.HasValue)
@@ -638,20 +638,21 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
                         num = CONTENT_ENGB;
                         break;
                 }
+
                 if (num.HasValue)
                 {
                     return num.Value;
                 }
+
                 Log.Warning("RG_ECUFAULT_DOCIDS.get_Content", "Content ID for CurrentUICulture {0} is null - returning 0", ConfigSettings.CurrentUICulture);
                 return 0m;
             }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         public virtual void OnPropertyChanged(string propertyName)
         {
-            this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public virtual RG_ECUFAULT_DOCIDS Clone()
@@ -665,94 +666,117 @@ namespace BMW.Rheingold.CoreFramework.DatabaseProvider
             {
                 return false;
             }
+
             if (!(obj is RG_ECUFAULT_DOCIDS rG_ECUFAULT_DOCIDS))
             {
                 return false;
             }
+
             if (ECUFAULT_ID != rG_ECUFAULT_DOCIDS.ECUFAULT_ID)
             {
                 return false;
             }
+
             if (CONTENT_DEDE.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_DEDE.HasValue && !CONTENT_DEDE.Equals(rG_ECUFAULT_DOCIDS.CONTENT_DEDE))
             {
                 return false;
             }
+
             if (CONTENT_ENGB.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_ENGB.HasValue && !CONTENT_ENGB.Equals(rG_ECUFAULT_DOCIDS.CONTENT_ENGB))
             {
                 return false;
             }
+
             if (CONTENT_ENUS.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_ENUS.HasValue && !CONTENT_ENUS.Equals(rG_ECUFAULT_DOCIDS.CONTENT_ENUS))
             {
                 return false;
             }
+
             if (CONTENT_FR.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_FR.HasValue && !CONTENT_FR.Equals(rG_ECUFAULT_DOCIDS.CONTENT_FR))
             {
                 return false;
             }
+
             if (CONTENT_TH.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_TH.HasValue && !CONTENT_TH.Equals(rG_ECUFAULT_DOCIDS.CONTENT_TH))
             {
                 return false;
             }
+
             if (CONTENT_SV.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_SV.HasValue && !CONTENT_SV.Equals(rG_ECUFAULT_DOCIDS.CONTENT_SV))
             {
                 return false;
             }
+
             if (CONTENT_IT.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_IT.HasValue && !CONTENT_IT.Equals(rG_ECUFAULT_DOCIDS.CONTENT_IT))
             {
                 return false;
             }
+
             if (CONTENT_ES.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_ES.HasValue && !CONTENT_ES.Equals(rG_ECUFAULT_DOCIDS.CONTENT_ES))
             {
                 return false;
             }
+
             if (CONTENT_ID.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_ID.HasValue && !CONTENT_ID.Equals(rG_ECUFAULT_DOCIDS.CONTENT_ID))
             {
                 return false;
             }
+
             if (CONTENT_KO.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_KO.HasValue && !CONTENT_KO.Equals(rG_ECUFAULT_DOCIDS.CONTENT_KO))
             {
                 return false;
             }
+
             if (CONTENT_EL.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_EL.HasValue && !CONTENT_EL.Equals(rG_ECUFAULT_DOCIDS.CONTENT_EL))
             {
                 return false;
             }
+
             if (CONTENT_TR.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_TR.HasValue && !CONTENT_TR.Equals(rG_ECUFAULT_DOCIDS.CONTENT_TR))
             {
                 return false;
             }
+
             if (CONTENT_ZHCN.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_ZHCN.HasValue && !CONTENT_ZHCN.Equals(rG_ECUFAULT_DOCIDS.CONTENT_ZHCN))
             {
                 return false;
             }
+
             if (CONTENT_RU.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_RU.HasValue && !CONTENT_RU.Equals(rG_ECUFAULT_DOCIDS.CONTENT_RU))
             {
                 return false;
             }
+
             if (CONTENT_NL.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_NL.HasValue && !CONTENT_NL.Equals(rG_ECUFAULT_DOCIDS.CONTENT_NL))
             {
                 return false;
             }
+
             if (CONTENT_PT.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_PT.HasValue && !CONTENT_PT.Equals(rG_ECUFAULT_DOCIDS.CONTENT_PT))
             {
                 return false;
             }
+
             if (CONTENT_ZHTW.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_ZHTW.HasValue && !CONTENT_ZHTW.Equals(rG_ECUFAULT_DOCIDS.CONTENT_ZHTW))
             {
                 return false;
             }
+
             if (CONTENT_JA.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_JA.HasValue && !CONTENT_JA.Equals(rG_ECUFAULT_DOCIDS.CONTENT_JA))
             {
                 return false;
             }
+
             if (CONTENT_CSCZ.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_CSCZ.HasValue && !CONTENT_CSCZ.Equals(rG_ECUFAULT_DOCIDS.CONTENT_CSCZ))
             {
                 return false;
             }
+
             if (CONTENT_PLPL.HasValue && rG_ECUFAULT_DOCIDS.CONTENT_PLPL.HasValue && !CONTENT_PLPL.Equals(rG_ECUFAULT_DOCIDS.CONTENT_PLPL))
             {
                 return false;
             }
+
             return true;
         }
 

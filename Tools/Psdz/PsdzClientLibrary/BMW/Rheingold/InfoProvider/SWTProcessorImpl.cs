@@ -24,15 +24,12 @@ namespace BMW.Rheingold.InfoProvider
     public class SWTProcessorImpl : WebcallProcessor<SWTProcessorImpl>, ISwtProcessorImpl, ISWTProcessor, ISWTProcessorInternal
     {
         private static List<typeFSCProvided[]> listFSCProvided;
-
         private ILogic logic;
-
-        public SWTProcessorImpl(ILogic logic)
-            : base(logic?.BackendCallWatchDog, 2)
+        public SWTProcessorImpl(ILogic logic) : base(logic?.BackendCallWatchDog, 2)
         {
             Log.Info("SWTProcessor.SWTProcessor()", "called");
             this.logic = logic;
-            base.RefVersion = "02.00.00";
+            RefVersion = "02.00.00";
         }
 
         public IList<IFSCProvided> GetSWTCodes(string type)
@@ -50,6 +47,7 @@ namespace BMW.Rheingold.InfoProvider
                     result = GetSWTCodes(typeResourceIndicator.REP);
                     break;
             }
+
             return result;
         }
 
@@ -76,11 +74,13 @@ namespace BMW.Rheingold.InfoProvider
                     list2.Add(item);
                 }
             }
+
             foreach (typeFSCProvided item3 in list2)
             {
                 IFSCProvided item2 = ConvertFromtypeFSCProvidedToIFSCProvided(item3);
                 list.Add(item2);
             }
+
             return list;
         }
 
@@ -96,7 +96,7 @@ namespace BMW.Rheingold.InfoProvider
 
         public void SerializeSWTCodeToFile(string file, IFSCProvided fsc)
         {
-            typeFSCProvided typeFSCProvided = null;
+            typeFSCProvided typeFSCProvided2 = null;
             using (StreamWriter streamWriter = new StreamWriter(file))
             {
                 XmlAttributes xmlAttributes = new XmlAttributes();
@@ -113,8 +113,8 @@ namespace BMW.Rheingold.InfoProvider
                 xmlAttributeOverrides.Add(typeof(certType), xmlAttributes);
                 XmlSerializer xmlSerializer = new XmlSerializer(typeof(typeFSCProvided), xmlAttributeOverrides);
                 XmlSerializerNamespaces namespaces = new XmlSerializerNamespaces(new XmlQualifiedName[1] { XmlQualifiedName.Empty });
-                typeFSCProvided = ConvertFromIFSCProvidedTotypeFSCProvided(fsc);
-                xmlSerializer.Serialize(streamWriter, typeFSCProvided, namespaces);
+                typeFSCProvided2 = ConvertFromIFSCProvidedTotypeFSCProvided(fsc);
+                xmlSerializer.Serialize(streamWriter, typeFSCProvided2, namespaces);
                 streamWriter.Close();
                 streamWriter?.Dispose();
             }
@@ -130,6 +130,7 @@ namespace BMW.Rheingold.InfoProvider
                 iFSCProvided.Certificate.Serial = provided.certificate.serial;
                 iFSCProvided.Certificate.Value = provided.certificate.Value;
             }
+
             if (provided.rootCertificate != null)
             {
                 iFSCProvided.RootCertificate = new CertType();
@@ -137,6 +138,7 @@ namespace BMW.Rheingold.InfoProvider
                 iFSCProvided.RootCertificate.Serial = provided.rootCertificate.serial;
                 iFSCProvided.RootCertificate.Value = provided.rootCertificate.Value;
             }
+
             iFSCProvided.CustOrderID = provided.custOrderID;
             iFSCProvided.DealerNo = provided.dealerNo;
             iFSCProvided.OrderID = provided.orderID;
@@ -157,6 +159,7 @@ namespace BMW.Rheingold.InfoProvider
                     iFSCProvided.FscItem.SwID.ApplicationNo = provided.fscItem.swID.applicationNo;
                     iFSCProvided.FscItem.SwID.UpgradeIndex = provided.fscItem.swID.upgradeIndex;
                 }
+
                 if (provided.fscItem.fsc != null)
                 {
                     iFSCProvided.FscItem.Fsc = new FscType();
@@ -165,55 +168,60 @@ namespace BMW.Rheingold.InfoProvider
                     iFSCProvided.FscItem.Fsc.Value = provided.fscItem.fsc.Value;
                 }
             }
+
             return iFSCProvided;
         }
 
         private typeFSCProvided ConvertFromIFSCProvidedTotypeFSCProvided(IFSCProvided providedFSC)
         {
-            typeFSCProvided typeFSCProvided = new typeFSCProvided();
+            typeFSCProvided typeFSCProvided2 = new typeFSCProvided();
             if (providedFSC.Certificate != null)
             {
-                typeFSCProvided.certificate = new certType();
-                typeFSCProvided.certificate.code = providedFSC.Certificate.Code;
-                typeFSCProvided.certificate.serial = providedFSC.Certificate.Serial;
-                typeFSCProvided.certificate.Value = providedFSC.Certificate.Value;
+                typeFSCProvided2.certificate = new certType();
+                typeFSCProvided2.certificate.code = providedFSC.Certificate.Code;
+                typeFSCProvided2.certificate.serial = providedFSC.Certificate.Serial;
+                typeFSCProvided2.certificate.Value = providedFSC.Certificate.Value;
             }
+
             if (providedFSC.RootCertificate != null)
             {
-                typeFSCProvided.rootCertificate = new certType();
-                typeFSCProvided.rootCertificate.code = providedFSC.RootCertificate.Code;
-                typeFSCProvided.rootCertificate.serial = providedFSC.RootCertificate.Serial;
-                typeFSCProvided.rootCertificate.Value = providedFSC.RootCertificate.Value;
+                typeFSCProvided2.rootCertificate = new certType();
+                typeFSCProvided2.rootCertificate.code = providedFSC.RootCertificate.Code;
+                typeFSCProvided2.rootCertificate.serial = providedFSC.RootCertificate.Serial;
+                typeFSCProvided2.rootCertificate.Value = providedFSC.RootCertificate.Value;
             }
-            typeFSCProvided.custOrderID = providedFSC.CustOrderID;
-            typeFSCProvided.dealerNo = providedFSC.DealerNo;
-            typeFSCProvided.orderID = providedFSC.OrderID;
-            typeFSCProvided.partNo = providedFSC.PartNo;
-            typeFSCProvided.requestID = providedFSC.RequestID;
-            typeFSCProvided.vinShort = providedFSC.VinShort;
+
+            typeFSCProvided2.custOrderID = providedFSC.CustOrderID;
+            typeFSCProvided2.dealerNo = providedFSC.DealerNo;
+            typeFSCProvided2.orderID = providedFSC.OrderID;
+            typeFSCProvided2.partNo = providedFSC.PartNo;
+            typeFSCProvided2.requestID = providedFSC.RequestID;
+            typeFSCProvided2.vinShort = providedFSC.VinShort;
             if (providedFSC.FscItem != null)
             {
-                typeFSCProvided.fscItem = new fscItemType();
-                typeFSCProvided.fscItem.buildPurpose = providedFSC.FscItem.BuildPurpose;
-                typeFSCProvided.fscItem.diagnoseAddr = providedFSC.FscItem.DiagnoseAddr;
-                typeFSCProvided.fscItem.ecuData = providedFSC.FscItem.EcuData;
-                typeFSCProvided.fscItem.genTime = providedFSC.FscItem.GenTime;
-                typeFSCProvided.fscItem.Individualization = providedFSC.FscItem.Individualization;
-                typeFSCProvided.fscItem.swID = new swIdType();
+                typeFSCProvided2.fscItem = new fscItemType();
+                typeFSCProvided2.fscItem.buildPurpose = providedFSC.FscItem.BuildPurpose;
+                typeFSCProvided2.fscItem.diagnoseAddr = providedFSC.FscItem.DiagnoseAddr;
+                typeFSCProvided2.fscItem.ecuData = providedFSC.FscItem.EcuData;
+                typeFSCProvided2.fscItem.genTime = providedFSC.FscItem.GenTime;
+                typeFSCProvided2.fscItem.Individualization = providedFSC.FscItem.Individualization;
+                typeFSCProvided2.fscItem.swID = new swIdType();
                 if (providedFSC.FscItem.SwID != null)
                 {
-                    typeFSCProvided.fscItem.swID.applicationNo = providedFSC.FscItem.SwID.ApplicationNo;
-                    typeFSCProvided.fscItem.swID.upgradeIndex = providedFSC.FscItem.SwID.UpgradeIndex;
+                    typeFSCProvided2.fscItem.swID.applicationNo = providedFSC.FscItem.SwID.ApplicationNo;
+                    typeFSCProvided2.fscItem.swID.upgradeIndex = providedFSC.FscItem.SwID.UpgradeIndex;
                 }
+
                 if (providedFSC.FscItem.Fsc != null)
                 {
-                    typeFSCProvided.fscItem.fsc = new fscType();
-                    typeFSCProvided.fscItem.fsc.code = providedFSC.FscItem.Fsc.Code;
-                    typeFSCProvided.fscItem.fsc.id = providedFSC.FscItem.Fsc.Id;
-                    typeFSCProvided.fscItem.fsc.Value = providedFSC.FscItem.Fsc.Value;
+                    typeFSCProvided2.fscItem.fsc = new fscType();
+                    typeFSCProvided2.fscItem.fsc.code = providedFSC.FscItem.Fsc.Code;
+                    typeFSCProvided2.fscItem.fsc.id = providedFSC.FscItem.Fsc.Id;
+                    typeFSCProvided2.fscItem.fsc.Value = providedFSC.FscItem.Fsc.Value;
                 }
             }
-            return typeFSCProvided;
+
+            return typeFSCProvided2;
         }
 
         public void GetSWTCodes(out IList<IFSCProvided> swtCodes)
@@ -230,11 +238,13 @@ namespace BMW.Rheingold.InfoProvider
                 Log.Warning("SWTProcessor.CheckSWTCode()", "either applicationNo or upgradeindex was incorrect");
                 return false;
             }
+
             if (logic == null || logic.VecInfo == null)
             {
                 Log.Warning("SWTProcessor.CheckSWTCode()", "logic or vehicle was null");
                 return false;
             }
+
             GetSWTCodes(out swtCodes);
             if (swtCodes != null)
             {
@@ -259,6 +269,7 @@ namespace BMW.Rheingold.InfoProvider
             {
                 Log.Warning("SWTProcessor.CheckSWTCode()", "no SWT codes available; check your connection");
             }
+
             return false;
         }
 
@@ -296,6 +307,7 @@ namespace BMW.Rheingold.InfoProvider
                             }
                         }
                     }
+
                     if (array != null && array.Length != 0)
                     {
                         list.AddRange(array);
@@ -306,6 +318,7 @@ namespace BMW.Rheingold.InfoProvider
             {
                 Log.WarningException("SWTProcessor.SWTProcessor()", exception);
             }
+
             try
             {
                 string[] array2 = Directory.GetFiles(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ConfigSettings.getConfigString("BMW.Rheingold.InfoProvider.SWTProcessor.SWTCacheDirectory", "..\\..\\..\\KMMdaten\\SWT")), string.Format(CultureInfo.InvariantCulture, "{0}_*.xml", vin7));
@@ -313,10 +326,10 @@ namespace BMW.Rheingold.InfoProvider
                 {
                     using (StreamReader streamReader = new StreamReader(array2[i]))
                     {
-                        typeFSCProvided typeFSCProvided = DeSerializeFSCProvidedParsed(streamReader.ReadToEnd().Replace("fscProvided", "typeFSCProvided"));
-                        if (typeFSCProvided != null)
+                        typeFSCProvided typeFSCProvided2 = DeSerializeFSCProvidedParsed(streamReader.ReadToEnd().Replace("fscProvided", "typeFSCProvided"));
+                        if (typeFSCProvided2 != null)
                         {
-                            list.Add(typeFSCProvided);
+                            list.Add(typeFSCProvided2);
                         }
                     }
                 }
@@ -325,6 +338,7 @@ namespace BMW.Rheingold.InfoProvider
             {
                 Log.WarningException("SWTProcessor.SWTProcessor()", exception2);
             }
+
             try
             {
                 typeFSCProvided[] array3 = null;
@@ -337,6 +351,7 @@ namespace BMW.Rheingold.InfoProvider
                 {
                     Log.Info("SWTProcessor.SWTProcessor()", "no cache file found");
                 }
+
                 if (listFSCProvided != null)
                 {
                     foreach (typeFSCProvided[] item in listFSCProvided)
@@ -347,6 +362,7 @@ namespace BMW.Rheingold.InfoProvider
                             break;
                         }
                     }
+
                     if (array3 != null && array3.Length != 0)
                     {
                         list.AddRange(array3);
@@ -357,6 +373,7 @@ namespace BMW.Rheingold.InfoProvider
             {
                 Log.WarningException("SWTProcessor.SWTProcessor()", exception3);
             }
+
             try
             {
                 foreach (typeFSCProvided item2 in list)
@@ -365,21 +382,25 @@ namespace BMW.Rheingold.InfoProvider
                     {
                         item2.fscItem = new fscItemType();
                     }
+
                     if (item2.fscItem.swID == null)
                     {
                         item2.fscItem.swID = new swIdType();
                     }
+
                     if (item2.fscItem.fsc == null)
                     {
                         item2.fscItem.fsc = new fscType();
                     }
                 }
+
                 return list.OrderBy((typeFSCProvided c) => c.fscItem.fsc.id).ToArray();
             }
             catch (Exception exception4)
             {
                 Log.WarningException("SWTProcessor.SWTProcessor()", exception4);
             }
+
             return list.ToArray();
         }
 
@@ -389,6 +410,7 @@ namespace BMW.Rheingold.InfoProvider
             {
                 return null;
             }
+
             try
             {
                 Log.Info("SWTProcessor.getFSCList()", "vin7:\"{1}\", url \"{2}\".", vin7, url);
@@ -397,30 +419,34 @@ namespace BMW.Rheingold.InfoProvider
                 typeRef.refSchema = "fsc";
                 typeRef.version = "02.00.00";
                 IEnumerable<string> internationalDealerNumbers = Dealer.DealerInstance.RetrieveInternationalDealerNumbers().ToArray();
-                typeError typeError = null;
+                typeError typeError2 = null;
                 using (new ClientBaseCertificateValidator(url, enabledCustomCheck: false))
                 {
-                    typeError = ExecuteWebCall((SWTService serviceClient) => serviceClient.getFSCList(vin7, ref typeRef, internationalDealerNumbers.ToArray(), type, "C:\\Temp", out fscArray), url, networkCredentials, BackendServiceType.SWT, preAuthenticate: true, doLogging: false, -1, -1, "getFSCList").Response;
+                    typeError2 = ExecuteWebCall((SWTService serviceClient) => serviceClient.getFSCList(vin7, ref typeRef, internationalDealerNumbers.ToArray(), type, "C:\\Temp", out fscArray), url, networkCredentials, BackendServiceType.SWT, preAuthenticate: true, doLogging: false, -1, -1, "getFSCList").Response;
                 }
-                if (typeError != null)
+
+                if (typeError2 != null)
                 {
-                    Log.Warning("SWTProcessor.getFSCList()", "Dealernumbers:{0} webservice exception error was: {1} {2} {3}", internationalDealerNumbers?.ToArray().ToStringItems(), typeError.errorCode, typeError.errorDescription, typeError.errorCategory.ToString());
+                    Log.Warning("SWTProcessor.getFSCList()", "Dealernumbers:{0} webservice exception error was: {1} {2} {3}", internationalDealerNumbers?.ToArray().ToStringItems(), typeError2.errorCode, typeError2.errorDescription, typeError2.errorCategory.ToString());
                 }
+
                 typeFSCProvided[] array = fscArray;
-                foreach (typeFSCProvided typeFSCProvided in array)
+                foreach (typeFSCProvided typeFSCProvided2 in array)
                 {
-                    Log.Info("SWTProcessor.getFSCList()", "retreived fsc via TRIC fsc.partNo {0}", typeFSCProvided.partNo);
-                    if (typeFSCProvided.fscItem != null)
+                    Log.Info("SWTProcessor.getFSCList()", "retreived fsc via TRIC fsc.partNo {0}", typeFSCProvided2.partNo);
+                    if (typeFSCProvided2.fscItem != null)
                     {
-                        Log.Info("SWTProcessor.getFSCList()", "fsc is {0}{1}:{2}:{3}:{4}", typeFSCProvided.fscItem.swID.applicationNo, typeFSCProvided.fscItem.swID.upgradeIndex, typeFSCProvided.fscItem.fsc.id, typeFSCProvided.fscItem.fsc.code, typeFSCProvided.fscItem.fsc.Value);
+                        Log.Info("SWTProcessor.getFSCList()", "fsc is {0}{1}:{2}:{3}:{4}", typeFSCProvided2.fscItem.swID.applicationNo, typeFSCProvided2.fscItem.swID.upgradeIndex, typeFSCProvided2.fscItem.fsc.id, typeFSCProvided2.fscItem.fsc.code, typeFSCProvided2.fscItem.fsc.Value);
                     }
                 }
+
                 return fscArray;
             }
             catch (Exception ex)
             {
                 Log.Warning("SWTProcessor.getFSCList()", "Failed to get FSCs: {0}", ex);
             }
+
             return null;
         }
 
@@ -438,6 +464,7 @@ namespace BMW.Rheingold.InfoProvider
             {
                 Log.WarningException("SWTProcessor.DeSerialize()", exception);
             }
+
             return null;
         }
 
@@ -448,45 +475,50 @@ namespace BMW.Rheingold.InfoProvider
                 XDocument xDocument = XDocument.Load(filename);
                 foreach (XElement item in xDocument.Descendants("fscItem"))
                 {
-                    typeFSCProvided typeFSCProvided = new typeFSCProvided();
-                    typeFSCProvided.fscItem = new fscItemType();
-                    typeFSCProvided.fscItem.fsc = new fscType();
-                    typeFSCProvided.certificate = new certType();
-                    typeFSCProvided.vinShort = xDocument.Root.Element("vinShort").Value;
-                    typeFSCProvided.dealerNo = xDocument.Root.Attribute("dealerNo").Value;
-                    typeFSCProvided.partNo = xDocument.Root.Attribute("partNo").Value;
-                    typeFSCProvided.custOrderID = xDocument.Root.Attribute("custOrderID").Value;
-                    typeFSCProvided.requestID = xDocument.Root.Attribute("requestID").Value;
-                    typeFSCProvided.orderID = xDocument.Root.Attribute("orderID").Value;
-                    typeFSCProvided.fscItem.swID = new swIdType();
+                    typeFSCProvided typeFSCProvided2 = new typeFSCProvided();
+                    typeFSCProvided2.fscItem = new fscItemType();
+                    typeFSCProvided2.fscItem.fsc = new fscType();
+                    typeFSCProvided2.certificate = new certType();
+                    typeFSCProvided2.vinShort = xDocument.Root.Element("vinShort").Value;
+                    typeFSCProvided2.dealerNo = xDocument.Root.Attribute("dealerNo").Value;
+                    typeFSCProvided2.partNo = xDocument.Root.Attribute("partNo").Value;
+                    typeFSCProvided2.custOrderID = xDocument.Root.Attribute("custOrderID").Value;
+                    typeFSCProvided2.requestID = xDocument.Root.Attribute("requestID").Value;
+                    typeFSCProvided2.orderID = xDocument.Root.Attribute("orderID").Value;
+                    typeFSCProvided2.fscItem.swID = new swIdType();
                     foreach (XElement item2 in item.Descendants("fsc"))
                     {
-                        typeFSCProvided.fscItem.fsc.id = item2.Attribute("id").Value;
-                        typeFSCProvided.fscItem.fsc.code = item2.Attribute("code").Value;
-                        typeFSCProvided.fscItem.fsc.Value = item2.Value;
+                        typeFSCProvided2.fscItem.fsc.id = item2.Attribute("id").Value;
+                        typeFSCProvided2.fscItem.fsc.code = item2.Attribute("code").Value;
+                        typeFSCProvided2.fscItem.fsc.Value = item2.Value;
                     }
+
                     foreach (XElement item3 in item.Descendants("swID"))
                     {
-                        typeFSCProvided.fscItem.swID.applicationNo = item3.Element("applicationNo").Value;
-                        typeFSCProvided.fscItem.swID.upgradeIndex = item3.Element("upgradeIndex").Value;
+                        typeFSCProvided2.fscItem.swID.applicationNo = item3.Element("applicationNo").Value;
+                        typeFSCProvided2.fscItem.swID.upgradeIndex = item3.Element("upgradeIndex").Value;
                     }
+
                     foreach (XElement item4 in xDocument.Root.Descendants("certificate"))
                     {
-                        typeFSCProvided.certificate.serial = item4.Attribute("serial").Value;
-                        typeFSCProvided.certificate.code = item4.Attribute("code").Value;
-                        typeFSCProvided.certificate.Value = item4.Value;
+                        typeFSCProvided2.certificate.serial = item4.Attribute("serial").Value;
+                        typeFSCProvided2.certificate.code = item4.Attribute("code").Value;
+                        typeFSCProvided2.certificate.Value = item4.Value;
                     }
-                    if (!string.IsNullOrEmpty(typeFSCProvided.fscItem.fsc.Value))
+
+                    if (!string.IsNullOrEmpty(typeFSCProvided2.fscItem.fsc.Value))
                     {
-                        return typeFSCProvided;
+                        return typeFSCProvided2;
                     }
                 }
+
                 return null;
             }
             catch (Exception exception)
             {
                 Log.WarningException("SWTProcessor.DeSerializeFSC()", exception);
             }
+
             return null;
         }
 
@@ -497,50 +529,56 @@ namespace BMW.Rheingold.InfoProvider
                 XDocument xDocument = XDocument.Parse(content);
                 foreach (XElement item in xDocument.Descendants("fscItem"))
                 {
-                    typeFSCProvided typeFSCProvided = new typeFSCProvided();
-                    typeFSCProvided.fscItem = new fscItemType();
-                    typeFSCProvided.fscItem.fsc = new fscType();
-                    typeFSCProvided.certificate = new certType();
-                    typeFSCProvided.vinShort = xDocument.Root.Element("vinShort").Value;
-                    typeFSCProvided.dealerNo = xDocument.Root.Attribute("dealerNo").Value;
-                    typeFSCProvided.partNo = xDocument.Root.Attribute("partNo").Value;
-                    typeFSCProvided.custOrderID = xDocument.Root.Attribute("custOrderID").Value;
-                    typeFSCProvided.requestID = xDocument.Root.Attribute("requestID").Value;
-                    typeFSCProvided.orderID = xDocument.Root.Attribute("orderID").Value;
-                    typeFSCProvided.fscItem.swID = new swIdType();
+                    typeFSCProvided typeFSCProvided2 = new typeFSCProvided();
+                    typeFSCProvided2.fscItem = new fscItemType();
+                    typeFSCProvided2.fscItem.fsc = new fscType();
+                    typeFSCProvided2.certificate = new certType();
+                    typeFSCProvided2.vinShort = xDocument.Root.Element("vinShort").Value;
+                    typeFSCProvided2.dealerNo = xDocument.Root.Attribute("dealerNo").Value;
+                    typeFSCProvided2.partNo = xDocument.Root.Attribute("partNo").Value;
+                    typeFSCProvided2.custOrderID = xDocument.Root.Attribute("custOrderID").Value;
+                    typeFSCProvided2.requestID = xDocument.Root.Attribute("requestID").Value;
+                    typeFSCProvided2.orderID = xDocument.Root.Attribute("orderID").Value;
+                    typeFSCProvided2.fscItem.swID = new swIdType();
                     XElement xElement = item.Element("diagnoseAddr");
                     if (xElement != null)
                     {
-                        typeFSCProvided.fscItem.diagnoseAddr = xElement.Value;
+                        typeFSCProvided2.fscItem.diagnoseAddr = xElement.Value;
                     }
+
                     foreach (XElement item2 in item.Descendants("fsc"))
                     {
-                        typeFSCProvided.fscItem.fsc.id = item2.Attribute("id").Value;
-                        typeFSCProvided.fscItem.fsc.code = item2.Attribute("code").Value;
-                        typeFSCProvided.fscItem.fsc.Value = item2.Value;
+                        typeFSCProvided2.fscItem.fsc.id = item2.Attribute("id").Value;
+                        typeFSCProvided2.fscItem.fsc.code = item2.Attribute("code").Value;
+                        typeFSCProvided2.fscItem.fsc.Value = item2.Value;
                     }
+
                     foreach (XElement item3 in item.Descendants("swID"))
                     {
-                        typeFSCProvided.fscItem.swID.applicationNo = item3.Element("applicationNo").Value;
-                        typeFSCProvided.fscItem.swID.upgradeIndex = item3.Element("upgradeIndex").Value;
+                        typeFSCProvided2.fscItem.swID.applicationNo = item3.Element("applicationNo").Value;
+                        typeFSCProvided2.fscItem.swID.upgradeIndex = item3.Element("upgradeIndex").Value;
                     }
+
                     foreach (XElement item4 in xDocument.Root.Descendants("certificate"))
                     {
-                        typeFSCProvided.certificate.serial = item4.Attribute("serial").Value;
-                        typeFSCProvided.certificate.code = item4.Attribute("code").Value;
-                        typeFSCProvided.certificate.Value = item4.Value;
+                        typeFSCProvided2.certificate.serial = item4.Attribute("serial").Value;
+                        typeFSCProvided2.certificate.code = item4.Attribute("code").Value;
+                        typeFSCProvided2.certificate.Value = item4.Value;
                     }
-                    if (!string.IsNullOrEmpty(typeFSCProvided.fscItem.fsc.Value))
+
+                    if (!string.IsNullOrEmpty(typeFSCProvided2.fscItem.fsc.Value))
                     {
-                        return typeFSCProvided;
+                        return typeFSCProvided2;
                     }
                 }
+
                 return null;
             }
             catch (Exception exception)
             {
                 Log.WarningException("SWTProcessor.DeSerializeFSC()", exception);
             }
+
             return null;
         }
 
@@ -551,6 +589,7 @@ namespace BMW.Rheingold.InfoProvider
             {
                 throw new ArgumentNullException("Either logic or vecinfo context was null");
             }
+
             typeFSCProvided[] fSCList = getFSCList(logic.VecInfo.VIN7, type);
             if (fSCList != null)
             {
@@ -561,6 +600,7 @@ namespace BMW.Rheingold.InfoProvider
                     list.Add(item);
                 }
             }
+
             return list;
         }
     }

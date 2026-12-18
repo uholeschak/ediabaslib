@@ -19,23 +19,22 @@ namespace BMW.Rheingold.InfoProvider.SWTOnlineV301
     public class fscv030200 : SoapHttpClientProtocol
     {
         private SendOrPostCallback getFSCListOperationCompleted;
-
         private SendOrPostCallback getFSCListAsynchOperationCompleted;
-
         private bool useDefaultCredentialsSetExplicitly;
-
         public new string Url
         {
             get
             {
                 return base.Url;
             }
+
             set
             {
                 if (IsLocalFileSystemWebService(base.Url) && !useDefaultCredentialsSetExplicitly && !IsLocalFileSystemWebService(value))
                 {
                     base.UseDefaultCredentials = false;
                 }
+
                 base.Url = value;
             }
         }
@@ -46,6 +45,7 @@ namespace BMW.Rheingold.InfoProvider.SWTOnlineV301
             {
                 return base.UseDefaultCredentials;
             }
+
             set
             {
                 base.UseDefaultCredentials = value;
@@ -54,9 +54,7 @@ namespace BMW.Rheingold.InfoProvider.SWTOnlineV301
         }
 
         public event getFSCListCompletedEventHandler getFSCListCompleted;
-
         public event getFSCListAsynchCompletedEventHandler getFSCListAsynchCompleted;
-
         public fscv030200()
         {
             //[-] Url = Settings.Default.RheingoldInfoProvider_SWTOnlineV301_fsc_v03_01_00;
@@ -94,15 +92,16 @@ namespace BMW.Rheingold.InfoProvider.SWTOnlineV301
             {
                 getFSCListOperationCompleted = OngetFSCListOperationCompleted;
             }
+
             InvokeAsync("getFSCList", new object[8] { vehicleIdentification, vehicleIdentificationLong, schemaRef, dealerNo, resourceIndicator, FSCFolder, swID, countryCode }, getFSCListOperationCompleted, userState);
         }
 
         private void OngetFSCListOperationCompleted(object arg)
         {
-            if (this.getFSCListCompleted != null)
+            if (getFSCListCompleted != null)
             {
                 InvokeCompletedEventArgs e = (InvokeCompletedEventArgs)arg;
-                this.getFSCListCompleted(this, new getFSCListCompletedEventArgs(e.Results, e.Error, e.Cancelled, e.UserState));
+                getFSCListCompleted(this, new getFSCListCompletedEventArgs(e.Results, e.Error, e.Cancelled, e.UserState));
             }
         }
 
@@ -123,15 +122,16 @@ namespace BMW.Rheingold.InfoProvider.SWTOnlineV301
             {
                 getFSCListAsynchOperationCompleted = OngetFSCListAsynchOperationCompleted;
             }
+
             InvokeAsync("getFSCListAsynch", new object[8] { vehicleIdentification, vehicleIdentificationLong, schemaRef, dealerNo, resourceIndicator, FSCFolder, swID, countryCode }, getFSCListAsynchOperationCompleted, userState);
         }
 
         private void OngetFSCListAsynchOperationCompleted(object arg)
         {
-            if (this.getFSCListAsynchCompleted != null)
+            if (getFSCListAsynchCompleted != null)
             {
                 InvokeCompletedEventArgs e = (InvokeCompletedEventArgs)arg;
-                this.getFSCListAsynchCompleted(this, new AsyncCompletedEventArgs(e.Error, e.Cancelled, e.UserState));
+                getFSCListAsynchCompleted(this, new AsyncCompletedEventArgs(e.Error, e.Cancelled, e.UserState));
             }
         }
 
@@ -146,11 +146,13 @@ namespace BMW.Rheingold.InfoProvider.SWTOnlineV301
             {
                 return false;
             }
+
             Uri uri = new Uri(url);
             if (uri.Port >= 1024 && string.Compare(uri.Host, "localHost", StringComparison.OrdinalIgnoreCase) == 0)
             {
                 return true;
             }
+
             return false;
         }
     }

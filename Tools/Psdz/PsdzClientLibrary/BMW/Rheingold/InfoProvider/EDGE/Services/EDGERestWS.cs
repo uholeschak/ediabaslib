@@ -31,7 +31,7 @@ namespace BMW.Rheingold.InfoProvider.EDGE.Services
             try
             {
                 string s = JsonConvert.SerializeObject(postData, Formatting.Indented);
-                HttpWebRequest obj = GetWebRequest(new Uri(base.Url), BackendServiceType.EDGESpeedlink) as HttpWebRequest;
+                HttpWebRequest obj = GetWebRequest(new Uri(Url), BackendServiceType.EDGESpeedlink) as HttpWebRequest;
                 byte[] bytes = Encoding.UTF8.GetBytes(s);
                 obj.ContentLength = bytes.Length;
                 obj.Method = "POST";
@@ -41,13 +41,14 @@ namespace BMW.Rheingold.InfoProvider.EDGE.Services
                 requestStream.Close();
                 using (HttpWebResponse httpWebResponse = obj.GetResponse() as HttpWebResponse)
                 {
-                    base.StatusCode = httpWebResponse.StatusCode;
+                    StatusCode = httpWebResponse.StatusCode;
                     InfoProvider.LogTRCHeaders(httpWebResponse);
                     if (httpWebResponse.StatusCode != HttpStatusCode.OK && httpWebResponse.StatusCode != HttpStatusCode.Created)
                     {
                         Log.Warning(Log.CurrentMethod(), "Request failed. Received HTTP {0}", httpWebResponse.StatusCode);
                     }
-                    return base.StatusCode.Value;
+
+                    return StatusCode.Value;
                 }
             }
             catch (WebException ex)
@@ -60,13 +61,15 @@ namespace BMW.Rheingold.InfoProvider.EDGE.Services
                         {
                             using (StreamReader streamReader = new StreamReader(stream, Encoding.UTF8))
                             {
-                                base.Response = streamReader.ReadToEnd();
-                                Log.Error(Log.CurrentMethod(), base.Response);
+                                Response = streamReader.ReadToEnd();
+                                Log.Error(Log.CurrentMethod(), Response);
                             }
                         }
                     }
+
                     return ((HttpWebResponse)ex.Response).StatusCode;
                 }
+
                 throw;
             }
             catch (Exception exception)

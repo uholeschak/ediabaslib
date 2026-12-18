@@ -101,9 +101,9 @@ namespace BMW.Rheingold.CoreFramework
         {
             ICollection<InfoObject> collection = new Collection<InfoObject>();
             //[-] foreach (IXepInfoObject item in database.GetDocumentByAttributWert(attributWert, vehicle, ffmDynamicResolver, getHidden))
-            //{
-            //    collection.Add(CeateInfoObjectWithContent(item, vehicle, ffmDynamicResolver));
-            //}
+            //[-] {
+            //[-] collection.Add(CeateInfoObjectWithContent(item, vehicle, ffmDynamicResolver));
+            //[-] }
             return collection;
         }
 
