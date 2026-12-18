@@ -5,7 +5,7 @@ using System.Web.Services.Protocols;
 
 namespace ystem.Web.Services.Protocols
 {
-    [PreserveSource(Hint = "Dummy class")]
+    [PreserveSource(Hint = "Dummy class", SuppressWarning = true)]
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class SoapDocumentMethodAttribute : Attribute
     {

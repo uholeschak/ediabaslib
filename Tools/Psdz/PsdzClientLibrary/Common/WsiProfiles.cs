@@ -3,7 +3,7 @@ using System;
 
 namespace System.Web.Services
 {
-    [PreserveSource(Hint = "Dummy class")]
+    [PreserveSource(Hint = "Dummy class", SuppressWarning = true)]
     [Flags]
     public enum WsiProfiles
     {

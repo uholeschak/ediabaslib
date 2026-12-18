@@ -4,7 +4,7 @@ using PsdzClient;
 
 namespace System.Web.Services.Protocols
 {
-    [PreserveSource(Hint = "Dummy class")]
+    [PreserveSource(Hint = "Dummy class", SuppressWarning = true)]
     public sealed class SoapClientMessage
     {
         private SoapHttpClientProtocol protocol;

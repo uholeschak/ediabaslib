@@ -6,7 +6,7 @@ using BMW.Rheingold.InfoProvider.WebcallSpy;
 
 namespace System.Web.Services.Protocols
 {
-    [PreserveSource(Hint = "Dummy class")]
+    [PreserveSource(Hint = "Dummy class", SuppressWarning = true)]
     public class SoapHttpClientProtocol : HttpWebClientProtocol
     {
         private class InvokeAsyncState
