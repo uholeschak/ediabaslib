@@ -4284,6 +4284,76 @@ WHERE XEP_INFOOBJECTS.ID = {0}",
             return swiInfoObj;
         }
 
+        public ICollection<IXepInfoObject> GetDocumentByAttributWert(string attributWert, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
+        {
+            ICollection<IXepInfoObject> collection = new HashSet<IXepInfoObject>();
+            ICollection<IXepInfoObject> diagObjects = GetDiagObjectsByAttributWert(attributWert, vehicle, ffmDynamicResolver, getHidden);
+            if (diagObjects == null || diagObjects.Count == 0)
+            {
+                return collection;
+            }
+
+            foreach (IXepInfoObject item in diagObjects)
+            {
+                if (!item.ControlId.HasValue)
+                {
+                    continue;
+                }
+
+                List<SwiInfoObj> infoObjects = GetInfoObjectsByDiagObjectControlId(item.ControlId.Value.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver, getHidden);
+                ICollection<IXepInfoObject> xepInfoObjects = XepConverter.Convert(infoObjects);
+                if (xepInfoObjects == null || xepInfoObjects.Count == 0)
+                {
+                    continue;
+                }
+
+                foreach (IXepInfoObject xepInfoObject in xepInfoObjects)
+                {
+                    if (!string.Equals(xepInfoObject.InfoType, "SSP") && xepInfoObject.ControlId.HasValue && !collection.Contains(xepInfoObject))
+                    {
+                        collection.Add(xepInfoObject);
+                    }
+                }
+                collection.Add(item);
+            }
+
+            // ToDo: LoadDocumentById
+            return collection;
+        }
+
+        public ICollection<IXepInfoObject> GetDiagObjectsByAttributWert(string attributWert, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
+        {
+            ICollection<IXepInfoObject> collection = new HashSet<IXepInfoObject>();
+            try
+            {
+                string sql = sql = ((!getHidden) ? "SELECT ID, NODECLASS, TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV, TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO,\r\n                         TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA, TITLE_CSCZ, TITLE_PLPL,\r\n                         VERSIONNUMBER, NAME, FAILUREWEIGHT, VERSTECKT, VALIDFROM, VALIDTO, SICHERHEITSRELEVANT, GROBZEICHEN, HG_NUMMER, HGUG_NUMMER, CONTROLID, SORT_ORDER\r\n                  FROM XEP_DIAGNOSISOBJECTS\r\n                  WHERE (VERSTECKT = 0) AND (GROBZEICHEN = @grobzeichen)" :
+                    "SELECT ID, NODECLASS, TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV, TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO,\r\n                         TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA, TITLE_CSCZ, TITLE_PLPL,\r\n                         VERSIONNUMBER, NAME, FAILUREWEIGHT, VERSTECKT, VALIDFROM, VALIDTO, SICHERHEITSRELEVANT, GROBZEICHEN, HG_NUMMER, HGUG_NUMMER, CONTROLID, SORT_ORDER\r\n                  FROM XEP_DIAGNOSISOBJECTS\r\n                  WHERE (GROBZEICHEN = @grobzeichen)");
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue("@grobzeichen", attributWert);
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            XepInfoObject swiInfoObj = ReadXepInfoObj(reader);
+                            if (IsDiagObjectValid(swiInfoObj.Id.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver))
+                            {
+                                collection.Add(swiInfoObj);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetDiagObjectsByAttributWert Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            return collection;
+        }
+
         public SwiInfoObj GetInfoObjectById(string infoObjectId, string linkTypeId, bool contextHddUpdate = false)
         {
             if (string.IsNullOrEmpty(infoObjectId))

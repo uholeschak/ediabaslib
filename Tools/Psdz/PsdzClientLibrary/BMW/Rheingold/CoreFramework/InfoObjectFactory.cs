@@ -100,10 +100,10 @@ namespace BMW.Rheingold.CoreFramework
         public ICollection<InfoObject> GetDocumentByAttributWert(string attributWert, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
         {
             ICollection<InfoObject> collection = new Collection<InfoObject>();
-            //[-] foreach (IXepInfoObject item in database.GetDocumentByAttributWert(attributWert, vehicle, ffmDynamicResolver, getHidden))
-            //[-] {
-            //[-] collection.Add(CeateInfoObjectWithContent(item, vehicle, ffmDynamicResolver));
-            //[-] }
+            foreach (IXepInfoObject item in database.GetDocumentByAttributWert(attributWert, vehicle, ffmDynamicResolver, getHidden))
+            {
+                collection.Add(CeateInfoObjectWithContent(item, vehicle, ffmDynamicResolver));
+            }
             return collection;
         }
 
