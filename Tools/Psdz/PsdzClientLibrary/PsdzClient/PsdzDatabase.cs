@@ -4339,7 +4339,50 @@ WHERE XEP_INFOOBJECTS.ID = {0}",
 
         private IXepInfoObject LoadDocumentById(decimal controlIdXepInfoObject, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
         {
-            return null;
+            XepInfoObject xepInfoObject = null;
+            try
+            {
+                string sql = "SELECT ID, NODECLASS, ASSEMBLY, DEBUGINFO, USEDDEVICEADAPTERS, VERSIONNUMBER, PROGRAMTYPE, VALIDFROM, VALIDTO, SICHERHEITSRELEVANT, TITLEID,\r\n                                    TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV, TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO, TITLE_EL, TITLE_TR, TITLE_ZHCN,\r\n                                    TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA, TITLE_CSCZ, TITLE_PLPL, GENERELL, TELESERVICEKENNUNG, FAHRZEUGKOMMUNIKATION, MESSTECHNIK,\r\n                                    VERSTECKT, HINWEISID, HINWEIS_DEDE, HINWEIS_ENGB, HINWEIS_ENUS, HINWEIS_FR, HINWEIS_TH, HINWEIS_SV, HINWEIS_IT, HINWEIS_ES, HINWEIS_ID,\r\n                                    HINWEIS_KO, HINWEIS_EL, HINWEIS_TR, HINWEIS_ZHCN, HINWEIS_RU, HINWEIS_NL, HINWEIS_PT, HINWEIS_ZHTW, HINWEIS_JA, HINWEIS_CSCZ, HINWEIS_PLPL,\r\n                                    NAME, INFORMATIONSTYP, IDENTIFIKATOR, CREATEDATE,\r\n                                    EXPIRYDATE, CHANGEDATE, LAUNCHDATE, ABGASRELEVANT, DRINGLICHKEIT, INFORMATIONSFORMAT, GROBZEICHEN, AWNUMMER, SWZNUMMER, SINUMMER, ZIELISTUFE,\r\n                                    CONTROLID, MODIFICATIONTIME, INFOTYPE, INFOFORMAT, DOCNUMBER, PRIORITY, IDENTIFIER, SAFETY_RELATED_INFO, FAST_NAVIGATION\r\n                           FROM XEP_INFOOBJECTS\r\n                                WHERE (CONTROLID = @controlid) AND GENERELL = 0";
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue("@controlid", controlIdXepInfoObject);
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            xepInfoObject = ReadXepInfoObj(reader);
+                            xepInfoObject.IsNews = xepInfoObject.InfoType?.ToUpper(CultureInfo.InvariantCulture)?.Equals("NEU") == true;
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetDiagObjectsByAttributWert Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            if (xepInfoObject == null)
+            {
+                return null;
+            }
+
+            if (vehicle != null && !xepInfoObject.IsNews)
+            {
+                //Dictionary<decimal, decimal?> rulesToEvaluate = new Dictionary<decimal, decimal?> { { xepInfoObject.Id, xepInfoObject.ControlId } };
+                //if (EvaluateXepRulesById(rulesToEvaluate, vehicle, ffmDynamicResolver).Contains(xepInfoObject.Id))
+                //{
+                //throw new InfoObjectInvalidException(xepInfoObject);
+                //}
+            }
+
+            if (xepInfoObject.DocumentType != null)
+            {
+                xepInfoObject.DocumentType.Equals("NONE", StringComparison.OrdinalIgnoreCase);
+            }
+
+            return xepInfoObject;
         }
 
         public ICollection<IXepInfoObject> GetDiagObjectsByAttributWert(string attributWert, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
@@ -4347,7 +4390,7 @@ WHERE XEP_INFOOBJECTS.ID = {0}",
             ICollection<IXepInfoObject> collection = new HashSet<IXepInfoObject>();
             try
             {
-                string sql = sql = ((!getHidden) ? "SELECT ID, NODECLASS, TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV, TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO,\r\n                         TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA, TITLE_CSCZ, TITLE_PLPL,\r\n                         VERSIONNUMBER, NAME, FAILUREWEIGHT, VERSTECKT, VALIDFROM, VALIDTO, SICHERHEITSRELEVANT, GROBZEICHEN, HG_NUMMER, HGUG_NUMMER, CONTROLID, SORT_ORDER\r\n                  FROM XEP_DIAGNOSISOBJECTS\r\n                  WHERE (VERSTECKT = 0) AND (GROBZEICHEN = @grobzeichen)" :
+                string sql = ((!getHidden) ? "SELECT ID, NODECLASS, TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV, TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO,\r\n                         TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA, TITLE_CSCZ, TITLE_PLPL,\r\n                         VERSIONNUMBER, NAME, FAILUREWEIGHT, VERSTECKT, VALIDFROM, VALIDTO, SICHERHEITSRELEVANT, GROBZEICHEN, HG_NUMMER, HGUG_NUMMER, CONTROLID, SORT_ORDER\r\n                  FROM XEP_DIAGNOSISOBJECTS\r\n                  WHERE (VERSTECKT = 0) AND (GROBZEICHEN = @grobzeichen)" :
                     "SELECT ID, NODECLASS, TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV, TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO,\r\n                         TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA, TITLE_CSCZ, TITLE_PLPL,\r\n                         VERSIONNUMBER, NAME, FAILUREWEIGHT, VERSTECKT, VALIDFROM, VALIDTO, SICHERHEITSRELEVANT, GROBZEICHEN, HG_NUMMER, HGUG_NUMMER, CONTROLID, SORT_ORDER\r\n                  FROM XEP_DIAGNOSISOBJECTS\r\n                  WHERE (GROBZEICHEN = @grobzeichen)");
                 using (SqliteCommand command = _mDbConnection.CreateCommand())
                 {
