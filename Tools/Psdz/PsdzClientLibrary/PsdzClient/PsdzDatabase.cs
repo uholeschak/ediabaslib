@@ -4337,6 +4337,40 @@ WHERE XEP_INFOOBJECTS.ID = {0}",
             return results;
         }
 
+        public decimal GetXepNodeClassIdByName(string name)
+        {
+            decimal result = 0m;
+            if (string.IsNullOrEmpty(name))
+            {
+                return result;
+            }
+
+            try
+            {
+                string sql = string.Format(CultureInfo.InvariantCulture, "SELECT ID FROM XEP_NODECLASSES WHERE (TRIM(NAME) = '{0}' COLLATE UTF8CI) ", name.Trim());
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            decimal? id = GetReaderDecimal(reader, "ID");
+                            if (id.HasValue)
+                            {
+                                result = id.Value;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.WarningException("ConWoyDataProvider.GetXepNodeClassIdByName()", exception);
+            }
+            return result;
+        }
+
         private IXepInfoObject LoadDocumentById(decimal controlIdXepInfoObject, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
         {
             XepInfoObject xepInfoObject = null;
