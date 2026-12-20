@@ -4370,11 +4370,18 @@ WHERE XEP_INFOOBJECTS.ID = {0}",
 
             if (vehicle != null && !xepInfoObject.IsNews)
             {
-                //Dictionary<decimal, decimal?> rulesToEvaluate = new Dictionary<decimal, decimal?> { { xepInfoObject.Id, xepInfoObject.ControlId } };
-                //if (EvaluateXepRulesById(rulesToEvaluate, vehicle, ffmDynamicResolver).Contains(xepInfoObject.Id))
-                //{
-                //throw new InfoObjectInvalidException(xepInfoObject);
-                //}
+                if (!EvaluateXepRulesById(xepInfoObject.Id.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver))
+                {
+                    throw new InfoObjectInvalidException(xepInfoObject);
+                }
+
+                if (xepInfoObject.ControlId.HasValue)
+                {
+                    if (!EvaluateXepRulesById(xepInfoObject.ControlId.Value.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver))
+                    {
+                        throw new InfoObjectInvalidException(xepInfoObject);
+                    }
+                }
             }
 
             if (xepInfoObject.DocumentType != null)
