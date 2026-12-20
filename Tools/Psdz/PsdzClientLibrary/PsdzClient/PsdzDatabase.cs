@@ -2094,10 +2094,11 @@ namespace PsdzClient
                 using (SqliteConnection mDbConnection = new SqliteConnection(sqliteConnectionString.ConnectionString))
                 {
                     mDbConnection.Open();
-                    string sql = string.Format(CultureInfo.InvariantCulture, @"SELECT ID, DATA FROM XMLVALUEPRIMITIVE WHERE (ID {0} '{1}')", comparator, id);
+                    string sql = string.Format(CultureInfo.InvariantCulture, @"SELECT ID, DATA FROM XMLVALUEPRIMITIVE WHERE (ID {0} @id)", comparator);
                     using (SqliteCommand command = mDbConnection.CreateCommand())
                     {
                         command.CommandText = sql;
+                        command.Parameters.AddWithValue("@id", id);
                         using (SqliteDataReader reader = command.ExecuteReader())
                         {
                             while (reader.Read())
@@ -2116,6 +2117,61 @@ namespace PsdzClient
             }
 
             log.InfoFormat("GetXmlValuePrimitivesByIdSingle OK");
+            return data;
+        }
+
+        public string GetStreamDataPrimitiveByIdSingle(string id, string languageExtension)
+        {
+            log.InfoFormat("GetStreamDataPrimitiveByIdSingle Id: {0}, Lang: {1}", id, languageExtension);
+            if (string.IsNullOrWhiteSpace(languageExtension))
+            {
+                log.ErrorFormat("GetStreamDataPrimitiveByIdSingle Language missing");
+                return null;
+            }
+
+            string data = null;
+            try
+            {
+                string databaseName = @"streamdataprimitive_" + languageExtension + @".sqlite";
+                string databaseFile = Path.Combine(_databasePath, databaseName);
+                if (!File.Exists(databaseFile))
+                {
+                    log.ErrorFormat("GetStreamDataPrimitiveByIdSingle File not found: {0}", databaseFile);
+                    return null;
+                }
+
+                SqliteConnectionStringBuilder sqliteConnectionString = new SqliteConnectionStringBuilder
+                {
+                    DataSource = "file:" + databaseFile,
+                    Mode = SqliteOpenMode.ReadOnly,
+                };
+
+                using (SqliteConnection mDbConnection = new SqliteConnection(sqliteConnectionString.ConnectionString))
+                {
+                    mDbConnection.Open();
+                    string sql = "SELECT ID, MODIFIED, DELETED, STREAM FROM STREAMDATAPRIMITIVE WHERE (ID = @id)";
+                    using (SqliteCommand command = mDbConnection.CreateCommand())
+                    {
+                        command.CommandText = sql;
+                        command.Parameters.AddWithValue("@id", id);
+                        using (SqliteDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                data = reader["STREAM"].ToString();
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetStreamDataPrimitiveByIdSingle Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            log.InfoFormat("GetStreamDataPrimitiveByIdSingle OK");
             return data;
         }
 
