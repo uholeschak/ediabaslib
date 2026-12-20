@@ -4317,8 +4317,29 @@ WHERE XEP_INFOOBJECTS.ID = {0}",
                 collection.Add(item);
             }
 
-            // ToDo: LoadDocumentById
-            return collection;
+            List<IXepInfoObject> results = collection.Select(obj => 
+            {
+                if (obj.ControlId.HasValue)
+                {
+                    try
+                    {
+                        return LoadDocumentById(obj.ControlId.Value, vehicle, ffmDynamicResolver);
+                    }
+                    catch (InfoObjectInvalidException ex)
+                    {
+                        Log.Error("ConWoyDataProvider.GetDocumentByAttributWert()", "Control-ID {0} invalid return null instead of dummy: {1}", obj.ControlId.Value, ex);
+                        return null;
+                    }
+                }
+                return null;
+            }).ToList();
+
+            return results;
+        }
+
+        private IXepInfoObject LoadDocumentById(decimal controlIdXepInfoObject, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
+        {
+            return null;
         }
 
         public ICollection<IXepInfoObject> GetDiagObjectsByAttributWert(string attributWert, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
