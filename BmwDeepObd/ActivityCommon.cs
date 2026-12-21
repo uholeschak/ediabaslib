@@ -1,4 +1,4 @@
-﻿using Android.App.Backup;
+using Android.App.Backup;
 using Android.Bluetooth;
 using Android.Content;
 using Android.Content.PM;
