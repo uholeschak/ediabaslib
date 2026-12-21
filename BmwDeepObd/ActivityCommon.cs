@@ -419,6 +419,7 @@ namespace BmwDeepObd
         private AlertDialog _ftdiWarningAlertDialog;
         private AlertDialog _batteryVoltageAlertDialog;
         private CustomProgressDialog _translateProgress;
+        private volatile bool _translateAborted;
         private HttpClient _translateHttpClient;
         private HttpClient _sendHttpClient;
         private HttpClient _updateHttpClient;
@@ -1389,6 +1390,9 @@ namespace BmwDeepObd
 
                 case TranslatorType.GoogleApis:
                     return _context.GetString(Resource.String.select_translator_google_apis);
+
+                case TranslatorType.MlKitOnDevice:
+                    return _context.GetString(Resource.String.select_translator_mlkit);
             }
             return string.Empty;
         }
@@ -7671,8 +7675,10 @@ namespace BmwDeepObd
 
                 _translateProgress = new CustomProgressDialog(_context);
                 _translateProgress.SetMessage(_context.GetString(Resource.String.translate_text));
+                _translateAborted = false;
                 _translateProgress.AbortClick = sender =>
                 {
+                    _translateAborted = true;
                     if (_translateHttpClient != null)
                     {
                         try
@@ -7704,6 +7710,8 @@ namespace BmwDeepObd
                     int urlIndex = 0;
                     List<string> transUrlList = null;
                     List<string> transRequestList = null;
+                    List<string> mlKitTransList = null;
+                    string mlKitErrorMessage = null;
                     HttpContent httpContent = null;
                     StringBuilder sbUrl = new StringBuilder();
 
@@ -8055,6 +8063,48 @@ namespace BmwDeepObd
                                     taskTranslate = _translateHttpClient.GetAsync(sbUrl.ToString());
                                     break;
                                 }
+
+                            case TranslatorType.MlKitOnDevice:
+                                {
+                                    // on-device translation, no HTTP request required
+                                    _transLangList = MlKitTranslator.GetLanguages();
+                                    List<string> transList = new List<string>();
+                                    int offset = _transList?.Count ?? 0;
+                                    for (int i = offset; i < _transReducedStringList.Count && transList.Count < MlKitTranslator.MaxStringsPerRequest; i++)
+                                    {
+                                        transList.Add(_transReducedStringList[i]);
+                                        stringCount++;
+                                    }
+
+                                    // the model download could take a long time
+                                    _activity?.RunOnUiThread(() =>
+                                    {
+                                        if (_disposed)
+                                        {
+                                            return;
+                                        }
+
+                                        if (_translateProgress != null)
+                                        {
+                                            _translateProgress.ButtonAbort.Enabled = true;
+                                        }
+                                    });
+
+                                    mlKitTransList = MlKitTranslator.Translate(_context, transList, _transCurrentLang, () => _translateAborted || _disposed, out mlKitErrorMessage);
+                                    if (_translateAborted)
+                                    {
+                                        throw new AggregateException(new System.Threading.Tasks.TaskCanceledException());
+                                    }
+
+                                    success = mlKitTransList != null;
+#if DEBUG
+                                    if (!success && !string.IsNullOrEmpty(mlKitErrorMessage))
+                                    {
+                                        Android.Util.Log.Warn(Tag, string.Format("ML Kit translation failed: {0}", mlKitErrorMessage));
+                                    }
+#endif
+                                    break;
+                                }
                         }
 
                         _activity?.RunOnUiThread(() =>
@@ -8165,6 +8215,10 @@ namespace BmwDeepObd
                                     case TranslatorType.GoogleApis:
                                         _transLangList = TranslationUtils.GetGoogleApisLanguages();
                                         break;
+
+                                    case TranslatorType.MlKitOnDevice:
+                                        _transLangList = MlKitTranslator.GetLanguages();
+                                        break;
                                 }
 
                                 if (_transLangList != null)
@@ -8203,6 +8257,10 @@ namespace BmwDeepObd
 
                                     case TranslatorType.GoogleApis:
                                         transList = TranslationUtils.GetGoogleApisTranslations(responseTranslateResult, transRequestList);
+                                        break;
+
+                                    case TranslatorType.MlKitOnDevice:
+                                        transList = mlKitTransList;
                                         break;
                                 }
 
@@ -8282,6 +8340,10 @@ namespace BmwDeepObd
 
                                     case TranslatorType.YandexCloud:
                                         errorMessage = TranslationUtils.GetYandexCloudTranslationError(responseTranslateResult, out int _);
+                                        break;
+
+                                    case TranslatorType.MlKitOnDevice:
+                                        errorMessage = mlKitErrorMessage;
                                         break;
                                 }
                             }
