@@ -92,7 +92,7 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-    <PackageReference Include="FreeSpire.PDF" Version="12.4.0" />
+    <PackageReference Include="FreeSpire.PDF" Version="[12.4.0]" />
     <PackageReference Include="Lib.Harmony" Version="2.4.3" />
     <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
