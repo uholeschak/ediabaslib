@@ -623,7 +623,7 @@ namespace BmwDeepObd
                     string langName = modelInfo.Language;
                     try
                     {
-                        string displayName = new Java.Util.Locale(modelInfo.Language).GetDisplayLanguage(Java.Util.Locale.English);
+                        string displayName = Java.Util.Locale.ForLanguageTag(modelInfo.Language)?.GetDisplayLanguage(Java.Util.Locale.English);
                         if (!string.IsNullOrEmpty(displayName) && string.Compare(displayName, modelInfo.Language, StringComparison.OrdinalIgnoreCase) != 0)
                         {
                             langName = string.Format("{0} – {1}", modelInfo.Language, displayName);
