@@ -908,4 +908,27 @@
   <string name="car_service_error_reset_active">Активен сброс ошибки.</string>
   <string name="car_service_error_reset_started">Сброс ошибки инициализирован.</string>
   <string name="car_service_test_info">- Доступна тестовая версия Android Auto. Свяжитесь с разработчиком через веб-сайт.</string>
+  <string name="trans_translator_mlkit">На устройстве (офлайн, ML Kit)</string>
+  <string name="trans_mlkit_privacy">Данные, отправляемые в Google</string>
+  <string name="trans_mlkit_consent_title">Перевод на устройстве: данные, отправляемые в Google</string>
+  <string name="trans_mlkit_consent_text">Тексты переводятся на этом устройстве и никуда не отправляются. Библиотека перевода (Google ML Kit) отправляет в Google следующие данные для диагностики и статистики использования, в зашифрованном виде и без передачи третьим лицам:\n\n• Информация об устройстве (производитель, модель, версия Android)\n• Информация о приложении (имя пакета, версия приложения)\n• Показатели производительности (например, время перевода)\n• Коды ошибок\n• Конфигурация API: исходный и целевой язык\n\nЯзыковая модель (около 30 МБ) загружается из Google один раз.\n\nБез вашего согласия переводчик на устройстве не используется и ML Kit не запускается.</string>
+  <string name="trans_mlkit_consent_accept">Принять</string>
+  <string name="trans_mlkit_consent_reject">Отклонить</string>
+  <string name="trans_mlkit_consent_withdraw">Отозвать согласие</string>
+  <string name="trans_mlkit_consent_keep">Оставить</string>
+  <string name="trans_mlkit_model">Языковая модель</string>
+  <string name="trans_mlkit_model_title">Перевод на устройстве: языковая модель</string>
+  <string name="trans_mlkit_model_status">Загруженные языковые модели:{0}\n\nОбновить: повторно загружает модели для немецкого и языка приложения, если Google предлагает более новую версию (около 30 МБ на язык, используйте Wi-Fi).\nУдалить: удаляет модели с этого устройства, они будут загружены снова при следующем переводе.</string>
+  <string name="trans_mlkit_model_none">нет</string>
+  <string name="trans_mlkit_model_update">Обновить</string>
+  <string name="trans_mlkit_model_delete">Удалить</string>
+  <string name="trans_mlkit_model_close">Закрыть</string>
+  <string name="trans_mlkit_model_reading">Чтение языковых моделей</string>
+  <string name="trans_mlkit_model_updating">Обновление языковых моделей</string>
+  <string name="trans_mlkit_model_deleting">Удаление языковых моделей</string>
+  <string name="trans_mlkit_model_updated">Языковые модели актуальны.</string>
+  <string name="trans_mlkit_model_deleted">Языковые модели удалены.</string>
+  <string name="trans_mlkit_model_error">Ошибка языковой модели: {0}</string>
+  <string name="trans_mlkit_desc">{0} переводит прямо на этом устройстве без API ключа. Языковая модель (около 30 МБ) загружается один раз при первом использовании, после этого подключение к интернету не требуется.</string>
+  <string name="select_translator_mlkit">Переводчик на устройстве</string>
 </resources>

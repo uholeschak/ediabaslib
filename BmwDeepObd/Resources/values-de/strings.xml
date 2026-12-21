@@ -892,4 +892,27 @@
   <string name="car_service_error_reset_active">Der Fehlerreset ist aktiv.</string>
   <string name="car_service_error_reset_started">Der Fehlerreset wurde gestartet.</string>
   <string name="car_service_test_info">- Android Auto Testversion verfügbar.\n Kontaktieren Sie den Entwickler über die Webseite.</string>
+  <string name="trans_translator_mlkit">Auf dem Gerät (offline, ML Kit)</string>
+  <string name="trans_mlkit_privacy">An Google gesendete Daten</string>
+  <string name="trans_mlkit_consent_title">Übersetzung auf dem Gerät: an Google gesendete Daten</string>
+  <string name="trans_mlkit_consent_text">Die Texte werden auf diesem Gerät übersetzt und nirgendwohin gesendet. Die Übersetzungsbibliothek (Google ML Kit) sendet die folgenden Daten für Diagnose und Nutzungsstatistik verschlüsselt an Google, sie werden nicht an Dritte weitergegeben:\n\n• Geräteinformationen (Hersteller, Modell, Android Version)\n• App-Informationen (Paketname, App-Version)\n• Leistungsdaten (zum Beispiel die Übersetzungszeit)\n• Fehlercodes\n• API Konfiguration: Quell- und Zielsprache\n\nDas Sprachmodell (ca. 30 MB) wird einmalig von Google heruntergeladen.\n\nOhne Ihre Zustimmung wird der Übersetzer auf dem Gerät nicht verwendet und ML Kit nicht gestartet.</string>
+  <string name="trans_mlkit_consent_accept">Zustimmen</string>
+  <string name="trans_mlkit_consent_reject">Ablehnen</string>
+  <string name="trans_mlkit_consent_withdraw">Zustimmung widerrufen</string>
+  <string name="trans_mlkit_consent_keep">Beibehalten</string>
+  <string name="trans_mlkit_model">Sprachmodell</string>
+  <string name="trans_mlkit_model_title">Übersetzung auf dem Gerät: Sprachmodell</string>
+  <string name="trans_mlkit_model_status">Heruntergeladene Sprachmodelle:{0}\n\nAktualisieren: lädt die Modelle für Deutsch und die App-Sprache erneut herunter, wenn Google eine neuere Version anbietet (ca. 30 MB pro Sprache, WLAN verwenden).\nLöschen: entfernt die Modelle von diesem Gerät, sie werden bei der nächsten Übersetzung erneut heruntergeladen.</string>
+  <string name="trans_mlkit_model_none">keine</string>
+  <string name="trans_mlkit_model_update">Aktualisieren</string>
+  <string name="trans_mlkit_model_delete">Löschen</string>
+  <string name="trans_mlkit_model_close">Schließen</string>
+  <string name="trans_mlkit_model_reading">Sprachmodelle werden gelesen</string>
+  <string name="trans_mlkit_model_updating">Sprachmodelle werden aktualisiert</string>
+  <string name="trans_mlkit_model_deleting">Sprachmodelle werden gelöscht</string>
+  <string name="trans_mlkit_model_updated">Die Sprachmodelle sind aktuell.</string>
+  <string name="trans_mlkit_model_deleted">Die Sprachmodelle wurden gelöscht.</string>
+  <string name="trans_mlkit_model_error">Fehler beim Sprachmodell: {0}</string>
+  <string name="trans_mlkit_desc">{0} übersetzt direkt auf diesem Gerät ohne API Schlüssel. Das Sprachmodell (ca. 30 MB) wird bei der ersten Verwendung einmalig heruntergeladen, danach ist keine Internetverbindung erforderlich.</string>
+  <string name="select_translator_mlkit">Übersetzer auf dem Gerät</string>
 </resources>
