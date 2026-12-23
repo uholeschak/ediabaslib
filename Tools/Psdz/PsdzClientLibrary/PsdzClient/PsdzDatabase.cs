@@ -2120,7 +2120,7 @@ namespace PsdzClient
             return data;
         }
 
-        public string GetStreamDataPrimitiveByIdSingle(string id, string languageExtension)
+        public byte[] GetStreamDataPrimitiveByIdSingle(string id, string languageExtension)
         {
             log.InfoFormat("GetStreamDataPrimitiveByIdSingle Id: {0}, Lang: {1}", id, languageExtension);
             if (string.IsNullOrWhiteSpace(languageExtension))
@@ -2129,7 +2129,7 @@ namespace PsdzClient
                 return null;
             }
 
-            string data = null;
+            byte[] data = null;
             try
             {
                 string databaseName = @"streamdataprimitive_" + languageExtension + @".sqlite";
@@ -2158,7 +2158,7 @@ namespace PsdzClient
                         {
                             while (reader.Read())
                             {
-                                data = reader["STREAM"].ToString();
+                                data = GetReaderBytes(reader, "STREAM");
                                 break;
                             }
                         }
@@ -4619,6 +4619,53 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 return null;
             }
             return xepInfoObject;
+        }
+
+        public IInfoObjectContent GetInfoObjectContent(IXepInfoObject xep, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
+        {
+            if (xep == null)
+            {
+                Log.Error("GetInfoObjectContent", "The infoObject was null! Thus no content can be returned. Return null instead!");
+                return null;
+            }
+
+            InfoObjectContent infoObjectContent = new InfoObjectContent();
+            try
+            {
+                decimal value = xep.ControlId.Value;
+                decimal id = 0;
+                decimal xepIoContentsId = 0;
+                string attributeLanguageExtension = DatabaseUtil.GetAttributeLanguageExtension(ConfigSettings.CurrentUICulture);
+                string sql = "SELECT ID, NODECLASS, VERSIONNUMBER, CREATEDATE, EXPIRYDATE, CHANGEDATE, LAUNCHDATE, HINWEISID, HINWEIS_DEDE, HINWEIS_ENGB, HINWEIS_ENUS,\r\n                                HINWEIS_FR, HINWEIS_TH, HINWEIS_SV, HINWEIS_IT, HINWEIS_ES, HINWEIS_ID, HINWEIS_KO, HINWEIS_EL, HINWEIS_TR, HINWEIS_ZHCN, HINWEIS_RU,\r\n                                HINWEIS_NL, HINWEIS_PT, HINWEIS_ZHTW, HINWEIS_JA, HINWEIS_PLPL, HINWEIS_CSCZ, INFORMATIONSTYP, INFORMATIONSFORMAT, WURZELELEMENT,\r\n                                CONTENTID, CONTENT_DEDE, CONTENT_ENGB, CONTENT_ENUS, CONTENT_FR, CONTENT_TH, CONTENT_SV, CONTENT_IT, CONTENT_ES, CONTENT_ID, CONTENT_KO,\r\n                                CONTENT_EL, CONTENT_TR, CONTENT_ZHCN, CONTENT_RU, CONTENT_NL, CONTENT_PT, CONTENT_ZHTW, CONTENT_JA, CONTENT_PLPL, CONTENT_CSCZ,\r\n                                TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV,\r\n                                TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO, TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA,\r\n                                TITLE_PLPL, TITLE_CSCZ, GRAFIKNUMMER, CONTROLID\r\n                   FROM XEP_IOCONTENTS\r\n                   WHERE (CONTROLID = (SELECT CONTENTCONTROLID FROM XEP_REFCONTENTS WHERE (ID = @id)))";
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue("@id", value);
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            id = GetReaderDecimal(reader, "CONTENT_" + attributeLanguageExtension) ?? 0;
+                            xepIoContentsId = reader.GetDecimal(reader.GetOrdinal("ID"));
+                        }
+                    }
+                }
+
+                if (DocumentTypeConverter.GetEnumDocumentType(xep.DocumentType) == DocumentType.PDF)
+                {
+                    infoObjectContent.BinaryDocument = GetStreamDataPrimitiveByIdSingle(id.ToString(CultureInfo.InvariantCulture), "ENGB");
+                    if (infoObjectContent.BinaryDocument == null)
+                    {
+                        throw new InfoObjectPdfNoContentException(xep);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetInfoObjectContent Exception: '{0}'", e.Message);
+                return null;
+            }
+            return infoObjectContent;
         }
 
         public SwiInfoObj GetInfoObjectById(string infoObjectId, string linkTypeId, bool contextHddUpdate = false)

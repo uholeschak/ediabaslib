@@ -217,9 +217,7 @@ namespace BMW.Rheingold.CoreFramework
                     if (rgEcuFaultDocIdsByFaultCodeId != null)
                     {
                         XepInfoObject xepInfoObject = database.GetInfoObjectById(rgEcuFaultDocIdsByFaultCodeId.InfoObjectId.Value, vehicle, null, getHidden: true) as XepInfoObject;
-                        //[-] IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xepInfoObject, vehicle, null);
-                        //[+] IInfoObjectContent infoObjectContent = new InfoObjectContent();
-                        IInfoObjectContent infoObjectContent = new InfoObjectContent();
+                        IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xepInfoObject, vehicle, null);
                         if (infoObjectContent == null)
                         {
                             CreateDummyDocument(faulCodeId, fortAsHexString, xep, infoObject);
@@ -285,9 +283,7 @@ namespace BMW.Rheingold.CoreFramework
             try
             {
                 InfoObject infoObject = CachedDocument(xep);
-                //[-] IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xep, vehicle, ffmDynamicResolver);
-                //[+] IInfoObjectContent infoObjectContent = new InfoObjectContent();
-                IInfoObjectContent infoObjectContent = new InfoObjectContent();
+                IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xep, vehicle, ffmDynamicResolver);
                 if (infoObjectContent == null)
                 {
                     return null;
@@ -370,9 +366,7 @@ namespace BMW.Rheingold.CoreFramework
         private InfoObject GetIndirectDocumentFilter(IXepInfoObject infoObject, Vehicle vehicle, IFFMDynamicResolver ffmResolver)
         {
             InfoObject infoObject2 = null;
-            //[-] IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(infoObject, vehicle, ffmResolver);
-            //[+] IInfoObjectContent infoObjectContent = new InfoObjectContent();
-            IInfoObjectContent infoObjectContent = new InfoObjectContent();
+            IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(infoObject, vehicle, ffmResolver);
             if (infoObjectContent == null || infoObjectContent.Doc == null)
             {
                 return null;
