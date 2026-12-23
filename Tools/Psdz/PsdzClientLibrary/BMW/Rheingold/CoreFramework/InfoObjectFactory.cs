@@ -216,9 +216,7 @@ namespace BMW.Rheingold.CoreFramework
                     InfoObject infoObject = new InfoObject(xep);
                     if (rgEcuFaultDocIdsByFaultCodeId != null)
                     {
-                        //[-] XepInfoObject xepInfoObject = database.GetInfoObjectById(rgEcuFaultDocIdsByFaultCodeId.InfoObjectId.Value, vehicle, null, getHidden: true) as XepInfoObject;
-                        //[+] XepInfoObject xepInfoObject = new XepInfoObject();
-                        XepInfoObject xepInfoObject = new XepInfoObject();
+                        XepInfoObject xepInfoObject = database.GetInfoObjectById(rgEcuFaultDocIdsByFaultCodeId.InfoObjectId.Value, vehicle, null, getHidden: true) as XepInfoObject;
                         //[-] IInfoObjectContent infoObjectContent = database.GetInfoObjectContent(xepInfoObject, vehicle, null);
                         //[+] IInfoObjectContent infoObjectContent = new InfoObjectContent();
                         IInfoObjectContent infoObjectContent = new InfoObjectContent();
