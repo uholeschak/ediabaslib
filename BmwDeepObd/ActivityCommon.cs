@@ -696,6 +696,65 @@ namespace BmwDeepObd
 
         public static bool SendDataBroadcast { get; set; }
 
+        // automatically cycle through all pages while communication is active (not persisted)
+        public static bool AutoTourActive { get; set; }
+        // auto tour settings, valid for the running session only
+        public const int AutoTourDefaultPageSeconds = 2;
+        public const int AutoTourDefaultMaxWaitSeconds = 120;
+        public const int AutoTourDefaultRoundLimit = 1;
+        public const int AutoTourDefaultCountPerPage = 1;
+        public static int AutoTourPageSeconds { get; set; } = AutoTourDefaultPageSeconds;
+        public static int AutoTourMaxWaitSeconds { get; set; } = AutoTourDefaultMaxWaitSeconds;
+        // number of complete rounds, 0 = endless
+        public static int AutoTourRoundLimit { get; set; } = AutoTourDefaultRoundLimit;
+        // number of cycles per page (1 ... 10)
+        public static int AutoTourCountPerPage { get; set; } = AutoTourDefaultCountPerPage;
+        // copy the error memory page to the clipboard (first round only)
+        public static bool AutoTourCopyErrors { get; set; } = true;
+        // execute jobs that may have side effects (write, control, reset ...), not recommended
+        public static bool AutoTourRunUnsafeJobs { get; set; }
+
+        private static readonly List<string> AutoTourMessageList = new List<string>();
+
+        // keeps the messages of the last cycle, so they can be read later (toasts vanish too fast)
+        public static void AutoTourAddMessage(string message)
+        {
+            lock (AutoTourMessageList)
+            {
+                AutoTourMessageList.Add(DateTime.Now.ToString("HH:mm:ss") + "  " + message);
+                if (AutoTourMessageList.Count > 200)
+                {
+                    AutoTourMessageList.RemoveAt(0);
+                }
+            }
+        }
+
+        public static void AutoTourClearMessages()
+        {
+            lock (AutoTourMessageList)
+            {
+                AutoTourMessageList.Clear();
+            }
+        }
+
+        public static bool AutoTourHasMessages()
+        {
+            lock (AutoTourMessageList)
+            {
+                return AutoTourMessageList.Count > 0;
+            }
+        }
+
+        public static string AutoTourGetMessages()
+        {
+            lock (AutoTourMessageList)
+            {
+                return string.Join("\n\n", AutoTourMessageList);
+            }
+        }
+        // set by the UI when the error messages have been copied during the current tour
+        public static volatile bool AutoTourErrorsCopied;
+
         public static bool CheckCpuUsage { get; set; }
 
         public static bool CheckEcuFiles { get; set; }
