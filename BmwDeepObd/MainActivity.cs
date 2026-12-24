@@ -284,8 +284,7 @@ namespace BmwDeepObd
                 JobReader.PageInfo threadPage = ActivityCommon.EdiabasThread?.JobPageInfo;
                 if (selectedPage != null && threadPage != null && selectedPage != threadPage)
                 {
-                    ActivityCommon.AutoTourActive = false;
-                    _autoTourDisconnectAtEnd = false;
+                    StopAutoTour();
                     AutoTourMessage(GetString(Resource.String.auto_tour_stopped_manual), ToastLength.Short);
                 }
             }
@@ -1578,8 +1577,6 @@ namespace BmwDeepObd
                 autoTourSubmenu.SetVisible(tourPageCount >= 1 || ActivityCommon.AutoTourActive);
             }
 
-            UpdateLockState();
-
             IMenuItem autoTourMessages = menu.FindItem(Resource.Id.menu_auto_tour_messages);
             autoTourMessages?.SetVisible(ActivityCommon.AutoTourHasMessages());
 
@@ -1834,9 +1831,7 @@ namespace BmwDeepObd
                 case Resource.Id.menu_auto_tour_toggle:
                     if (ActivityCommon.AutoTourActive)
                     {
-                        ActivityCommon.AutoTourActive = false;
-                        _autoTourDisconnectAtEnd = false;
-                        UpdateOptionsMenu();
+                        StopAutoTour();
                         return true;
                     }
 
@@ -2264,6 +2259,7 @@ namespace BmwDeepObd
                             else
                             {
                                 SendCarSessionConnectBroadcast(false);
+                                AutoTourConnectFinished();
                                 VerifyEcuMd5();
                             }
                         }))
@@ -2369,11 +2365,28 @@ namespace BmwDeepObd
             if (!ActivityCommon.CommActive && ActivityCommon.AutoTourActive)
             {
                 // connecting was cancelled or failed, so the tour must not start unexpectedly later
-                ActivityCommon.AutoTourActive = false;
-                _autoTourDisconnectAtEnd = false;
+                StopAutoTour();
                 AutoTourMessage(GetString(Resource.String.auto_tour_connect_failed), ToastLength.Short);
-                UpdateOptionsMenu();
             }
+        }
+
+        private void StopAutoTour()
+        {
+            bool changed = ActivityCommon.AutoTourActive || _autoTourConnectPending || _autoTourDisconnectAtEnd;
+            ActivityCommon.AutoTourActive = false;
+            _autoTourConnectPending = false;
+            _autoTourDisconnectAtEnd = false;
+            if (!changed)
+            {
+                return;
+            }
+
+            if (ActivityCommon.CommActive)
+            {   // the page index is not stored during the tour
+                StoreActiveJobIndex();
+            }
+            UpdateLockState();
+            UpdateOptionsMenu();
         }
 
         [Export("onActiveClick")]
@@ -2985,6 +2998,11 @@ namespace BmwDeepObd
 
         private void StoreActiveJobIndex(bool disable = false)
         {
+            if (ActivityCommon.AutoTourActive && !disable)
+            {   // the tour changes the page frequently, the page is stored when the tour is stopped
+                return;
+            }
+
             JobReader jobReader = ActivityCommon.JobReader;
             int selectedJobIndex = -1;
             switch (ActivityCommon.AutoConnectHandling)
@@ -3593,6 +3611,7 @@ namespace BmwDeepObd
                     }
                     // a dialog stays until it is closed, a toast is gone too fast and may be cut off
                     AutoTourAlert(finishedMessage, Resource.String.alert_title_info);
+                    UpdateLockState();
                     UpdateOptionsMenu();
                     if (_autoTourDisconnectAtEnd)
                     {
@@ -3663,6 +3682,18 @@ namespace BmwDeepObd
                 {
                     _autoTourPanel.Visibility = ViewStates.Gone;
                 }
+
+                if (_activityActive && !ActivityCommon.AutoTourActive)
+                {   // the tour may have been ended by the worker thread (finished, page changed externally)
+                    _autoTourConnectPending = false;
+                    _autoTourDisconnectAtEnd = false;
+                    if (ActivityCommon.CommActive)
+                    {
+                        StoreActiveJobIndex();
+                    }
+                    UpdateLockState();
+                    UpdateOptionsMenu();
+                }
                 return;
             }
 
@@ -3670,11 +3701,9 @@ namespace BmwDeepObd
             {
                 if (!_autoTourConnectPending && !ActivityCommon.CommActive)
                 {   // the connection was closed during the tour, so the tour is over
-                    ActivityCommon.AutoTourActive = false;
-                    _autoTourDisconnectAtEnd = false;
                     _autoTourProgressRunning = false;
                     _autoTourPanel.Visibility = ViewStates.Gone;
-                    UpdateOptionsMenu();
+                    StopAutoTour();
                     return;
                 }
 
@@ -3691,7 +3720,7 @@ namespace BmwDeepObd
 
             long now = Stopwatch.GetTimestamp();
             int roundLimit = ActivityCommon.AutoTourRoundLimit;
-            int round = ediabasThread.AutoTourRounds + 1;
+            int round = ediabasThread.AutoTourSessionStarted ? ediabasThread.AutoTourRounds + 1 : 1;
             int pageNumber = ediabasThread.AutoTourPageNumber;
             int pageTotal = ediabasThread.AutoTourPageTotal;
             int valueNumber = ediabasThread.AutoTourValueNumber;
@@ -5118,28 +5147,10 @@ namespace BmwDeepObd
             return string.Empty;
         }
 
-        private static readonly object PageLangLock = new object();
-        private static string _pageLang;
-        private static string _pageLangIso;
-        private static long _pageLangTime;
-
         public static string GetPageString(JobReader.PageInfo pageInfo, string name)
         {
-            string lang;
-            string langIso;
-            lock (PageLangLock)
-            {
-                // the language query is a binder call, so keep the result for a short time
-                long now = Stopwatch.GetTimestamp();
-                if (_pageLang == null || (now - _pageLangTime) > 5 * ActivityCommon.TickResolMs * 1000)
-                {
-                    _pageLang = LocaleUtils.GetCurrentLanguageStatic();
-                    _pageLangIso = LocaleUtils.GetCurrentLanguageStatic(true);
-                    _pageLangTime = now;
-                }
-                lang = _pageLang;
-                langIso = _pageLangIso;
-            }
+            string lang = LocaleUtils.GetCurrentLanguageStatic();
+            string langIso = LocaleUtils.GetCurrentLanguageStatic(true);
             JobReader.StringInfo stringInfoDefault = null;
             JobReader.StringInfo stringInfoSel = null;
             foreach (JobReader.StringInfo stringInfo in pageInfo.StringList)
@@ -5226,6 +5237,9 @@ namespace BmwDeepObd
                 PostCreateActionBarTabs();
                 return;
             }
+
+            // a pending tour belongs to the old configuration
+            StopAutoTour();
 
             bool failed = false;
             JobReader jobReader = ActivityCommon.JobReader;
@@ -7240,6 +7254,7 @@ namespace BmwDeepObd
 
         private void ClearConfiguration()
         {
+            StopAutoTour();
             StoreTranslation();
             ActivityCommon.JobReader = new JobReader(true);
             _instanceData.ConfigFileName = string.Empty;
@@ -7566,10 +7581,29 @@ namespace BmwDeepObd
                 }
             }
 
+            // an activate page stops the communication, so the tour would never continue
+            JobReader.PageInfo selectedPage = GetSelectedPage();
+            List<JobReader.PageInfo> pageList = ActivityCommon.JobReader?.PageList;
+            if (selectedPage != null && selectedPage.JobActivate && pageList != null)
+            {
+                int pageIndex = pageList.FindIndex(page => !page.JobActivate && EdiabasThread.AutoTourIsPageAllowed(page));
+                if (pageIndex < 0)
+                {
+                    pageIndex = pageList.FindIndex(page => !page.JobActivate);
+                }
+
+                if (pageIndex >= 0 && pageIndex < _tabLayout.TabCount)
+                {   // must be selected before the tour is active, otherwise the tour is stopped again
+                    _tabLayout.GetTabAt(pageIndex)?.Select();
+                }
+            }
+
+            ActivityCommon.AutoTourNewSession();
             ActivityCommon.AutoTourActive = true;
             ActivityCommon.AutoTourErrorsCopied = false;
             _autoTourStartTime = 0;
             _autoTourRoundShown = 0;
+            UpdateLockState();
             StartAutoTourProgress();
             if (!_instanceData.DataLogActive)
             {
@@ -7631,6 +7665,13 @@ namespace BmwDeepObd
 
                 sb.Append(errorMessageEntry.Message);
                 sb.Append("\r\n");
+            }
+
+            if (sb.Length == 0)
+            {   // keep the clipboard content of the user
+                ActivityCommon.AutoTourErrorsCopied = true;
+                AutoTourMessage(GetString(Resource.String.auto_tour_errors_none), ToastLength.Short);
+                return;
             }
 
             if (_activityCommon.SetClipboardText(sb.ToString()))

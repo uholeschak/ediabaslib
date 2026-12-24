@@ -755,6 +755,15 @@ namespace BmwDeepObd
         // set by the UI when the error messages have been copied during the current tour
         public static volatile bool AutoTourErrorsCopied;
 
+        // incremented for every started tour, so the worker thread detects a restart
+        private static int _autoTourSession;
+        public static int AutoTourSession => Volatile.Read(ref _autoTourSession);
+
+        public static void AutoTourNewSession()
+        {
+            Interlocked.Increment(ref _autoTourSession);
+        }
+
         public static bool CheckCpuUsage { get; set; }
 
         public static bool CheckEcuFiles { get; set; }

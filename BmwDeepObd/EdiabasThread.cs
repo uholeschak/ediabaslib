@@ -236,6 +236,7 @@ namespace BmwDeepObd
         private readonly HashSet<JobReader.PageInfo> _autoTourFailedPages = new HashSet<JobReader.PageInfo>();
         private readonly Dictionary<JobReader.PageInfo, HashSet<string>> _autoTourSkippedJobs = new Dictionary<JobReader.PageInfo, HashSet<string>>();
         private JobReader.PageInfo _autoTourPage;
+        private int _autoTourSession;
         private long _autoTourPageStart;
         private bool _autoTourCycleIncomplete;
         private bool _autoTourPartialLogged;
@@ -252,6 +253,8 @@ namespace BmwDeepObd
         public int AutoTourLastRoundOk { get; private set; }
         public int AutoTourLastRoundFailed { get; private set; }
         public bool AutoTourFinished { get; private set; }
+        // false until the worker has processed the start of the current tour, the counters still belong to the last tour
+        public bool AutoTourSessionStarted => _autoTourSession == ActivityCommon.AutoTourSession;
         // progress of the tour, updated by the worker thread and polled by the UI
         public int AutoTourPageNumber => _autoTourPageNumber;
         public int AutoTourPageTotal => _autoTourPageTotal;
@@ -1221,6 +1224,8 @@ namespace BmwDeepObd
 
                 DataUpdatedEvent();
             }
+            // the tour is bound to the connection, it must not start again with the next connection
+            ActivityCommon.AutoTourActive = false;
             _threadRunning = false;
             DataUpdatedEvent(true);
             CloseDataLog();
@@ -1244,7 +1249,8 @@ namespace BmwDeepObd
         private static readonly string[] AutoTourUnsafeSoftWords =
         {
             "LOESCHEN", "RESET", "CODIER", "PROGRAMM", "FLASH", "ERASE", "DELETE",
-            "ABGLEICH", "ANLERNEN", "ADAPTION", "NULLSTELL", "AKTIVIER", "SPEICHERN", "KALIBR", "INIT_", "SET_", "_SET", "START_", "STOP_"
+            "ABGLEICH", "ANLERNEN", "ADAPTION", "NULLSTELL", "AKTIVIER", "SPEICHERN", "KALIBR", "INIT_", "SET_", "_SET", "START_", "STOP_",
+            "DIAGNOSE_MODE", "DIAGNOSEMODE", "ENERGIESPARMODE", "SLEEP_MODE"
         };
 
         public static bool AutoTourIsJobAllowed(JobReader.JobInfo jobInfo)
@@ -1430,22 +1436,41 @@ namespace BmwDeepObd
 
             if (!ActivityCommon.AutoTourActive || pageInfo == null)
             {
-                AutoTourRounds = 0;
-                if (_autoTourPage != null)
+                // the round results are kept until the next start, the UI may still read them
+                if (_autoTourPage != null || _autoTourValueStarts.Count > 0)
                 {
-                    _autoTourPage = null;
-                    _autoTourDonePages.Clear();
-                    _autoTourFailedPages.Clear();
-                    _autoTourIncompleteInfo.Clear();
+                    AutoTourResetPageState();
                 }
                 return;
+            }
+
+            int session = ActivityCommon.AutoTourSession;
+            if (_autoTourSession != session)
+            {
+                // a new tour has been started, the worker may not have seen the end of the last one
+                _autoTourSession = session;
+                AutoTourResetPageState();
+                AutoTourRounds = 0;
+                AutoTourFinished = false;
+                lock (_autoTourSkippedJobs)
+                {
+                    _autoTourSkippedJobs.Clear();
+                }
             }
 
             long now = Stopwatch.GetTimestamp();
             if (_autoTourPage != pageInfo)
             {
-                // tour just started or page was changed manually: the cycle that just ended
-                // may have been aborted, so start counting with the next one
+                if (_autoTourPage != null)
+                {
+                    // the page has been selected by another source (e.g. Android Auto or broadcast)
+                    ActivityCommon.AutoTourActive = false;
+                    AutoTourResetPageState();
+                    return;
+                }
+
+                // tour just started: the cycle that just ended may have been aborted,
+                // so start counting with the next one
                 _autoTourPage = pageInfo;
                 _autoTourPageStart = now;
                 _autoTourPageCycles = 0;
@@ -1461,7 +1486,10 @@ namespace BmwDeepObd
                         {
                             _autoTourPage = startPage;
                             AutoTourSetPageProgress(startPageList, startPage);
-                            JobPageInfo = startPage;
+                            lock (DataLock)
+                            {
+                                JobPageInfo = startPage;
+                            }
                             return;
                         }
                     }
@@ -1515,12 +1543,12 @@ namespace BmwDeepObd
             {
                 // keep the page visible for a moment, so that the new values are displayed
                 DataUpdatedEvent(true);
-                for (int i = 0; i < 10 && ActivityCommon.AutoTourActive && JobPageInfo == pageInfo; i++)
+                for (int i = 0; i < 10 && !_stopThread && ActivityCommon.AutoTourActive && JobPageInfo == pageInfo; i++)
                 {
                     Thread.Sleep(100);
                 }
 
-                if (!ActivityCommon.AutoTourActive || JobPageInfo != pageInfo)
+                if (_stopThread || !ActivityCommon.AutoTourActive || JobPageInfo != pageInfo)
                 {
                     // stopped or page selected manually in the meantime
                     return;
@@ -1530,9 +1558,14 @@ namespace BmwDeepObd
             if (commResult && pageInfo.ErrorsInfo != null && ActivityCommon.AutoTourCopyErrors && !ActivityCommon.AutoTourErrorsCopied)
             {
                 // give the UI some time to evaluate the error messages and copy them to the clipboard
-                for (int i = 0; i < 100 && ActivityCommon.AutoTourActive && !ActivityCommon.AutoTourErrorsCopied; i++)
+                for (int i = 0; i < 100 && !_stopThread && ActivityCommon.AutoTourActive && !ActivityCommon.AutoTourErrorsCopied; i++)
                 {
                     Thread.Sleep(100);
+                }
+
+                if (_stopThread)
+                {
+                    return;
                 }
             }
 
@@ -1589,8 +1622,20 @@ namespace BmwDeepObd
                 _autoTourPage = nextPage;
                 _autoTourPartialLogged = false;
                 AutoTourSetPageProgress(pageList, nextPage);
-                JobPageInfo = nextPage;
+                lock (DataLock)
+                {
+                    JobPageInfo = nextPage;
+                }
             }
+        }
+
+        private void AutoTourResetPageState()
+        {
+            _autoTourPage = null;
+            _autoTourDonePages.Clear();
+            _autoTourFailedPages.Clear();
+            _autoTourIncompleteInfo.Clear();
+            _autoTourValueStarts.Clear();
         }
 
         private bool CommEdiabas(JobReader.PageInfo pageInfo)
