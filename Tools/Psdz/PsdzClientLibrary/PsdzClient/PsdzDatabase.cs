@@ -1479,6 +1479,7 @@ namespace PsdzClient
         private bool? _doesXMLValuePrimitiveTableHaveFTS;
         private Dictionary<string, XepRule> _xepRuleDict;
         private Dictionary<string, string> _xmlValuePrimitivesCache;
+        private Dictionary<string, byte[]> _streamDataPrimitivesCache;
         private Dictionary<string, SwiInfoObj> _infoObjectByControlIdCache;
         private List<SwiDiagObj> _diagObjRootNodes;
         private HashSet<string> _diagObjRootNodeIdSet;
@@ -1493,6 +1494,7 @@ namespace PsdzClient
         public string FrameworkPath => _frameworkPath;
         public Dictionary<string, XepRule> XepRuleDict => _xepRuleDict;
         private Dictionary<string, string> XmlValuePrimitivesCache => _xmlValuePrimitivesCache;
+        private Dictionary<string, byte[]> StreamDataPrimitivesCache => _streamDataPrimitivesCache;
         private Dictionary<string, SwiInfoObj> InfoObjectByControlIdCache => _infoObjectByControlIdCache;
         public SwiRegister SwiRegisterTree { get; private set; }
 #if OLD_TSTMOD_DATA
@@ -1629,6 +1631,7 @@ namespace PsdzClient
             _typeKeyClassId = DatabaseFunctions.GetNodeClassId(_mDbConnection, @"Typschluessel");
             _xepRuleDict = null;
             _xmlValuePrimitivesCache = new Dictionary<string, string>();
+            _streamDataPrimitivesCache = new Dictionary<string, byte[]>();
             _infoObjectByControlIdCache = new Dictionary<string, SwiInfoObj>();
             _diagObjRootNodes = null;
             _diagObjRootNodeIdSet = null;
@@ -2117,6 +2120,50 @@ namespace PsdzClient
             }
 
             log.InfoFormat("GetXmlValuePrimitivesByIdSingle OK");
+            return data;
+        }
+
+        public byte[] GetStreamDataPrimitiveById(string id, string languageExtension)
+        {
+            log.InfoFormat("GetXmlValuePrimitivesById Id: {0}, Lang: {1}", id, languageExtension);
+
+            string key = $"{id}_{languageExtension}".ToUpperInvariant();
+            if (_streamDataPrimitivesCache.TryGetValue(key, out byte[] cachedData))
+            {
+                log.InfoFormat("GetStreamDataPrimitiveById Cache hit for Id: {0}, Lang: {1}", id, languageExtension);
+                return cachedData;
+            }
+
+            byte[] data = GetStreamDataPrimitiveByIdSingle(id, languageExtension);
+            if (data == null && string.Compare(languageExtension, "ENGB", StringComparison.OrdinalIgnoreCase) != 0)
+            {
+                data = GetStreamDataPrimitiveByIdSingle(id, "ENGB");
+            }
+
+            if (data == null)
+            {
+                data = GetStreamDataPrimitiveByIdSingle(id, "OTHER");
+            }
+
+            if (data == null)
+            {
+                data = Array.Empty<byte>();
+                log.ErrorFormat("GetStreamDataPrimitiveById No data found");
+            }
+            else
+            {
+                log.InfoFormat("GetStreamDataPrimitiveById OK");
+            }
+
+            if (data.Length < 0x10000)
+            {
+                log.InfoFormat("GetStreamDataPrimitiveById Caching data");
+                _streamDataPrimitivesCache[key] = data;
+            }
+            else
+            {
+                log.WarnFormat("GetStreamDataPrimitiveById Data too large to cache");
+            }
             return data;
         }
 
@@ -4653,7 +4700,7 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
 
                 if (DocumentTypeConverter.GetEnumDocumentType(xep.DocumentType) == DocumentType.PDF)
                 {
-                    infoObjectContent.BinaryDocument = GetStreamDataPrimitiveByIdSingle(id.ToString(CultureInfo.InvariantCulture), "ENGB");
+                    infoObjectContent.BinaryDocument = GetStreamDataPrimitiveById(id.ToString(CultureInfo.InvariantCulture), "ENGB");
                     if (infoObjectContent.BinaryDocument == null)
                     {
                         throw new InfoObjectPdfNoContentException(xep);
