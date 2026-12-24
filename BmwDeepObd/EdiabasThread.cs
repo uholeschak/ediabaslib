@@ -228,6 +228,39 @@ namespace BmwDeepObd
         public event DataUpdatedEventHandler DataUpdated;
         public delegate void PageChangedEventHandler(object sender, EventArgs e);
         public event PageChangedEventHandler PageChanged;
+
+        public delegate void AutoTourRoundEventHandler(object sender, EventArgs e);
+        public event AutoTourRoundEventHandler AutoTourRoundCompleted;
+
+        private readonly HashSet<JobReader.PageInfo> _autoTourDonePages = new HashSet<JobReader.PageInfo>();
+        private readonly HashSet<JobReader.PageInfo> _autoTourFailedPages = new HashSet<JobReader.PageInfo>();
+        private readonly Dictionary<JobReader.PageInfo, HashSet<string>> _autoTourSkippedJobs = new Dictionary<JobReader.PageInfo, HashSet<string>>();
+        private JobReader.PageInfo _autoTourPage;
+        private long _autoTourPageStart;
+        private bool _autoTourCycleIncomplete;
+        private bool _autoTourPartialLogged;
+        private int _autoTourPageCycles;
+        private volatile int _autoTourPageNumber;
+        private volatile int _autoTourPageTotal;
+        private volatile int _autoTourValueNumber;
+        private volatile int _autoTourValueTotal;
+        private volatile int _autoTourCycleTarget = 1;
+        private readonly Dictionary<JobReader.PageInfo, int[]> _autoTourValueStarts = new Dictionary<JobReader.PageInfo, int[]>();
+        private readonly Dictionary<JobReader.PageInfo, string> _autoTourIncompleteInfo = new Dictionary<JobReader.PageInfo, string>();
+
+        public int AutoTourRounds { get; private set; }
+        public int AutoTourLastRoundOk { get; private set; }
+        public int AutoTourLastRoundFailed { get; private set; }
+        public bool AutoTourFinished { get; private set; }
+        // progress of the tour, updated by the worker thread and polled by the UI
+        public int AutoTourPageNumber => _autoTourPageNumber;
+        public int AutoTourPageTotal => _autoTourPageTotal;
+        public int AutoTourValueNumber => _autoTourValueNumber;
+        public int AutoTourValueTotal => _autoTourValueTotal;
+        public int AutoTourCycleTarget => _autoTourCycleTarget;
+        public int AutoTourCyclesDone => _autoTourPageCycles;
+        public List<string> AutoTourSkippedPages { get; private set; } = new List<string>();
+        public List<string> AutoTourIncompletePages { get; private set; } = new List<string>();
         public delegate void ThreadTerminatedEventHandler(object sender, EventArgs e);
         public event ThreadTerminatedEventHandler ThreadTerminated;
         public delegate Tuple<string, string> TranslateDelegate(Tuple<string, string> tupleText, ref List<string> transList);
@@ -1178,6 +1211,8 @@ namespace BmwDeepObd
                     {
                         Connected = true;
                     }
+
+                    AutoTourStep(copyPageInfo, result);
                 }
                 catch (Exception)
                 {
@@ -1190,6 +1225,372 @@ namespace BmwDeepObd
             DataUpdatedEvent(true);
             CloseDataLog();
             ThreadTerminatedEvent();
+        }
+
+        /// <summary>
+        /// Auto tour: after one complete job cycle of a page (all values read and logged once)
+        /// the next page is selected automatically. Pages that deliver no data for
+        /// AutoTourPageTimeoutMs are skipped. Runs in the worker thread, so it works without
+        /// any user interaction and independent of the display state.
+        /// </summary>
+        // parts of job names that indicate jobs which write or control something, in any case
+        private static readonly string[] AutoTourUnsafeHardWords =
+        {
+            "STEUERN", "SCHREIBEN", "WRITE"
+        };
+
+        // parts of job names that indicate jobs which change something,
+        // but are harmless for status jobs (STATUS_...) and read jobs (...LESEN...)
+        private static readonly string[] AutoTourUnsafeSoftWords =
+        {
+            "LOESCHEN", "RESET", "CODIER", "PROGRAMM", "FLASH", "ERASE", "DELETE",
+            "ABGLEICH", "ANLERNEN", "ADAPTION", "NULLSTELL", "AKTIVIER", "SPEICHERN", "KALIBR", "INIT_", "SET_", "_SET", "START_", "STOP_"
+        };
+
+        public static bool AutoTourIsJobAllowed(JobReader.JobInfo jobInfo)
+        {
+            if (ActivityCommon.AutoTourRunUnsafeJobs)
+            {
+                return true;
+            }
+
+            string jobName = jobInfo?.Name?.ToUpperInvariant().TrimStart('_');
+            if (string.IsNullOrEmpty(jobName))
+            {
+                return true;
+            }
+
+            if (AutoTourUnsafeHardWords.Any(word => jobName.Contains(word)))
+            {
+                return false;
+            }
+
+            bool readJob = jobName.StartsWith("STATUS_") || jobName.StartsWith("STAT_") || jobName.Contains("LESEN");
+            if (!readJob && AutoTourUnsafeSoftWords.Any(word => jobName.Contains(word)))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        // a page is part of the tour if at least one of its jobs may be executed
+        public static bool AutoTourIsPageAllowed(JobReader.PageInfo pageInfo)
+        {
+            List<JobReader.JobInfo> jobList = pageInfo.JobsInfo?.JobList;
+            if (jobList == null || jobList.Count == 0)
+            {
+                return true;
+            }
+
+            return jobList.Any(AutoTourIsJobAllowed);
+        }
+
+        private void AutoTourNoteSkippedJob(JobReader.PageInfo pageInfo, JobReader.JobInfo jobInfo)
+        {
+            lock (_autoTourSkippedJobs)
+            {
+                if (!_autoTourSkippedJobs.TryGetValue(pageInfo, out HashSet<string> jobs))
+                {
+                    jobs = new HashSet<string>();
+                    _autoTourSkippedJobs[pageInfo] = jobs;
+                }
+                jobs.Add(jobInfo.Name);
+            }
+        }
+
+        private List<string> AutoTourGetSkippedDescriptions(List<JobReader.PageInfo> pageList)
+        {
+            List<string> result = new List<string>();
+            lock (_autoTourSkippedJobs)
+            {
+                foreach (JobReader.PageInfo page in pageList)
+                {
+                    if (page.JobActivate)
+                    {
+                        continue;
+                    }
+
+                    int total = page.JobsInfo?.JobList?.Count ?? 0;
+                    if (!AutoTourIsPageAllowed(page))
+                    {
+                        result.Add(string.Format("{0} ({1}/{1})", ActivityMain.GetPageString(page, page.Name), total));
+                    }
+                    else if (_autoTourSkippedJobs.TryGetValue(page, out HashSet<string> jobs) && jobs.Count > 0)
+                    {
+                        result.Add(string.Format("{0} ({1}/{2})", ActivityMain.GetPageString(page, page.Name), jobs.Count, total));
+                    }
+                }
+                _autoTourSkippedJobs.Clear();
+            }
+            return result;
+        }
+
+        // the time for the current page is used up: the cycle is stopped between two jobs,
+        // the values read so far are still logged
+        private bool AutoTourCycleExpired(JobReader.PageInfo pageInfo)
+        {
+            if (!ActivityCommon.AutoTourActive || _autoTourPage != pageInfo)
+            {
+                return false;
+            }
+
+            int maxWaitMs = Math.Max(ActivityCommon.AutoTourMaxWaitSeconds, ActivityCommon.AutoTourPageSeconds) * 1000;
+            return Stopwatch.GetTimestamp() - _autoTourPageStart >= maxWaitMs * ActivityCommon.TickResolMs;
+        }
+
+        private static bool AutoTourIsErrorPageSkipped(JobReader.PageInfo pageInfo, int rounds)
+        {
+            // the error memory pages are slow, so they are only visited in the first round
+            // and only if the messages are copied to the clipboard
+            return pageInfo.ErrorsInfo != null && (rounds > 0 || !ActivityCommon.AutoTourCopyErrors);
+        }
+
+        private static List<JobReader.PageInfo> AutoTourGetTourPages(List<JobReader.PageInfo> pageList, int rounds)
+        {
+            return pageList.Where(page => !page.JobActivate && AutoTourIsPageAllowed(page) && !AutoTourIsErrorPageSkipped(page, rounds)).ToList();
+        }
+
+        private static JobReader.PageInfo AutoTourFindNextPage(List<JobReader.PageInfo> pageList, JobReader.PageInfo pageInfo, int rounds)
+        {
+            int index = pageList.IndexOf(pageInfo);
+            if (index < 0)
+            {
+                return null;
+            }
+
+            for (int offset = 1; offset < pageList.Count; offset++)
+            {
+                JobReader.PageInfo candidate = pageList[(index + offset) % pageList.Count];
+                if (!candidate.JobActivate && AutoTourIsPageAllowed(candidate) && !AutoTourIsErrorPageSkipped(candidate, rounds))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
+        private void AutoTourSetPageProgress(List<JobReader.PageInfo> pageList, JobReader.PageInfo pageInfo)
+        {
+            List<JobReader.PageInfo> tourPages = AutoTourGetTourPages(pageList, AutoTourRounds);
+            _autoTourPageTotal = tourPages.Count;
+            _autoTourPageNumber = tourPages.IndexOf(pageInfo) + 1;
+            _autoTourValueNumber = 0;
+            _autoTourValueTotal = pageInfo.DisplayList?.Count ?? 0;
+            // the error memory is read only once per round, independent of the cycles per page
+            _autoTourCycleTarget = pageInfo.ErrorsInfo != null ? 1 : Math.Max(ActivityCommon.AutoTourCountPerPage, 1);
+        }
+
+        /// <summary>
+        /// Number of values that are read before each job of the page starts (plus the total at the end),
+        /// used for the progress display.
+        /// </summary>
+        private int[] AutoTourGetValueStarts(JobReader.PageInfo pageInfo)
+        {
+            if (_autoTourValueStarts.TryGetValue(pageInfo, out int[] starts))
+            {
+                return starts;
+            }
+
+            List<JobReader.JobInfo> jobList = pageInfo.JobsInfo?.JobList;
+            int jobCount = jobList?.Count ?? 0;
+            int displayCount = pageInfo.DisplayList?.Count ?? 0;
+            int[] counts = new int[jobCount];
+            int matched = 0;
+            for (int i = 0; i < jobCount; i++)
+            {
+                string prefix = "!JOB#" + jobList[i].Name + "#";
+                counts[i] = pageInfo.DisplayList?.Count(display => display.Name != null && display.Name.StartsWith(prefix, StringComparison.Ordinal)) ?? 0;
+                matched += counts[i];
+            }
+
+            if (matched != displayCount)
+            {   // the values cannot be assigned to the jobs, distribute them evenly
+                for (int i = 0; i < jobCount; i++)
+                {
+                    counts[i] = ((i + 1) * displayCount / jobCount) - (i * displayCount / jobCount);
+                }
+            }
+
+            starts = new int[jobCount + 1];
+            for (int i = 0; i < jobCount; i++)
+            {
+                starts[i + 1] = starts[i] + counts[i];
+            }
+
+            _autoTourValueStarts[pageInfo] = starts;
+            return starts;
+        }
+
+        private void AutoTourStep(JobReader.PageInfo pageInfo, bool commResult)
+        {
+            bool cycleIncomplete = _autoTourCycleIncomplete;
+            _autoTourCycleIncomplete = false;
+
+            if (!ActivityCommon.AutoTourActive || pageInfo == null)
+            {
+                AutoTourRounds = 0;
+                if (_autoTourPage != null)
+                {
+                    _autoTourPage = null;
+                    _autoTourDonePages.Clear();
+                    _autoTourFailedPages.Clear();
+                    _autoTourIncompleteInfo.Clear();
+                }
+                return;
+            }
+
+            long now = Stopwatch.GetTimestamp();
+            if (_autoTourPage != pageInfo)
+            {
+                // tour just started or page was changed manually: the cycle that just ended
+                // may have been aborted, so start counting with the next one
+                _autoTourPage = pageInfo;
+                _autoTourPageStart = now;
+                _autoTourPageCycles = 0;
+                _autoTourPartialLogged = false;
+                List<JobReader.PageInfo> startPageList = ActivityCommon.JobReader?.PageList;
+                if (startPageList != null)
+                {
+                    if (AutoTourIsErrorPageSkipped(pageInfo, AutoTourRounds))
+                    {
+                        // the error memory is not wanted, start with the next page
+                        JobReader.PageInfo startPage = AutoTourFindNextPage(startPageList, pageInfo, AutoTourRounds);
+                        if (startPage != null)
+                        {
+                            _autoTourPage = startPage;
+                            AutoTourSetPageProgress(startPageList, startPage);
+                            JobPageInfo = startPage;
+                            return;
+                        }
+                    }
+
+                    AutoTourSetPageProgress(startPageList, pageInfo);
+                }
+                return;
+            }
+
+            if (JobPageInfo != pageInfo)
+            {
+                // page changed during the cycle
+                return;
+            }
+
+            if (cycleIncomplete)
+            {
+                // not all jobs were read in time
+                commResult = false;
+            }
+
+            // minimum time a page stays selected, prevents flooding the UI with page changes
+            // when the data is delivered very fast (e.g. in simulation mode)
+            int minPageMs = Math.Max(ActivityCommon.AutoTourPageSeconds, 1) * 1000;
+            // maximum time a page that does not deliver data is retried before it is skipped
+            int maxWaitMs = Math.Max(ActivityCommon.AutoTourMaxWaitSeconds, ActivityCommon.AutoTourPageSeconds) * 1000;
+            long pageTime = now - _autoTourPageStart;
+
+            if (commResult)
+            {
+                _autoTourPageCycles++;
+            }
+
+            if (pageTime < minPageMs * ActivityCommon.TickResolMs)
+            {
+                return;
+            }
+
+            // all requested cycles of this page are read, or the time for this page is used up
+            bool timeout = pageTime >= maxWaitMs * ActivityCommon.TickResolMs;
+            int countPerPage = _autoTourCycleTarget;
+            if (_autoTourPageCycles < countPerPage && !timeout)
+            {
+                return;
+            }
+
+            // at least one complete cycle is needed for the page to count as read
+            commResult = _autoTourPageCycles > 0;
+
+            if (commResult)
+            {
+                // keep the page visible for a moment, so that the new values are displayed
+                DataUpdatedEvent(true);
+                for (int i = 0; i < 10 && ActivityCommon.AutoTourActive && JobPageInfo == pageInfo; i++)
+                {
+                    Thread.Sleep(100);
+                }
+
+                if (!ActivityCommon.AutoTourActive || JobPageInfo != pageInfo)
+                {
+                    // stopped or page selected manually in the meantime
+                    return;
+                }
+            }
+
+            if (commResult && pageInfo.ErrorsInfo != null && ActivityCommon.AutoTourCopyErrors && !ActivityCommon.AutoTourErrorsCopied)
+            {
+                // give the UI some time to evaluate the error messages and copy them to the clipboard
+                for (int i = 0; i < 100 && ActivityCommon.AutoTourActive && !ActivityCommon.AutoTourErrorsCopied; i++)
+                {
+                    Thread.Sleep(100);
+                }
+            }
+
+            if (commResult)
+            {
+                _autoTourDonePages.Add(pageInfo);
+                _autoTourIncompleteInfo.Remove(pageInfo);
+            }
+            else
+            {
+                _autoTourFailedPages.Add(pageInfo);
+            }
+
+            List<JobReader.PageInfo> pageList = ActivityCommon.JobReader?.PageList;
+            if (pageList == null)
+            {
+                return;
+            }
+
+            List<JobReader.PageInfo> tourPages = AutoTourGetTourPages(pageList, AutoTourRounds);
+            if (tourPages.All(page => _autoTourDonePages.Contains(page) || _autoTourFailedPages.Contains(page)))
+            {
+                AutoTourRounds++;
+                AutoTourSkippedPages = AutoTourGetSkippedDescriptions(pageList);
+                AutoTourIncompletePages = pageList.Where(page => _autoTourFailedPages.Contains(page)).Select(page =>
+                    _autoTourIncompleteInfo.TryGetValue(page, out string info) ? ActivityMain.GetPageString(page, page.Name) + " (" + info + ")" : ActivityMain.GetPageString(page, page.Name)).ToList();
+                _autoTourIncompleteInfo.Clear();
+                AutoTourLastRoundOk = tourPages.Count(page => _autoTourDonePages.Contains(page));
+                AutoTourLastRoundFailed = tourPages.Count - AutoTourLastRoundOk;
+                _autoTourDonePages.Clear();
+                _autoTourFailedPages.Clear();
+
+                int roundLimit = ActivityCommon.AutoTourRoundLimit;
+                AutoTourFinished = roundLimit > 0 && AutoTourRounds >= roundLimit;
+                if (AutoTourFinished)
+                {
+                    // requested number of rounds done, stay on the current page
+                    ActivityCommon.AutoTourActive = false;
+                    _autoTourPage = null;
+                }
+                AutoTourRoundCompleted?.Invoke(this, EventArgs.Empty);
+                if (AutoTourFinished)
+                {
+                    return;
+                }
+            }
+
+            JobReader.PageInfo nextPage = AutoTourFindNextPage(pageList, pageInfo, AutoTourRounds);
+
+            _autoTourPageStart = Stopwatch.GetTimestamp();
+            _autoTourPageCycles = 0;
+            if (nextPage != null)
+            {
+                _autoTourPage = nextPage;
+                _autoTourPartialLogged = false;
+                AutoTourSetPageProgress(pageList, nextPage);
+                JobPageInfo = nextPage;
+            }
         }
 
         private bool CommEdiabas(JobReader.PageInfo pageInfo)
@@ -1634,10 +2035,33 @@ namespace BmwDeepObd
             {
                 if ((pageInfo.JobsInfo != null) && (pageInfo.JobsInfo.JobList.Count > 0))
                 {
+                    int[] valueStarts = ActivityCommon.AutoTourActive ? AutoTourGetValueStarts(pageInfo) : null;
+                    int jobPos = 0;
                     foreach (JobReader.JobInfo jobInfo in pageInfo.JobsInfo.JobList)
                     {
+                        if (valueStarts != null && jobPos < valueStarts.Length)
+                        {
+                            _autoTourValueNumber = valueStarts[jobPos];
+                        }
+                        jobPos++;
+
                         if (AbortEdiabasJob())
                         {
+                            break;
+                        }
+
+                        if (ActivityCommon.AutoTourActive && !AutoTourIsJobAllowed(jobInfo))
+                        {
+                            AutoTourNoteSkippedJob(pageInfo, jobInfo);
+                            continue;
+                        }
+
+                        if (AutoTourCycleExpired(pageInfo))
+                        {
+                            // time is up: log the values read so far, the missing ones stay empty
+                            _autoTourCycleIncomplete = true;
+                            _autoTourIncompleteInfo[pageInfo] = string.Format("{0}/{1}",
+                                pageInfo.JobsInfo.JobList.IndexOf(jobInfo), pageInfo.JobsInfo.JobList.Count);
                             break;
                         }
 
@@ -1721,6 +2145,11 @@ namespace BmwDeepObd
                             }
                         }
                     }
+
+                    if (valueStarts != null && !AbortEdiabasJob())
+                    {
+                        _autoTourValueNumber = _autoTourValueTotal;
+                    }
                 }
                 else
                 {
@@ -1772,6 +2201,20 @@ namespace BmwDeepObd
             }
             catch (Exception ex)
             {
+                if (ActivityCommon.AutoTourActive && resultDict != null && !_autoTourPartialLogged && !AbortEdiabasJob())
+                {
+                    // communication error: log the values read so far (once per page visit)
+                    _autoTourPartialLogged = true;
+                    try
+                    {
+                        LogData(pageInfo, resultDict);
+                    }
+                    catch (Exception)
+                    {
+                        // ignored
+                    }
+                }
+
                 _ediabasInitReq = true;
                 string exText = string.Empty;
                 if (!AbortEdiabasJob())
