@@ -136,6 +136,21 @@
           <item android:id="@+id/menu_submenu_log"
                 android:icon="@android:drawable/ic_menu_save"
                 android:title="@string/menu_submenu_log" />
+          <item android:id="@+id/menu_auto_tour_submenu"
+                android:icon="@android:drawable/ic_menu_rotate"
+                android:title="@string/menu_auto_tour">
+              <menu>
+                  <item android:id="@+id/menu_auto_tour_toggle"
+                        android:icon="@android:drawable/ic_menu_rotate"
+                        android:title="@string/menu_auto_tour_start" />
+                  <item android:id="@+id/menu_auto_tour_settings"
+                        android:title="@string/menu_auto_tour_settings" />
+                  <item android:id="@+id/menu_auto_tour_messages"
+                        android:title="@string/menu_auto_tour_messages" />
+                  <item android:id="@+id/menu_auto_tour_help"
+                        android:title="@string/menu_auto_tour_help" />
+              </menu>
+          </item>
           <item android:id="@+id/menu_trace_submenu"
                 android:icon="@android:drawable/ic_menu_more"
                 android:title="@string/menu_trace_submenu">

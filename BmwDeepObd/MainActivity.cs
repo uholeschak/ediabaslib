@@ -229,6 +229,16 @@ namespace BmwDeepObd
         private SelectTabPageRunnable _selectTabPageRunnable;
         private CheckAdapter _checkAdapter;
         private TabLayout _tabLayout;
+        private View _autoTourPanel;
+        private TextView _autoTourProgressText;
+        private ProgressBar _autoTourProgressBar;
+        private Java.Lang.Runnable _autoTourProgressRunnable;
+        private bool _autoTourProgressRunning;
+        private long _autoTourStartTime;
+        private long _autoTourRoundStartTime;
+        private int _autoTourRoundShown;
+        private bool _autoTourConnectPending;
+        private bool _autoTourDisconnectAtEnd;
         private ViewPager2 _viewPager;
         private TabsFragmentStateAdapter _fragmentStateAdapter;
         protected View _contentView;
@@ -265,6 +275,20 @@ namespace BmwDeepObd
             {
                 return;
             }
+
+            if (ActivityCommon.AutoTourActive && ActivityCommon.CommActive)
+            {
+                // an automatic page change has already updated the page of the communication thread,
+                // so a different page means that the user has selected a tab
+                JobReader.PageInfo selectedPage = GetSelectedPage();
+                JobReader.PageInfo threadPage = ActivityCommon.EdiabasThread?.JobPageInfo;
+                if (selectedPage != null && threadPage != null && selectedPage != threadPage)
+                {
+                    StopAutoTour();
+                    AutoTourMessage(GetString(Resource.String.auto_tour_stopped_manual), ToastLength.Short);
+                }
+            }
+
             UpdateSelectedPage();
             UpdateOptionsMenu();
             UpdateDisplay();
@@ -325,6 +349,10 @@ namespace BmwDeepObd
             _tabLayout.TabMode = TabLayout.ModeScrollable;
             _tabLayout.TabGravity = TabLayout.GravityStart;
             _tabLayout.Visibility = ViewStates.Gone;
+            _autoTourPanel = FindViewById<View>(Resource.Id.auto_tour_panel);
+            _autoTourProgressText = FindViewById<TextView>(Resource.Id.auto_tour_progress_text);
+            _autoTourProgressBar = FindViewById<ProgressBar>(Resource.Id.auto_tour_progress_bar);
+            _autoTourProgressRunnable = new Java.Lang.Runnable(AutoTourProgressTick);
             _contentView = FindViewById<View>(Android.Resource.Id.Content);
 
             StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
@@ -551,7 +579,7 @@ namespace BmwDeepObd
                     resourceId = Resource.Layout.tab_activate;
                 }
 
-                _fragmentStateAdapter.AddPage(pageInfo, resourceId, GetPageString(pageInfo, pageInfo.Name));
+                _fragmentStateAdapter.AddPage(pageInfo, resourceId, GetPageString(pageInfo, pageInfo.Name), false);
             }
             _tabLayout.Visibility = (jobReader.PageList.Count > 0) ? ViewStates.Visible : ViewStates.Gone;
             _fragmentStateAdapter.NotifyDataSetChanged();
@@ -759,6 +787,7 @@ namespace BmwDeepObd
 
             _activityActive = true;
 
+            StartAutoTourProgress();
             UpdateLockState();
             if (_compileCodePending)
             {
@@ -1539,6 +1568,21 @@ namespace BmwDeepObd
                 translationSubmenu.SetVisible(_activityCommon.IsTranslationRequired());
             }
 
+            IMenuItem autoTourSubmenu = menu.FindItem(Resource.Id.menu_auto_tour_submenu);
+            if (autoTourSubmenu != null)
+            {
+                // also useful with a single page: it is read and logged once
+                int tourPageCount = ActivityCommon.JobReader?.PageList?.Count(page => !page.JobActivate) ?? 0;
+                autoTourSubmenu.SetEnabled(true);
+                autoTourSubmenu.SetVisible(tourPageCount >= 1 || ActivityCommon.AutoTourActive);
+            }
+
+            IMenuItem autoTourMessages = menu.FindItem(Resource.Id.menu_auto_tour_messages);
+            autoTourMessages?.SetVisible(ActivityCommon.AutoTourHasMessages());
+
+            IMenuItem autoTourToggle = menu.FindItem(Resource.Id.menu_auto_tour_toggle);
+            autoTourToggle?.SetTitle(ActivityCommon.AutoTourActive ? Resource.String.menu_auto_tour_stop : Resource.String.menu_auto_tour_start);
+
             IMenuItem translationEnableMenu = menu.FindItem(Resource.Id.menu_translation_enable);
             if (translationEnableMenu != null)
             {
@@ -1782,6 +1826,32 @@ namespace BmwDeepObd
 
                 case Resource.Id.menu_submenu_log:
                     SelectDataLogging();
+                    return true;
+
+                case Resource.Id.menu_auto_tour_toggle:
+                    if (ActivityCommon.AutoTourActive)
+                    {
+                        StopAutoTour();
+                        return true;
+                    }
+
+                    StartAutoTourChecked();
+                    return true;
+
+                case Resource.Id.menu_auto_tour_settings:
+                    ShowAutoTourSettings();
+                    return true;
+
+                case Resource.Id.menu_auto_tour_messages:
+                    ShowAutoTourMessages();
+                    return true;
+
+                case Resource.Id.menu_auto_tour_help:
+                    new AlertDialog.Builder(this)
+                        .SetTitle(Resource.String.auto_tour_help_title)
+                        .SetMessage(Resource.String.auto_tour_help_text)
+                        .SetPositiveButton(Resource.String.button_ok, (sender, args) => { })
+                        .Show();
                     return true;
 
                 case Resource.Id.menu_send_trace:
@@ -2146,6 +2216,7 @@ namespace BmwDeepObd
                         if (!connectStartedLocal)
                         {
                             SendCarSessionConnectBroadcast(false);
+                            AutoTourConnectFinished();
                         }
                     }))
                     {
@@ -2188,6 +2259,7 @@ namespace BmwDeepObd
                             else
                             {
                                 SendCarSessionConnectBroadcast(false);
+                                AutoTourConnectFinished();
                                 VerifyEcuMd5();
                             }
                         }))
@@ -2252,6 +2324,7 @@ namespace BmwDeepObd
                                         }
 
                                         SendCarSessionConnectBroadcast(false);
+                                        AutoTourConnectFinished();
                                         UpdateOptionsMenu();
                                         UpdateDisplay();
                                     });
@@ -2276,8 +2349,44 @@ namespace BmwDeepObd
                 if (!connectStarted)
                 {
                     SendCarSessionConnectBroadcast(false);
+                    AutoTourConnectFinished();
                 }
             }
+        }
+
+        private void AutoTourConnectFinished()
+        {
+            if (!_autoTourConnectPending)
+            {
+                return;
+            }
+
+            _autoTourConnectPending = false;
+            if (!ActivityCommon.CommActive && ActivityCommon.AutoTourActive)
+            {
+                // connecting was cancelled or failed, so the tour must not start unexpectedly later
+                StopAutoTour();
+                AutoTourMessage(GetString(Resource.String.auto_tour_connect_failed), ToastLength.Short);
+            }
+        }
+
+        private void StopAutoTour()
+        {
+            bool changed = ActivityCommon.AutoTourActive || _autoTourConnectPending || _autoTourDisconnectAtEnd;
+            ActivityCommon.AutoTourActive = false;
+            _autoTourConnectPending = false;
+            _autoTourDisconnectAtEnd = false;
+            if (!changed)
+            {
+                return;
+            }
+
+            if (ActivityCommon.CommActive)
+            {   // the page index is not stored during the tour
+                StoreActiveJobIndex();
+            }
+            UpdateLockState();
+            UpdateOptionsMenu();
         }
 
         [Export("onActiveClick")]
@@ -2779,6 +2888,7 @@ namespace BmwDeepObd
             {
                 ediabasThread.DataUpdated += DataUpdated;
                 ediabasThread.PageChanged += PageChanged;
+                ediabasThread.AutoTourRoundCompleted += AutoTourRoundCompleted;
                 ediabasThread.ThreadTerminated += ThreadTerminated;
             }
         }
@@ -2790,6 +2900,7 @@ namespace BmwDeepObd
             {
                 ediabasThread.DataUpdated -= DataUpdated;
                 ediabasThread.PageChanged -= PageChanged;
+                ediabasThread.AutoTourRoundCompleted -= AutoTourRoundCompleted;
                 ediabasThread.ThreadTerminated -= ThreadTerminated;
             }
         }
@@ -2834,6 +2945,11 @@ namespace BmwDeepObd
             else
             {
                 ActivityCommon.LockType lockType = _instanceData.DataLogActive ? ActivityCommon.LockTypeLogging : ActivityCommon.LockTypeCommunication;
+                if (ActivityCommon.AutoTourActive && (lockType == ActivityCommon.LockType.None || lockType == ActivityCommon.LockType.Cpu))
+                {
+                    // keep the display on, a touch to wake it up would select a tab and stop the cycle
+                    lockType = ActivityCommon.LockType.ScreenDim;
+                }
                 if (!_activityActive)
                 {
                     switch (lockType)
@@ -2882,6 +2998,11 @@ namespace BmwDeepObd
 
         private void StoreActiveJobIndex(bool disable = false)
         {
+            if (ActivityCommon.AutoTourActive && !disable)
+            {   // the tour changes the page frequently, the page is stored when the tour is stopped
+                return;
+            }
+
             JobReader jobReader = ActivityCommon.JobReader;
             int selectedJobIndex = -1;
             switch (ActivityCommon.AutoConnectHandling)
@@ -3452,6 +3573,253 @@ namespace BmwDeepObd
             });
         }
 
+        private void AutoTourRoundCompleted(object sender, EventArgs e)
+        {
+            RunOnUiThread(() =>
+            {
+                if (_activityCommon == null)
+                {
+                    return;
+                }
+
+                EdiabasThread ediabasThread = sender as EdiabasThread;
+                if (ediabasThread == null)
+                {
+                    return;
+                }
+
+                if (ediabasThread.AutoTourRounds == 1 && ediabasThread.AutoTourSkippedPages.Count > 0)
+                {
+                    string skippedNames = string.Join(", ", ediabasThread.AutoTourSkippedPages);
+                    AutoTourAlert(string.Format(GetString(Resource.String.auto_tour_skipped_unsafe), skippedNames), Resource.String.alert_title_warning);
+                }
+
+                string incompleteMessage = null;
+                if (ediabasThread.AutoTourIncompletePages.Count > 0)
+                {
+                    incompleteMessage = string.Format(GetString(Resource.String.auto_tour_incomplete), string.Join(", ", ediabasThread.AutoTourIncompletePages));
+                    AutoTourLog(incompleteMessage);
+                }
+
+                if (ediabasThread.AutoTourFinished)
+                {
+                    string finishedMessage = string.Format(GetString(Resource.String.auto_tour_finished),
+                        ediabasThread.AutoTourLastRoundOk, ediabasThread.AutoTourLastRoundFailed);
+                    if (incompleteMessage != null)
+                    {
+                        finishedMessage += "\n\n" + incompleteMessage;
+                    }
+                    // a dialog stays until it is closed, a toast is gone too fast and may be cut off
+                    AutoTourAlert(finishedMessage, Resource.String.alert_title_info);
+                    UpdateLockState();
+                    UpdateOptionsMenu();
+                    if (_autoTourDisconnectAtEnd)
+                    {
+                        _autoTourDisconnectAtEnd = false;
+                        if (ActivityCommon.CommActive)
+                        {
+                            ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Auto, ConnectActionArgs.AutoConnectMode.Disconnect));
+                        }
+                    }
+                    return;
+                }
+
+                // show the message only for the first round and then every 10th round
+                if (ediabasThread.AutoTourRounds != 1 && ediabasThread.AutoTourRounds % 10 != 0)
+                {
+                    return;
+                }
+
+                string message = string.Format(GetString(Resource.String.auto_tour_round_done),
+                    ediabasThread.AutoTourLastRoundOk, ediabasThread.AutoTourLastRoundFailed);
+                AutoTourMessage(message, ToastLength.Long);
+            });
+        }
+
+        private void StartAutoTourProgress()
+        {
+            if (_autoTourProgressRunning || _updateHandler == null || _autoTourProgressRunnable == null)
+            {
+                return;
+            }
+
+            if (!ActivityCommon.AutoTourActive)
+            {
+                if (_autoTourPanel != null && _autoTourPanel.Visibility != ViewStates.Gone)
+                {
+                    _autoTourPanel.Visibility = ViewStates.Gone;
+                }
+                return;
+            }
+
+            _autoTourProgressRunning = true;
+            _updateHandler.Post(_autoTourProgressRunnable);
+        }
+
+        private static string AutoTourFormatRemaining(Android.Content.Res.Resources resources, double seconds)
+        {
+            return seconds < 60 ? resources.GetString(Resource.String.auto_tour_progress_soon) :
+                string.Format(resources.GetString(Resource.String.auto_tour_progress_remaining), (int)Math.Round(seconds / 60.0));
+        }
+
+        /// <summary>
+        /// Shows the progress of the tour. Only reads some counters of the worker thread twice a second,
+        /// so the communication is not delayed.
+        /// </summary>
+        private void AutoTourProgressTick()
+        {
+            if (_updateHandler == null || _autoTourPanel == null || _autoTourProgressText == null || _autoTourProgressBar == null)
+            {
+                _autoTourProgressRunning = false;
+                return;
+            }
+
+            EdiabasThread ediabasThread = ActivityCommon.EdiabasThread;
+            if (!_activityActive || !ActivityCommon.AutoTourActive)
+            {
+                _autoTourProgressRunning = false;
+                if (_autoTourPanel.Visibility != ViewStates.Gone)
+                {
+                    _autoTourPanel.Visibility = ViewStates.Gone;
+                }
+
+                if (_activityActive && !ActivityCommon.AutoTourActive)
+                {   // the tour may have been ended by the worker thread (finished, page changed externally)
+                    _autoTourConnectPending = false;
+                    _autoTourDisconnectAtEnd = false;
+                    if (ActivityCommon.CommActive)
+                    {
+                        StoreActiveJobIndex();
+                    }
+                    UpdateLockState();
+                    UpdateOptionsMenu();
+                }
+                return;
+            }
+
+            if (ediabasThread == null || !ActivityCommon.CommActive)
+            {
+                if (!_autoTourConnectPending && !ActivityCommon.CommActive)
+                {   // the connection was closed during the tour, so the tour is over
+                    _autoTourProgressRunning = false;
+                    _autoTourPanel.Visibility = ViewStates.Gone;
+                    StopAutoTour();
+                    return;
+                }
+
+                // the tour was started while disconnected, the connection is being established
+                if (_autoTourPanel.Visibility != ViewStates.Visible)
+                {
+                    _autoTourPanel.Visibility = ViewStates.Visible;
+                }
+                _autoTourProgressText.Text = Resources.GetString(Resource.String.auto_tour_progress_connecting);
+                _autoTourProgressBar.Progress = 0;
+                _updateHandler.PostDelayed(_autoTourProgressRunnable, 500);
+                return;
+            }
+
+            long now = Stopwatch.GetTimestamp();
+            int roundLimit = ActivityCommon.AutoTourRoundLimit;
+            int round = ediabasThread.AutoTourSessionStarted ? ediabasThread.AutoTourRounds + 1 : 1;
+            int pageNumber = ediabasThread.AutoTourPageNumber;
+            int pageTotal = ediabasThread.AutoTourPageTotal;
+            int valueNumber = ediabasThread.AutoTourValueNumber;
+            int valueTotal = ediabasThread.AutoTourValueTotal;
+            int cycleTarget = Math.Max(ediabasThread.AutoTourCycleTarget, 1);
+
+            if (pageTotal > 0 && pageNumber > 0)
+            {
+                if (_autoTourStartTime == 0)
+                {
+                    _autoTourStartTime = now;
+                }
+                if (_autoTourRoundShown != round)
+                {
+                    _autoTourRoundShown = round;
+                    _autoTourRoundStartTime = now;
+                }
+            }
+
+            double valueFraction = valueTotal > 0 ? Math.Min(1.0, (double) valueNumber / valueTotal) : 0.0;
+            double pageFraction = 0.0;
+            if (pageTotal > 0 && pageNumber > 0)
+            {
+                double cycleFraction = Math.Min(1.0, (ediabasThread.AutoTourCyclesDone + valueFraction) / cycleTarget);
+                pageFraction = (pageNumber - 1 + cycleFraction) / pageTotal;
+            }
+            double fraction = roundLimit > 0 ? (round - 1 + pageFraction) / roundLimit : pageFraction;
+            fraction = Math.Max(0.0, Math.Min(1.0, fraction));
+
+            Android.Content.Res.Resources resources = Resources;
+            List<string> parts = new List<string>();
+            parts.Add(roundLimit > 0 ?
+                string.Format(resources.GetString(Resource.String.auto_tour_progress_round), round, roundLimit) :
+                string.Format(resources.GetString(Resource.String.auto_tour_progress_round_endless), round));
+            if (pageTotal > 0 && pageNumber > 0)
+            {
+                parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_page), pageNumber, pageTotal));
+                if (valueTotal > 0)
+                {
+                    parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_value), Math.Min(valueNumber + 1, valueTotal), valueTotal));
+                }
+
+                // estimation of the remaining time, only if there is enough data
+                long startTime = roundLimit > 0 ? _autoTourStartTime : _autoTourRoundStartTime;
+                double elapsedSeconds = startTime != 0 ? (double) (now - startTime) / (ActivityCommon.TickResolMs * 1000) : 0;
+                double estimateFraction = roundLimit > 0 ? fraction : pageFraction;
+                if (estimateFraction >= 0.03 && elapsedSeconds >= 20)
+                {
+                    parts.Add(AutoTourFormatRemaining(resources, elapsedSeconds * (1.0 - estimateFraction) / estimateFraction));
+                }
+            }
+
+            if (_autoTourPanel.Visibility != ViewStates.Visible)
+            {
+                _autoTourPanel.Visibility = ViewStates.Visible;
+            }
+            _autoTourProgressText.Text = string.Join("  \u00B7  ", parts);
+            _autoTourProgressBar.Progress = (int) (fraction * _autoTourProgressBar.Max);
+
+            _updateHandler.PostDelayed(_autoTourProgressRunnable, 500);
+        }
+
+        private void AutoTourLog(string message)
+        {
+            bool first = !ActivityCommon.AutoTourHasMessages();
+            ActivityCommon.AutoTourAddMessage(message);
+            if (first)
+            {   // make the menu item "Messages" visible
+                UpdateOptionsMenu();
+            }
+        }
+
+        private void AutoTourMessage(string message, ToastLength toastLength)
+        {
+            AutoTourLog(message);
+            Toast.MakeText(this, message, toastLength)?.Show();
+        }
+
+        private void AutoTourAlert(string message, int titleId)
+        {
+            AutoTourLog(message);
+            _activityCommon.ShowAlert(message, titleId);
+        }
+
+        private void ShowAutoTourMessages()
+        {
+            string messages = ActivityCommon.AutoTourGetMessages();
+            if (string.IsNullOrEmpty(messages))
+            {
+                messages = GetString(Resource.String.auto_tour_messages_none);
+            }
+
+            new AlertDialog.Builder(this)
+                .SetTitle(Resource.String.auto_tour_messages_title)
+                .SetMessage(messages)
+                .SetPositiveButton(Resource.String.button_ok, (sender, args) => { })
+                .Show();
+        }
+
         private void ThreadTerminated(object sender, EventArgs e)
         {
             RunOnUiThread(ThreadTerminatedMethode);
@@ -3462,6 +3830,11 @@ namespace BmwDeepObd
             if (_activityCommon == null)
             {   // OnDestroy already executed
                 return;
+            }
+
+            if (!ActivityCommon.CommActive)
+            {   // a terminated old thread must not reset the flag of a newly started connection
+                _autoTourDisconnectAtEnd = false;
             }
 
             long responseCount = 0;
@@ -4002,6 +4375,12 @@ namespace BmwDeepObd
                                     if (pageInfoCurrent != pageInfo)
                                     {   // page changed
                                         return;
+                                    }
+
+                                    if (ActivityCommon.AutoTourActive && ActivityCommon.AutoTourCopyErrors &&
+                                        !ActivityCommon.AutoTourErrorsCopied && !errorMessageData.CommError)
+                                    {
+                                        CopyErrorMessagesToClipboard(errorMessageData);
                                     }
 
                                     if (errorMessageData.CommError)
@@ -4858,6 +5237,9 @@ namespace BmwDeepObd
                 PostCreateActionBarTabs();
                 return;
             }
+
+            // a pending tour belongs to the old configuration
+            StopAutoTour();
 
             bool failed = false;
             JobReader jobReader = ActivityCommon.JobReader;
@@ -6872,6 +7254,7 @@ namespace BmwDeepObd
 
         private void ClearConfiguration()
         {
+            StopAutoTour();
             StoreTranslation();
             ActivityCommon.JobReader = new JobReader(true);
             _instanceData.ConfigFileName = string.Empty;
@@ -6977,6 +7360,325 @@ namespace BmwDeepObd
             };
 
             alertDialog.Show();
+        }
+
+        private void ShowAutoTourSettings()
+        {
+            bool commActive = IsCommActive();
+            float density = Resources?.DisplayMetrics?.Density ?? 1.0f;
+            int padding = (int) (16 * density);
+
+            LinearLayout layout = new LinearLayout(this)
+            {
+                Orientation = Android.Widget.Orientation.Vertical
+            };
+            layout.SetPadding(padding, padding, padding, padding);
+
+            TextView textPage = new TextView(this);
+            SeekBar seekPage = new SeekBar(this) { Max = 29 };   // 1 ... 30 s
+            seekPage.Progress = Math.Max(0, Math.Min(seekPage.Max, ActivityCommon.AutoTourPageSeconds - 1));
+
+            TextView textWait = new TextView(this);
+            SeekBar seekWait = new SeekBar(this) { Max = 119 };   // 5 ... 600 s in steps of 5 s
+            seekWait.Progress = Math.Max(0, Math.Min(seekWait.Max, (ActivityCommon.AutoTourMaxWaitSeconds - 5) / 5));
+
+            TextView textRounds = new TextView(this);
+            SeekBar seekRounds = new SeekBar(this) { Max = 10 };  // 0 (endless) ... 10
+            seekRounds.Progress = Math.Max(0, Math.Min(seekRounds.Max, ActivityCommon.AutoTourRoundLimit));
+
+            TextView textCount = new TextView(this);
+            SeekBar seekCount = new SeekBar(this) { Max = 9 };   // 1 ... 10 cycles per page
+            seekCount.Progress = Math.Max(0, Math.Min(seekCount.Max, ActivityCommon.AutoTourCountPerPage - 1));
+
+            void UpdateTexts()
+            {
+                textPage.Text = string.Format(GetString(Resource.String.auto_tour_page_time), seekPage.Progress + 1);
+                textWait.Text = string.Format(GetString(Resource.String.auto_tour_max_wait), 5 + seekWait.Progress * 5);
+                textRounds.Text = string.Format(GetString(Resource.String.auto_tour_rounds), seekRounds.Progress);
+                textCount.Text = string.Format(GetString(Resource.String.auto_tour_count), seekCount.Progress + 1);
+            }
+
+            seekPage.ProgressChanged += (sender, args) => UpdateTexts();
+            seekWait.ProgressChanged += (sender, args) => UpdateTexts();
+            seekRounds.ProgressChanged += (sender, args) => UpdateTexts();
+            seekCount.ProgressChanged += (sender, args) => UpdateTexts();
+            UpdateTexts();
+
+            CheckBox checkLogging = new CheckBox(this)
+            {
+                Text = GetString(Resource.String.auto_tour_logging),
+                Checked = _instanceData.DataLogActive,
+                Enabled = !commActive    // the logging state is taken over at connect time
+            };
+
+            CheckBox checkCopyErrors = new CheckBox(this)
+            {
+                Text = GetString(Resource.String.auto_tour_copy_errors),
+                Checked = ActivityCommon.AutoTourCopyErrors
+            };
+
+            CheckBox checkRunUnsafe = new CheckBox(this)
+            {
+                Text = GetString(Resource.String.auto_tour_run_unsafe),
+                Checked = ActivityCommon.AutoTourRunUnsafeJobs
+            };
+
+            layout.AddView(textPage);
+            layout.AddView(seekPage);
+            layout.AddView(textWait);
+            layout.AddView(seekWait);
+            layout.AddView(textRounds);
+            layout.AddView(seekRounds);
+            layout.AddView(textCount);
+            layout.AddView(seekCount);
+            layout.AddView(checkLogging);
+
+            // only useful if the configuration contains an error memory page
+            bool errorPageAvailable = ActivityCommon.JobReader?.PageList?.Any(page => page.ErrorsInfo != null) ?? false;
+            if (errorPageAvailable)
+            {
+                layout.AddView(checkCopyErrors);
+            }
+
+            layout.AddView(checkRunUnsafe);
+
+            ScrollView scrollView = new ScrollView(this);
+            scrollView.AddView(layout);
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.SetTitle(Resource.String.menu_auto_tour);
+            builder.SetView(scrollView);
+            bool ApplySettings()
+            {
+                if (_activityCommon == null)
+                {
+                    return false;
+                }
+
+                int pageSeconds = seekPage.Progress + 1;
+                ActivityCommon.AutoTourPageSeconds = pageSeconds;
+                ActivityCommon.AutoTourMaxWaitSeconds = Math.Max(5 + seekWait.Progress * 5, pageSeconds);
+                ActivityCommon.AutoTourRoundLimit = seekRounds.Progress;
+                ActivityCommon.AutoTourCountPerPage = seekCount.Progress + 1;
+                ActivityCommon.AutoTourRunUnsafeJobs = checkRunUnsafe.Checked;
+                if (errorPageAvailable)
+                {
+                    ActivityCommon.AutoTourCopyErrors = checkCopyErrors.Checked;
+                }
+                if (!commActive && checkLogging.Checked != _instanceData.DataLogActive)
+                {
+                    SetAutoTourLogging(checkLogging.Checked);
+                }
+                UpdateOptionsMenu();
+                return true;
+            }
+
+            builder.SetPositiveButton(Resource.String.button_ok, (sender, args) =>
+            {
+                ApplySettings();
+            });
+            builder.SetNegativeButton(Resource.String.button_abort, (sender, args) => { });
+            if (!ActivityCommon.AutoTourActive)
+            {
+                // apply the settings and start the cycle right away
+                builder.SetNeutralButton(Resource.String.menu_auto_tour_start, (sender, args) =>
+                {
+                    if (ApplySettings())
+                    {
+                        StartAutoTourChecked();
+                    }
+                });
+            }
+            builder.Show();
+        }
+
+        // minimum free space on the log medium, below that no data logging is started
+        private const long AutoTourMinFreeLogBytes = 100L * 1024 * 1024;
+
+        private bool IsLogSpaceLow(out long freeMegaBytes)
+        {
+            freeMegaBytes = 0;
+            try
+            {
+                string logPath = ActivityCommon.JobReader?.LogPath;
+                string dir = _instanceData.AppDataPath;
+                if (!string.IsNullOrEmpty(logPath))
+                {
+                    dir = Path.IsPathRooted(logPath) ? logPath : Path.Combine(_instanceData.AppDataPath, logPath);
+                }
+
+                while (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                {
+                    dir = Path.GetDirectoryName(dir);
+                }
+
+                if (string.IsNullOrEmpty(dir))
+                {
+                    return false;
+                }
+
+                using (StatFs statFs = new StatFs(dir))
+                {
+                    long freeBytes = statFs.AvailableBytes;
+                    freeMegaBytes = freeBytes / (1024 * 1024);
+                    return freeBytes < AutoTourMinFreeLogBytes;
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private void StartAutoTourChecked()
+        {
+            if (!_instanceData.DataLogActive && !ActivityCommon.CommActive)
+            {
+                // the logging state can still be changed, because the connection is not established yet
+                new AlertDialog.Builder(this)
+                    .SetTitle(Resource.String.menu_auto_tour)
+                    .SetMessage(Resource.String.auto_tour_ask_logging)
+                    .SetPositiveButton(Resource.String.button_yes, (sender, args) =>
+                    {
+                        if (_activityCommon == null)
+                        {
+                            return;
+                        }
+
+                        SetAutoTourLogging(true);
+                        StartAutoTour();
+                    })
+                    .SetNegativeButton(Resource.String.button_no, (sender, args) =>
+                    {
+                        if (_activityCommon == null)
+                        {
+                            return;
+                        }
+
+                        StartAutoTour();
+                    })
+                    .SetNeutralButton(Resource.String.button_abort, (sender, args) => { })
+                    .Show();
+                return;
+            }
+
+            StartAutoTour();
+        }
+
+        private void StartAutoTour()
+        {
+            ActivityCommon.AutoTourClearMessages();
+            if (_instanceData.DataLogActive && IsLogSpaceLow(out long freeMegaBytes))
+            {
+                if (ActivityCommon.CommActive)
+                {   // the logging state can no longer be changed
+                    AutoTourAlert(string.Format(GetString(Resource.String.auto_tour_low_space_connected), freeMegaBytes), Resource.String.alert_title_warning);
+                }
+                else
+                {
+                    _instanceData.DataLogActive = false;
+                    AutoTourAlert(string.Format(GetString(Resource.String.auto_tour_low_space_off), freeMegaBytes), Resource.String.alert_title_warning);
+                }
+            }
+
+            // an activate page stops the communication, so the tour would never continue
+            JobReader.PageInfo selectedPage = GetSelectedPage();
+            List<JobReader.PageInfo> pageList = ActivityCommon.JobReader?.PageList;
+            if (selectedPage != null && selectedPage.JobActivate && pageList != null)
+            {
+                int pageIndex = pageList.FindIndex(page => !page.JobActivate && EdiabasThread.AutoTourIsPageAllowed(page));
+                if (pageIndex < 0)
+                {
+                    pageIndex = pageList.FindIndex(page => !page.JobActivate);
+                }
+
+                if (pageIndex >= 0 && pageIndex < _tabLayout.TabCount)
+                {   // must be selected before the tour is active, otherwise the tour is stopped again
+                    _tabLayout.GetTabAt(pageIndex)?.Select();
+                }
+            }
+
+            ActivityCommon.AutoTourNewSession();
+            ActivityCommon.AutoTourActive = true;
+            ActivityCommon.AutoTourErrorsCopied = false;
+            _autoTourStartTime = 0;
+            _autoTourRoundShown = 0;
+            UpdateLockState();
+            StartAutoTourProgress();
+            if (!_instanceData.DataLogActive)
+            {
+                AutoTourMessage(GetString(Resource.String.auto_tour_no_logging), ToastLength.Long);
+            }
+            UpdateOptionsMenu();
+            _autoTourDisconnectAtEnd = false;
+            if (!ActivityCommon.CommActive)
+            {
+                // not connected: connect like the connect button does, the tour starts as soon as the data arrives
+                // and the connection is closed again when the tour is finished
+                _autoTourConnectPending = true;
+                _autoTourDisconnectAtEnd = true;
+                ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Manual));
+            }
+        }
+
+        private void SetAutoTourLogging(bool value)
+        {
+            if (value)
+            {
+                if (IsLogSpaceLow(out long freeMegaBytes))
+                {
+                    _activityCommon.ShowAlert(string.Format(GetString(Resource.String.auto_tour_low_space), freeMegaBytes), Resource.String.alert_title_warning);
+                    return;
+                }
+
+                JobReader jobReader = ActivityCommon.JobReader;
+                if (jobReader == null || !jobReader.LogTagsPresent)
+                {
+                    _activityCommon.ShowAlert(GetString(Resource.String.datalog_no_tags), Resource.String.alert_title_warning);
+                    return;
+                }
+
+                if (!ActivityCommon.StoreDataLogSettings && !_instanceData.DataLogTemporaryShown)
+                {
+                    _instanceData.DataLogTemporaryShown = true;
+                    _activityCommon.ShowAlert(GetString(Resource.String.datalog_temporary), Resource.String.alert_title_info);
+                }
+            }
+
+            _instanceData.DataLogActive = value;
+        }
+
+        private void CopyErrorMessagesToClipboard(ErrorMessageData errorMessageData)
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (ErrorMessageEntry errorMessageEntry in errorMessageData.ErrorList)
+            {
+                if (string.IsNullOrEmpty(errorMessageEntry.Message))
+                {
+                    continue;
+                }
+
+                if (sb.Length > 0)
+                {
+                    sb.Append("\r\n");
+                }
+
+                sb.Append(errorMessageEntry.Message);
+                sb.Append("\r\n");
+            }
+
+            if (sb.Length == 0)
+            {   // keep the clipboard content of the user
+                ActivityCommon.AutoTourErrorsCopied = true;
+                AutoTourMessage(GetString(Resource.String.auto_tour_errors_none), ToastLength.Short);
+                return;
+            }
+
+            if (_activityCommon.SetClipboardText(sb.ToString()))
+            {
+                ActivityCommon.AutoTourErrorsCopied = true;
+                AutoTourMessage(GetString(Resource.String.auto_tour_errors_copied), ToastLength.Short);
+            }
         }
 
         private void OpenDonateLink()
@@ -8026,7 +8728,17 @@ namespace BmwDeepObd
                 }
             }
 
-            public void AddPage(JobReader.PageInfo pageInfo, int resourceId, string title)
+            public string GetPageTitle(int position)
+            {
+                if (position < 0 || position >= _pageList.Count)
+                {
+                    return null;
+                }
+
+                return _pageList[position].Title;
+            }
+
+            public void AddPage(JobReader.PageInfo pageInfo, int resourceId, string title, bool notify = true)
             {
                 int position = _pageList.Count;
                 _pageList.Add(new TabPageInfo(pageInfo, IdOffset, resourceId, title));
@@ -8036,7 +8748,11 @@ namespace BmwDeepObd
                     IdOffset = 0;
                 }
 
-                NotifyItemInserted(position);
+                if (notify)
+                {
+                    // every notification rebuilds all tabs
+                    NotifyItemInserted(position);
+                }
             }
 
             public void UpdatePageTitles()
@@ -8273,6 +8989,14 @@ namespace BmwDeepObd
 
             public void OnConfigureTab(TabLayout.Tab tab, int index)
             {
+                // the titles are already stored in the adapter, no need to query the locale for every tab
+                string title = _activityMain?._fragmentStateAdapter?.GetPageTitle(index);
+                if (title != null)
+                {
+                    tab.SetText(title);
+                    return;
+                }
+
                 JobReader jobReader = ActivityCommon.JobReader;
                 if (index >= 0 && index < (jobReader.PageList.Count))
                 {
