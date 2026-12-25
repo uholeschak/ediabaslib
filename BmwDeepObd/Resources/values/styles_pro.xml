@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="ProText">
+    <item name="android:textColor">@color/pro_text</item>
+    <item name="android:textSize">15sp</item>
+    <item name="android:fontFamily">sans-serif</item>
+  </style>
+  <style name="ProTitle" parent="ProText">
+    <item name="android:textSize">22sp</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+  <style name="ProHeading" parent="ProText">
+    <item name="android:textSize">17sp</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+  <style name="ProMuted" parent="ProText">
+    <item name="android:textColor">@color/pro_muted</item>
+    <item name="android:textSize">13sp</item>
+  </style>
+  <style name="ProLabel" parent="ProText">
+    <item name="android:textColor">@color/pro_faint</item>
+    <item name="android:textSize">11sp</item>
+    <item name="android:textAllCaps">true</item>
+    <item name="android:letterSpacing">0.08</item>
+  </style>
+  <style name="ProMono" parent="ProText">
+    <item name="android:fontFamily">monospace</item>
+    <item name="android:textSize">14sp</item>
+  </style>
+  <style name="ProTag" parent="ProText">
+    <item name="android:fontFamily">monospace</item>
+    <item name="android:textSize">11sp</item>
+    <item name="android:textColor">@color/pro_muted</item>
+    <item name="android:background">@drawable/pro_tag_bg</item>
+    <item name="android:paddingStart">6dp</item>
+    <item name="android:paddingEnd">6dp</item>
+    <item name="android:paddingTop">2dp</item>
+    <item name="android:paddingBottom">2dp</item>
+  </style>
+  <style name="ProButtonAccent" parent="ProText">
+    <item name="android:background">@drawable/pro_button_accent_disabled_bg</item>
+    <item name="android:textColor">@color/pro_button_accent_text</item>
+    <item name="android:fontFamily">sans-serif-medium</item>
+    <item name="android:gravity">center</item>
+    <item name="android:minHeight">52dp</item>
+    <item name="android:paddingStart">16dp</item>
+    <item name="android:paddingEnd">16dp</item>
+    <item name="android:textAllCaps">false</item>
+  </style>
+  <style name="ProButtonOutline" parent="ProText">
+    <item name="android:background">@drawable/pro_button_outline_bg</item>
+    <item name="android:textColor">@color/pro_button_outline_text</item>
+    <item name="android:fontFamily">sans-serif-medium</item>
+    <item name="android:gravity">center</item>
+    <item name="android:minHeight">52dp</item>
+    <item name="android:paddingStart">16dp</item>
+    <item name="android:paddingEnd">16dp</item>
+    <item name="android:textAllCaps">false</item>
+  </style>
+  <style name="ProIconBox">
+    <item name="android:layout_width">40dp</item>
+    <item name="android:layout_height">40dp</item>
+    <item name="android:background">@drawable/pro_icon_bg</item>
+    <item name="android:padding">9dp</item>
+    <item name="android:tint">@color/pro_accent</item>
+  </style>
+</resources>

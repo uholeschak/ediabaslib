@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/homeDashboard"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/pro_bg"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView style="@style/ProTitle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/pro_home_title" />
+            <LinearLayout
+                android:id="@+id/homeChipStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:background="@drawable/pro_chip_bg">
+                <ImageView android:id="@+id/homeChipDot" android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/pro_dot" android:tint="@color/pro_faint" android:contentDescription="@null" />
+                <TextView android:id="@+id/homeChipText" style="@style/ProMono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="12sp" android:textColor="@color/pro_muted" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/homeVehicleCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="@drawable/pro_card_bg">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageView style="@style/ProIconBox" android:src="@drawable/pro_ic_car" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+                    <TextView android:id="@+id/homeVehicleTitle" style="@style/ProHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <TextView android:id="@+id/homeVehicleSubtitle" style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+                </LinearLayout>
+                <TextView android:id="@+id/homeVehicleChange" style="@style/ProText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp" android:textColor="@color/pro_accent" android:fontFamily="sans-serif-medium" android:text="@string/pro_change" android:background="?android:attr/selectableItemBackground" />
+            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:layout_marginBottom="14dp" android:background="@color/pro_border" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/ProLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pro_stat_mileage" />
+                    <TextView android:id="@+id/homeStatMileage" style="@style/ProMono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="16sp" android:text="—" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/ProLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pro_stat_battery" />
+                    <TextView android:id="@+id/homeStatBattery" style="@style/ProMono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="16sp" android:text="—" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/ProLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pro_stat_oil" />
+                    <TextView android:id="@+id/homeStatOil" style="@style/ProMono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="16sp" android:text="—" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/homeVin" style="@style/ProMono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:textSize="12sp" android:textColor="@color/pro_faint" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/homeFaultBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="14dp"
+            android:background="@drawable/pro_banner_danger_bg"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+            <ImageView android:id="@+id/homeFaultIcon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/pro_ic_error" android:tint="@color/pro_danger" android:contentDescription="@null" />
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/homeFaultTitle" style="@style/ProText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="@color/pro_danger_text" />
+                <TextView android:id="@+id/homeFaultSub" style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/pro_ic_chevron" android:tint="@color/pro_muted" android:contentDescription="@null" />
+        </LinearLayout>
+        <TextView style="@style/ProLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginStart="4dp" android:layout_marginBottom="4dp" android:text="@string/pro_tools" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/homeTileDiagnose"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/pro_tile_bg"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView style="@style/ProIconBox" android:src="@drawable/pro_ic_search" android:contentDescription="@null" />
+            <TextView style="@style/ProHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/pro_tile_diagnose" />
+            <TextView style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/pro_tile_diagnose_sub" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/homeTileService"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/pro_tile_bg"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView style="@style/ProIconBox" android:src="@drawable/pro_ic_wrench" android:contentDescription="@null" />
+            <TextView style="@style/ProHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/pro_tile_service" />
+            <TextView style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/pro_tile_service_sub" />
+        </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/homeTileLive"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/pro_tile_bg"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView style="@style/ProIconBox" android:src="@drawable/pro_ic_chart" android:contentDescription="@null" />
+            <TextView style="@style/ProHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/pro_tile_live" />
+            <TextView android:id="@+id/homeTileLiveSub" style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/pro_tile_live_sub" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/homeTileCoding"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/pro_tile_bg"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView style="@style/ProIconBox" android:src="@drawable/pro_ic_code" android:contentDescription="@null" />
+            <TextView style="@style/ProHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/pro_tile_coding" />
+            <TextView style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/pro_tile_coding_sub" />
+        </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/homeTileReports"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/pro_tile_bg"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView style="@style/ProIconBox" android:src="@drawable/pro_ic_report" android:contentDescription="@null" />
+            <TextView style="@style/ProHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/pro_tile_reports" />
+            <TextView style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/pro_tile_reports_sub" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/homeTileSettings"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/pro_tile_bg"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView style="@style/ProIconBox" android:src="@drawable/pro_ic_tune" android:contentDescription="@null" />
+            <TextView style="@style/ProHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/pro_tile_settings" />
+            <TextView style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/pro_tile_settings_sub" />
+        </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -34,6 +34,7 @@ using AndroidX.ViewPager2.Widget;
 using Base62;
 using BmwDeepObd.Dialogs;
 using BmwDeepObd.FilePicker;
+using BmwDeepObd.Pro;
 using BmwFileReader;
 using EdiabasLib;
 using Google.Android.Material.Tabs;
@@ -87,6 +88,8 @@ namespace BmwDeepObd
             RequestGlobalSettingsCopy,
             RequestEditConfig,
             RequestEditXml,
+            RequestProService,
+            RequestProScan,
         }
 
         private class DownloadInfo
@@ -244,6 +247,11 @@ namespace BmwDeepObd
         protected View _contentView;
         private readonly ConnectButtonInfo _connectButtonInfo = new ConnectButtonInfo();
         private ImageView _imageBackground;
+        private ProHomeController _proHome;
+        private bool _proHomeRequested;
+        private bool _proLiveDataPending;
+        private bool _proPagesShown;
+        private long _menuDisconnectHintTime;
         private HttpClient _httpClient;
         private Thread _errorEvalThread;
         private CustomProgressDialog _downloadProgress;
@@ -335,6 +343,12 @@ namespace BmwDeepObd
             }
 
             SetContentView(Resource.Layout.main);
+            if (SupportActionBar != null)
+            {
+                SupportActionBar.SetDisplayShowHomeEnabled(true);
+                SupportActionBar.SetDisplayUseLogoEnabled(true);
+                SupportActionBar.SetLogo(Resource.Drawable.pro_logo);
+            }
 
             _fragmentStateAdapter = new TabsFragmentStateAdapter(SupportFragmentManager, Lifecycle);
             _viewPager = FindViewById<ViewPager2>(Resource.Id.viewpager);
@@ -413,6 +427,15 @@ namespace BmwDeepObd
 
             _checkAdapter = new CheckAdapter(_activityCommon);
             _imageBackground = FindViewById<ImageView>(Resource.Id.imageBackground);
+            _proHome = new ProHomeController(this, FindViewById(Resource.Id.homeDashboard), new ProHomeController.HomeActions
+            {
+                Diagnose = () => StartProActivity(typeof(ProScanActivity), ActivityRequest.RequestProScan),
+                Service = () => StartProActivity(typeof(ProServiceActivity), ActivityRequest.RequestProService),
+                LiveData = ProLiveData,
+                Coding = ProCoding,
+                Settings = () => StartGlobalSettings(),
+                ChangeVehicle = () => StartXmlTool(),
+            });
 
             StoreLastAppState(ActivityCommon.LastAppState.Init);
 
@@ -763,6 +786,7 @@ namespace BmwDeepObd
             Log.Info(Tag, string.Format("OnResume: {0}", this));
 #endif
             base.OnResume();
+            _proHome?.InvalidateProfile();
 
             if (CheckForegroundService((int)ActivityRequest.RequestServiceBusy))
             {
@@ -962,8 +986,27 @@ namespace BmwDeepObd
             }
         }
 
+        public override bool OnMenuOpened(int featureId, IMenu menu)
+        {
+            if (IsCommActive() && Stopwatch.GetTimestamp() - _menuDisconnectHintTime > Stopwatch.Frequency * 3)
+            {   // most menu items are disabled during the communication
+                _menuDisconnectHintTime = Stopwatch.GetTimestamp();
+                Toast.MakeText(this, Resource.String.pro_menu_disconnect_first, ToastLength.Short)?.Show();
+            }
+
+            return base.OnMenuOpened(featureId, menu);
+        }
+
         public override void OnBackPressedEvent()
         {
+            if (_proHome != null && !_proHome.Visible)
+            {   // back from the live data pages to the dashboard, a running communication continues
+                _proHomeRequested = IsCommActive();
+                _proPagesShown = false;
+                UpdateDisplay();
+                return;
+            }
+
             if (!ActivityCommon.DoubleClickForAppExit)
             {
                 _backPressed = false;
@@ -1007,6 +1050,18 @@ namespace BmwDeepObd
         {
             switch ((ActivityRequest)requestCode)
             {
+                case ActivityRequest.RequestProService:
+                    if (resultCode == Android.App.Result.Ok && data != null && data.GetBooleanExtra(ProServiceActivity.ExtraOpenXmlTool, false))
+                    {
+                        StartXmlTool();
+                    }
+                    UpdateDisplay();
+                    break;
+
+                case ActivityRequest.RequestProScan:
+                    UpdateDisplay();
+                    break;
+
                 case ActivityRequest.RequestAppStorePermissions:
                     RequestStoragePermissions(true);
                     break;
@@ -1318,6 +1373,9 @@ namespace BmwDeepObd
                 {
                     MenuItemCompat.SetActionProvider(actionProviderConnect, new ConnectActionProvider(this));
                 }
+
+                // the connect button belongs to the live data pages, the dashboard shows the connection on the live data tile
+                actionProviderConnect.SetVisible(!IsProHomeVisible());
             }
 
             IMenuItem manufacturerMenu = menu.FindItem(Resource.Id.menu_manufacturer);
@@ -2147,6 +2205,8 @@ namespace BmwDeepObd
 
         protected void ConnectAction(object sender, ConnectActionArgs connectActionArgs, int recursionLevel = 0)
         {
+            // stay on the dashboard when connecting from there, only the Live data tile opens the pages
+            _proHomeRequested = !_proLiveDataPending && _proHome != null && _proHome.Visible;
             ConnectActionArgs.AutoConnectMode autoConnect = ConnectActionArgs.AutoConnectMode.None;
             if (connectActionArgs != null)
             {
@@ -3513,6 +3573,11 @@ namespace BmwDeepObd
                             StopEdiabasThread(false);
                         }
                     }
+
+                    if (_activityActive)
+                    {   // the dashboard shows that the adapter is gone
+                        UpdateDisplay();
+                    }
                     break;
 
                 case ActivityCommon.CertificateAction:
@@ -4076,6 +4141,7 @@ namespace BmwDeepObd
                 return;
             }
 
+            UpdateProHome();
             JobReader jobReader = ActivityCommon.JobReader;
             long startTime = Stopwatch.GetTimestamp();
             bool dynamicValid = false;
@@ -7617,7 +7683,13 @@ namespace BmwDeepObd
                 // and the connection is closed again when the tour is finished
                 _autoTourConnectPending = true;
                 _autoTourDisconnectAtEnd = true;
+                _proLiveDataPending = true; // the tour is shown on the live data pages, not on the dashboard
                 ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Manual));
+            }
+            else
+            {
+                _proHomeRequested = false;
+                UpdateDisplay();
             }
         }
 
@@ -7983,6 +8055,207 @@ namespace BmwDeepObd
             {
                 // ignored
             }
+        }
+
+        private void UpdateProHome()
+        {
+            if (_proHome == null)
+            {
+                return;
+            }
+
+            bool commActive = IsCommActive();
+            if (!commActive)
+            {
+                _proHomeRequested = false;
+            }
+            else
+            {
+                _proLiveDataPending = false;
+                // remember the screen, after disconnecting it stays (the menu is usable again on the pages)
+                _proPagesShown = !_proHomeRequested;
+            }
+
+            bool homeVisible = _proHome.Update(new ProHomeController.HomeState
+            {
+                Interface = _activityCommon.SelectedInterface,
+                AdapterAvailable = _activityCommon.IsInterfaceAvailable(_instanceData.SimulationPath, true),
+                CommActive = commActive,
+                ShowHome = commActive ? _proHomeRequested : !_proPagesShown,
+                ConfigFile = _instanceData.ConfigFileName,
+                AppDataDir = _instanceData.AppDataPath,
+            });
+
+            UpdateConnectButtonVisibility(homeVisible);
+            JobReader jobReader = ActivityCommon.JobReader;
+            if (homeVisible)
+            {
+                _tabLayout.Visibility = ViewStates.Gone;
+            }
+            else if (jobReader != null && jobReader.PageList.Count > 0)
+            {
+                _tabLayout.Visibility = ViewStates.Visible;
+            }
+        }
+
+        /// <summary>
+        /// The connect button belongs to the live data pages: the dashboard shows the connection on the live data tile.
+        /// </summary>
+        private void UpdateConnectButtonVisibility(bool homeVisible)
+        {
+            IMenuItem connectItem = _optionsMenu?.FindItem(Resource.Id.menu_action_provider_connect);
+            if (connectItem != null && connectItem.IsVisible == homeVisible)
+            {
+                connectItem.SetVisible(!homeVisible);
+                InvalidateOptionsMenu();
+            }
+        }
+
+        private bool IsProHomeVisible()
+        {
+            return _proHome != null && _proHome.Visible;
+        }
+
+        /// <summary>
+        /// Diagnose and service need the adapter: offer to stop the live data connection first, then continue.
+        /// </summary>
+        private bool DisconnectLiveDataFirst(Action continueAction)
+        {
+            if (!IsCommActive())
+            {
+                return false;
+            }
+
+            new AlertDialog.Builder(this)
+                .SetTitle(Resource.String.pro_live_connected_title)
+                .SetMessage(Resource.String.pro_live_connected_question)
+                .SetPositiveButton(Resource.String.pro_disconnect_continue, (sender, args) =>
+                {
+                    _proLiveDataPending = false;
+                    _proHomeRequested = true;
+                    ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Manual));
+                    WaitForDisconnect(continueAction, 0);
+                })
+                .SetNegativeButton(Resource.String.button_abort, (sender, args) => { })
+                .Show();
+            return true;
+        }
+
+        private void WaitForDisconnect(Action continueAction, int attempt)
+        {
+            new Handler(Looper.MainLooper).PostDelayed(() =>
+            {
+                if (_activityCommon == null)
+                {
+                    return;
+                }
+
+                if (!IsCommActive())
+                {
+                    continueAction();
+                    return;
+                }
+
+                if (attempt < 50)
+                {   // up to 15 s for the communication thread to stop
+                    WaitForDisconnect(continueAction, attempt + 1);
+                }
+                else
+                {
+                    Toast.MakeText(this, Resource.String.pro_disconnect_first, ToastLength.Long)?.Show();
+                }
+            }, 300);
+        }
+
+        private ProCommon.CommSettings GetProCommSettings()
+        {
+            return new ProCommon.CommSettings
+            {
+                AppDataDir = _instanceData.AppDataPath,
+                EcuDir = _instanceData.EcuPath,
+                BmwDir = _instanceData.BmwPath,
+                ConfigFile = _instanceData.ConfigFileName,
+                SimulationDir = _instanceData.SimulationPath,
+                Interface = _activityCommon.SelectedInterface,
+                DeviceName = _instanceData.DeviceName,
+                DeviceAddress = _instanceData.DeviceAddress,
+                EnetIp = _activityCommon.SelectedEnetIp,
+                ElmWifiIp = _activityCommon.SelectedElmWifiIp,
+                DeepObdWifiIp = _activityCommon.SelectedDeepObdWifiIp,
+            };
+        }
+
+        private void StartProActivity(Type activityType, ActivityRequest request)
+        {
+            try
+            {
+                if (DisconnectLiveDataFirst(() => StartProActivity(activityType, request)))
+                {
+                    return;
+                }
+
+                if (ActivityCommon.SelectedManufacturer != ActivityCommon.ManufacturerType.Bmw)
+                {
+                    Toast.MakeText(this, Resource.String.pro_bmw_only, ToastLength.Long)?.Show();
+                    return;
+                }
+
+                if (!CheckForEcuFiles())
+                {
+                    return;
+                }
+
+                Intent intent = new Intent(this, activityType);
+                GetProCommSettings().PutExtras(intent);
+                StartActivityForResult(intent, (int)request);
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
+        }
+
+        private void ProLiveData()
+        {
+            _proHomeRequested = false;
+            if (IsCommActive())
+            {
+                UpdateDisplay();
+                return;
+            }
+
+            JobReader jobReader = ActivityCommon.JobReader;
+            if (jobReader == null || jobReader.PageList.Count == 0 || string.IsNullOrEmpty(_instanceData.ConfigFileName))
+            {
+                StartXmlTool();
+                return;
+            }
+
+            if (!_activityCommon.IsInterfaceAvailable(_instanceData.SimulationPath, true))
+            {
+                Toast.MakeText(this, _activityCommon.SelectedInterface == ActivityCommon.InterfaceType.Ftdi
+                    ? Resource.String.pro_adapter_usb_missing : Resource.String.pro_adapter_unavailable, ToastLength.Long)?.Show();
+                return;
+            }
+
+            _proLiveDataPending = true;
+            ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Manual));
+            if (!IsCommActive())
+            {   // connect was cancelled or is waiting for a dialog
+                UpdateDisplay();
+            }
+        }
+
+        private void ProCoding()
+        {
+            IMenuItem codingItem = _optionsMenu?.FindItem(Resource.Id.menu_bmw_coding);
+            if (codingItem == null || !codingItem.IsVisible || !codingItem.IsEnabled)
+            {
+                Toast.MakeText(this, Resource.String.pro_coding_unavailable, ToastLength.Long)?.Show();
+                return;
+            }
+
+            OnOptionsItemSelected(codingItem);
         }
 
         private void StartEdiabasTool(bool currentPage = false)
@@ -9022,6 +9295,7 @@ namespace BmwDeepObd
                 ToggleButton button = view.FindViewById<ToggleButton>(Resource.Id.buttonConnect);
                 button.Click += (sender, args) =>
                 {
+                    activityMain._proLiveDataPending = false;  // the action bar connect keeps the current screen
                     activityMain.ConnectAction(sender, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Manual));
                 };
                 button.Checked = activityMain._connectButtonInfo.Checked;
