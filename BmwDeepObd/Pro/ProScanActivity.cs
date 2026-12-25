@@ -71,6 +71,7 @@ namespace BmwDeepObd.Pro
             // replaced as a whole by the scan thread, the UI only reads the published list
             public List<FaultEntry> Faults { get; set; } = new List<FaultEntry>();
             public bool Expanded { get; set; }
+            public bool Selected { get; set; }
         }
 
         private ProCommon.CommSettings _settings;
@@ -78,6 +79,8 @@ namespace BmwDeepObd.Pro
         private ActivityCommon _activityCommon;
         private ProSession _session;
         private readonly List<ModuleEntry> _modules = new List<ModuleEntry>();
+        private List<ModuleEntry> _scanModules = new List<ModuleEntry>();
+        private string _clearResult;
         private volatile bool _stopRequested;
         private bool _running;
         private DateTime _scanTime;
@@ -176,6 +179,7 @@ namespace BmwDeepObd.Pro
         private int FaultCount => _modules.Sum(x => x.Faults.Count);
         private int FaultModuleCount => _modules.Count(x => x.Faults.Count > 0);
         private int OkCount => _modules.Count(x => x.State == ModuleState.Ok);
+        private List<ModuleEntry> SelectedModules => _modules.Where(x => x.Selected && x.Faults.Count > 0).ToList();
 
         private void PrimaryClicked()
         {
@@ -187,12 +191,26 @@ namespace BmwDeepObd.Pro
                 return;
             }
 
+            List<ModuleEntry> selected = SelectedModules;
+            if (selected.Count > 0)
+            {
+                string moduleText = string.Join("\n", selected.Select(x =>
+                    x.Ecu.Name + ": " + string.Format(GetString(Resource.String.pro_state_faults), x.Faults.Count)));
+                new AlertDialog.Builder(this)
+                    .SetTitle(string.Format(GetString(Resource.String.pro_scan_clear_selected), selected.Count))
+                    .SetMessage(string.Format(GetString(Resource.String.pro_scan_clear_selected_question), moduleText))
+                    .SetPositiveButton(Resource.String.button_yes, (sender, args) => StartScan(selected, true))
+                    .SetNegativeButton(Resource.String.button_no, (sender, args) => { })
+                    .Show();
+                return;
+            }
+
             if (FaultCount > 0)
             {
                 new AlertDialog.Builder(this)
                     .SetTitle(Resource.String.pro_scan_clear)
                     .SetMessage(string.Format(GetString(Resource.String.pro_scan_clear_question), FaultCount, FaultModuleCount))
-                    .SetPositiveButton(Resource.String.button_yes, (sender, args) => StartScan(true))
+                    .SetPositiveButton(Resource.String.button_yes, (sender, args) => StartScan(_modules.Where(x => x.Faults.Count > 0).ToList()))
                     .SetNegativeButton(Resource.String.button_no, (sender, args) => { })
                     .Show();
                 return;
@@ -201,16 +219,24 @@ namespace BmwDeepObd.Pro
             StartScan();
         }
 
-        private void StartScan(bool clearFaults = false)
+        /// <summary>
+        /// Scans the control units.
+        /// </summary>
+        /// <param name="clearModules">Modules whose fault memory is cleared before the scan. FS_LOESCHEN always clears all faults of a control unit.</param>
+        /// <param name="clearModulesOnly">Scan only the cleared modules again, the results of the other modules are kept.</param>
+        private void StartScan(List<ModuleEntry> clearModules = null, bool clearModulesOnly = false)
         {
             if (_running || _session == null)
             {
                 return;
             }
 
-            List<ModuleEntry> clearList = clearFaults ? _modules.Where(x => x.Faults.Count > 0).ToList() : new List<ModuleEntry>();
-            foreach (ModuleEntry module in _modules)
+            List<ModuleEntry> clearList = clearModules ?? new List<ModuleEntry>();
+            _scanModules = clearModulesOnly ? clearList : _modules.ToList();
+            _clearResult = null;
+            foreach (ModuleEntry module in _scanModules)
             {
+                module.Selected = false;
                 module.State = ModuleState.Pending;
                 module.Message = null;
                 module.Faults = new List<FaultEntry>();
@@ -219,12 +245,16 @@ namespace BmwDeepObd.Pro
             _running = true;
             _stopRequested = false;
             _session.ResetAbort();
-            _scanTime = DateTime.Now;
+            if (!clearModulesOnly)
+            {
+                _scanTime = DateTime.Now;
+            }
+
             UpdateDisplay();
 
             ProSession session = _session;
             VehicleProfile profile = _profile;
-            List<ModuleEntry> modules = _modules.ToList();
+            List<ModuleEntry> modules = _scanModules;
             Thread thread = new Thread(() =>
             {
                 foreach (ModuleEntry module in clearList)
@@ -258,7 +288,7 @@ namespace BmwDeepObd.Pro
                 string voltage = null;
                 string mileage = null;
                 string oilService = null;
-                if (!_stopRequested)
+                if (!_stopRequested && !clearModulesOnly)
                 {
                     RunOnUiThread(() => _textStatus.Text = GetString(Resource.String.pro_scan_vehicle_data));
                     ProVehicleData vehicleData = new ProVehicleData(session, profile);
@@ -277,12 +307,12 @@ namespace BmwDeepObd.Pro
                     }
 
                     _running = false;
-                    bool complete = modules.All(x => x.State != ModuleState.Pending && x.State != ModuleState.Reading);
+                    bool complete = _modules.All(x => x.State != ModuleState.Pending && x.State != ModuleState.Reading);
                     if (complete)
                     {
                         string configFile = _settings.ConfigFile;
                         ProStore.SetString(this, configFile, ProStore.KeyScanTime, _scanTime.Ticks.ToString(CultureInfo.InvariantCulture));
-                        ProStore.SetString(this, configFile, ProStore.KeyScanModules, modules.Count.ToString(CultureInfo.InvariantCulture));
+                        ProStore.SetString(this, configFile, ProStore.KeyScanModules, _modules.Count.ToString(CultureInfo.InvariantCulture));
                         ProStore.SetString(this, configFile, ProStore.KeyScanFaults, FaultCount.ToString(CultureInfo.InvariantCulture));
                         ProStore.SetString(this, configFile, ProStore.KeyScanFaultModules, FaultModuleCount.ToString(CultureInfo.InvariantCulture));
                         if (!string.IsNullOrEmpty(voltage))
@@ -309,11 +339,42 @@ namespace BmwDeepObd.Pro
                         }
                     }
 
+                    if (clearModulesOnly && !_stopRequested)
+                    {
+                        _clearResult = GetClearResult(modules);
+                    }
+
                     UpdateDisplay();
-                    TranslateFaults();
+                    TranslateFaults(modules);
                 });
             });
             thread.Start();
+        }
+
+        /// <summary>
+        /// Summary after clearing selected modules: which modules are free of faults and which faults are still present.
+        /// </summary>
+        private string GetClearResult(List<ModuleEntry> modules)
+        {
+            List<string> lines = new List<string>();
+            List<string> cleared = modules.Where(x => x.State == ModuleState.Ok).Select(x => x.Ecu.Name).ToList();
+            if (cleared.Count > 0)
+            {
+                lines.Add(string.Format(GetString(Resource.String.pro_scan_cleared), string.Join(", ", cleared)));
+            }
+
+            List<string> present = modules.Where(x => x.State == ModuleState.Faults).Select(x => x.Ecu.Name + " (" + x.Faults.Count.ToString(CultureInfo.InvariantCulture) + ")").ToList();
+            if (present.Count > 0)
+            {
+                lines.Add(string.Format(GetString(Resource.String.pro_scan_still_present), string.Join(", ", present)));
+            }
+
+            foreach (ModuleEntry module in modules.Where(x => x.State == ModuleState.NoResponse))
+            {
+                lines.Add(module.Ecu.Name + ": " + GetString(Resource.String.pro_state_no_response));
+            }
+
+            return string.Join("\n", lines);
         }
 
         private void ReadModule(ProSession session, ModuleEntry module)
@@ -479,14 +540,14 @@ namespace BmwDeepObd.Pro
             fault.Details.Add(new FaultDetail(label, value.Trim(), false, translateValue));
         }
 
-        private void TranslateFaults()
+        private void TranslateFaults(List<ModuleEntry> modules)
         {
             if (_activityCommon == null || !ActivityCommon.EnableTranslation || !_activityCommon.IsTranslationRequired())
             {
                 return;
             }
 
-            List<FaultEntry> faults = _modules.SelectMany(x => x.Faults).ToList();
+            List<FaultEntry> faults = modules.SelectMany(x => x.Faults).ToList();
             List<string> texts = new List<string>();
             List<Action<string>> setters = new List<Action<string>>();
             foreach (FaultEntry fault in faults)
@@ -552,11 +613,12 @@ namespace BmwDeepObd.Pro
                 return;
             }
 
-            int done = _modules.Count(x => x.State != ModuleState.Pending && x.State != ModuleState.Reading);
+            List<ModuleEntry> scanModules = _running ? _scanModules : _modules;
+            int done = scanModules.Count(x => x.State != ModuleState.Pending && x.State != ModuleState.Reading);
             _textModules.Text = _modules.Count.ToString(CultureInfo.InvariantCulture);
             _textFaults.Text = FaultCount.ToString(CultureInfo.InvariantCulture);
             _textOk.Text = OkCount.ToString(CultureInfo.InvariantCulture);
-            _progress.Max = Math.Max(1, _modules.Count);
+            _progress.Max = Math.Max(1, scanModules.Count);
             _progress.Progress = done;
 
             if (_running)
@@ -564,7 +626,7 @@ namespace BmwDeepObd.Pro
                 ModuleEntry reading = _modules.FirstOrDefault(x => x.State == ModuleState.Reading);
                 if (reading != null)
                 {
-                    _textStatus.Text = string.Format(GetString(Resource.String.pro_scan_reading), reading.Ecu.Name, done + 1, _modules.Count);
+                    _textStatus.Text = string.Format(GetString(Resource.String.pro_scan_reading), reading.Ecu.Name, done + 1, scanModules.Count);
                 }
 
                 _primaryButton.Text = GetString(Resource.String.pro_scan_stop);
@@ -573,7 +635,11 @@ namespace BmwDeepObd.Pro
             }
             else
             {
-                if (_modules.Count > 0 && done == _modules.Count)
+                if (!string.IsNullOrEmpty(_clearResult))
+                {
+                    _textStatus.Text = _clearResult;
+                }
+                else if (_modules.Count > 0 && done == _modules.Count)
                 {
                     _textStatus.Text = string.Format(GetString(Resource.String.pro_scan_done), _scanTime.ToString("t", CultureInfo.CurrentCulture));
                 }
@@ -582,12 +648,20 @@ namespace BmwDeepObd.Pro
                     _textStatus.Text = GetString(Resource.String.pro_scan_stopped);
                 }
 
-                _primaryButton.Text = GetString(FaultCount > 0 ? Resource.String.pro_scan_clear : Resource.String.pro_scan_again);
+                UpdateClearButton();
                 _primaryButton.Enabled = _modules.Count > 0;
                 _secondaryButton.Enabled = done > 0;
             }
 
             BuildList();
+        }
+
+        private void UpdateClearButton()
+        {
+            int selected = SelectedModules.Count;
+            _primaryButton.Text = selected > 0
+                ? string.Format(GetString(Resource.String.pro_scan_clear_selected), selected)
+                : GetString(FaultCount > 0 ? Resource.String.pro_scan_clear : Resource.String.pro_scan_again);
         }
 
         private void BuildList()
@@ -644,6 +718,23 @@ namespace BmwDeepObd.Pro
                 }
 
                 dot.SetColorFilter(ProCommon.GetColor(this, dotColor));
+                if (!_running && module.Faults.Count > 0)
+                {   // only modules with faults can be selected for clearing
+                    CheckBox select = view.FindViewById<CheckBox>(Resource.Id.proModuleSelect);
+                    dot.Visibility = ViewStates.Gone;
+                    select.Visibility = ViewStates.Visible;
+                    select.ContentDescription = string.Format(GetString(Resource.String.pro_scan_select), module.Ecu.Name);
+                    select.Checked = module.Selected;
+                    select.CheckedChange += (sender, args) =>
+                    {
+                        module.Selected = args.IsChecked;
+                        if (!_running)
+                        {
+                            UpdateClearButton();
+                        }
+                    };
+                }
+
                 bool expandable = module.Faults.Count > 0 || !string.IsNullOrEmpty(module.Message);
                 expand.Visibility = expandable ? ViewStates.Visible : ViewStates.Invisible;
                 expand.Rotation = module.Expanded ? 180 : 0;

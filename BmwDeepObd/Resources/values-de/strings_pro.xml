@@ -132,6 +132,11 @@
   <string name="pro_scan_save">Bericht speichern</string>
   <string name="pro_scan_clear">Alle Fehler löschen</string>
   <string name="pro_scan_clear_question">{0} Fehler in {1} Modulen löschen? Die Module werden danach erneut gescannt.</string>
+  <string name="pro_scan_clear_selected">Auswahl löschen ({0})</string>
+  <string name="pro_scan_clear_selected_question">Alle Fehler dieser Module löschen?\n\n{0}\n\nDabei werden alle Fehler eines ausgewählten Moduls gelöscht, nicht nur ein einzelner. Danach werden nur diese Module erneut gelesen.</string>
+  <string name="pro_scan_cleared">Fehler gelöscht: {0}</string>
+  <string name="pro_scan_still_present">Noch vorhanden: {0}</string>
+  <string name="pro_scan_select">{0} zum Löschen auswählen</string>
   <string name="pro_scan_clearing">Fehler in {0} werden gelöscht…</string>
   <string name="pro_scan_again">Erneut scannen</string>
   <string name="pro_scan_stop">Stopp</string>

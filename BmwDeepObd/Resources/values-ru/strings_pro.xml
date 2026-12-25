@@ -132,6 +132,11 @@
   <string name="pro_scan_save">Сохранить отчёт</string>
   <string name="pro_scan_clear">Удалить все ошибки</string>
   <string name="pro_scan_clear_question">Удалить ошибки ({0}) в модулях ({1})? После этого модули будут просканированы снова.</string>
+  <string name="pro_scan_clear_selected">Удалить выбранные ({0})</string>
+  <string name="pro_scan_clear_selected_question">Удалить все ошибки этих модулей?\n\n{0}\n\nБудут удалены все ошибки выбранного модуля, а не только одна. После этого будут снова прочитаны только эти модули.</string>
+  <string name="pro_scan_cleared">Ошибки удалены: {0}</string>
+  <string name="pro_scan_still_present">Всё ещё присутствуют: {0}</string>
+  <string name="pro_scan_select">Выбрать {0} для удаления</string>
   <string name="pro_scan_clearing">Удаление ошибок в {0}…</string>
   <string name="pro_scan_again">Сканировать снова</string>
   <string name="pro_scan_stop">Стоп</string>

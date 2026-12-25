@@ -132,6 +132,11 @@
   <string name="pro_scan_save">Save report</string>
   <string name="pro_scan_clear">Clear all faults</string>
   <string name="pro_scan_clear_question">Clear {0} faults in {1} modules? The modules are scanned again afterwards.</string>
+  <string name="pro_scan_clear_selected">Clear selected ({0})</string>
+  <string name="pro_scan_clear_selected_question">Clear all faults of these modules?\n\n{0}\n\nThis clears every fault of a selected module, not only a single one. Only these modules are read again afterwards.</string>
+  <string name="pro_scan_cleared">Faults cleared: {0}</string>
+  <string name="pro_scan_still_present">Still present: {0}</string>
+  <string name="pro_scan_select">Select {0} for clearing</string>
   <string name="pro_scan_clearing">Clearing faults in {0}…</string>
   <string name="pro_scan_again">Scan again</string>
   <string name="pro_scan_stop">Stop</string>

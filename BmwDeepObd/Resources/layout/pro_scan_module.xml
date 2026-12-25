@@ -12,7 +12,9 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:padding="14dp"
+        android:clipToPadding="false"
         android:background="?android:attr/selectableItemBackground">
+        <CheckBox android:id="@+id/proModuleSelect" android:layout_width="32dp" android:layout_height="40dp" android:layout_marginStart="-8dp" android:saveEnabled="false" android:visibility="gone" />
         <ImageView android:id="@+id/proModuleDot" android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/pro_dot" android:contentDescription="@null" />
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
             <TextView android:id="@+id/proModuleName" style="@style/ProText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" />
