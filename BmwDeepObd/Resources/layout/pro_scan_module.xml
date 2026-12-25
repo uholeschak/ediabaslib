@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:orientation="vertical"
+    android:background="@drawable/pro_card_bg">
+    <LinearLayout
+        android:id="@+id/proModuleHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="14dp"
+        android:background="?android:attr/selectableItemBackground">
+        <ImageView android:id="@+id/proModuleDot" android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/pro_dot" android:contentDescription="@null" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/proModuleName" style="@style/ProText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/proModuleSgbd" style="@style/ProMono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/pro_faint" />
+        </LinearLayout>
+        <TextView android:id="@+id/proModuleState" style="@style/ProMono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="3dp" android:paddingBottom="3dp" />
+        <ImageView android:id="@+id/proModuleExpand" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="8dp" android:src="@drawable/pro_ic_expand" android:tint="@color/pro_faint" android:contentDescription="@null" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/proModuleDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="14dp"
+        android:visibility="gone" />
+</LinearLayout>

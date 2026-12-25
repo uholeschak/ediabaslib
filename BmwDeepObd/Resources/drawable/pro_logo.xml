@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Title bar logo: the launcher icon with a gap before the title -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@mipmap/ic_launcher_round"
+      android:width="30dp" android:height="30dp"
+      android:right="12dp" android:gravity="center_vertical|start" />
+</layer-list>
