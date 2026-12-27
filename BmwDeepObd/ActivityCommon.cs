@@ -704,7 +704,10 @@ namespace BmwDeepObd
         public const int AutoTourDefaultRoundLimit = 1;
         public const int AutoTourDefaultCountPerPage = 1;
         public static int AutoTourPageSeconds { get; set; } = AutoTourDefaultPageSeconds;
+        // maximum time per page in seconds, 0 = unlimited (wait until the page is complete)
+        public const int AutoTourMaxWaitUnlimited = 0;
         public static int AutoTourMaxWaitSeconds { get; set; } = AutoTourDefaultMaxWaitSeconds;
+        public static bool AutoTourWaitUnlimited => AutoTourMaxWaitSeconds <= AutoTourMaxWaitUnlimited;
         // number of complete rounds, 0 = endless
         public static int AutoTourRoundLimit { get; set; } = AutoTourDefaultRoundLimit;
         // number of cycles per page (1 ... 10)
