@@ -3588,12 +3588,6 @@ namespace BmwDeepObd
                     return;
                 }
 
-                if (ediabasThread.AutoTourRounds == 1 && ediabasThread.AutoTourSkippedPages.Count > 0)
-                {
-                    string skippedNames = string.Join(", ", ediabasThread.AutoTourSkippedPages);
-                    AutoTourAlert(string.Format(GetString(Resource.String.auto_tour_skipped_unsafe), skippedNames), Resource.String.alert_title_warning);
-                }
-
                 string incompleteMessage = null;
                 if (ediabasThread.AutoTourIncompletePages.Count > 0)
                 {
@@ -7417,12 +7411,6 @@ namespace BmwDeepObd
                 Checked = ActivityCommon.AutoTourCopyErrors
             };
 
-            CheckBox checkRunUnsafe = new CheckBox(this)
-            {
-                Text = GetString(Resource.String.auto_tour_run_unsafe),
-                Checked = ActivityCommon.AutoTourRunUnsafeJobs
-            };
-
             layout.AddView(textPage);
             layout.AddView(seekPage);
             layout.AddView(textWait);
@@ -7439,8 +7427,6 @@ namespace BmwDeepObd
             {
                 layout.AddView(checkCopyErrors);
             }
-
-            layout.AddView(checkRunUnsafe);
 
             ScrollView scrollView = new ScrollView(this);
             scrollView.AddView(layout);
@@ -7460,7 +7446,6 @@ namespace BmwDeepObd
                 ActivityCommon.AutoTourMaxWaitSeconds = Math.Max(5 + seekWait.Progress * 5, pageSeconds);
                 ActivityCommon.AutoTourRoundLimit = seekRounds.Progress;
                 ActivityCommon.AutoTourCountPerPage = seekCount.Progress + 1;
-                ActivityCommon.AutoTourRunUnsafeJobs = checkRunUnsafe.Checked;
                 if (errorPageAvailable)
                 {
                     ActivityCommon.AutoTourCopyErrors = checkCopyErrors.Checked;
@@ -7586,11 +7571,7 @@ namespace BmwDeepObd
             List<JobReader.PageInfo> pageList = ActivityCommon.JobReader?.PageList;
             if (selectedPage != null && selectedPage.JobActivate && pageList != null)
             {
-                int pageIndex = pageList.FindIndex(page => !page.JobActivate && EdiabasThread.AutoTourIsPageAllowed(page));
-                if (pageIndex < 0)
-                {
-                    pageIndex = pageList.FindIndex(page => !page.JobActivate);
-                }
+                int pageIndex = pageList.FindIndex(page => !page.JobActivate);
 
                 if (pageIndex >= 0 && pageIndex < _tabLayout.TabCount)
                 {   // must be selected before the tour is active, otherwise the tour is stopped again

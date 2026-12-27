@@ -711,8 +711,6 @@ namespace BmwDeepObd
         public static int AutoTourCountPerPage { get; set; } = AutoTourDefaultCountPerPage;
         // copy the error memory page to the clipboard (first round only)
         public static bool AutoTourCopyErrors { get; set; } = true;
-        // execute jobs that may have side effects (write, control, reset ...), not recommended
-        public static bool AutoTourRunUnsafeJobs { get; set; }
 
         private static readonly List<string> AutoTourMessageList = new List<string>();
 

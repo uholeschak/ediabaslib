@@ -234,7 +234,6 @@ namespace BmwDeepObd
 
         private readonly HashSet<JobReader.PageInfo> _autoTourDonePages = new HashSet<JobReader.PageInfo>();
         private readonly HashSet<JobReader.PageInfo> _autoTourFailedPages = new HashSet<JobReader.PageInfo>();
-        private readonly Dictionary<JobReader.PageInfo, HashSet<string>> _autoTourSkippedJobs = new Dictionary<JobReader.PageInfo, HashSet<string>>();
         private JobReader.PageInfo _autoTourPage;
         private int _autoTourSession;
         private long _autoTourPageStart;
@@ -262,7 +261,6 @@ namespace BmwDeepObd
         public int AutoTourValueTotal => _autoTourValueTotal;
         public int AutoTourCycleTarget => _autoTourCycleTarget;
         public int AutoTourCyclesDone => _autoTourPageCycles;
-        public List<string> AutoTourSkippedPages { get; private set; } = new List<string>();
         public List<string> AutoTourIncompletePages { get; private set; } = new List<string>();
         public delegate void ThreadTerminatedEventHandler(object sender, EventArgs e);
         public event ThreadTerminatedEventHandler ThreadTerminated;
@@ -1238,100 +1236,6 @@ namespace BmwDeepObd
         /// AutoTourPageTimeoutMs are skipped. Runs in the worker thread, so it works without
         /// any user interaction and independent of the display state.
         /// </summary>
-        // parts of job names that indicate jobs which write or control something, in any case
-        private static readonly string[] AutoTourUnsafeHardWords =
-        {
-            "STEUERN", "SCHREIBEN", "WRITE"
-        };
-
-        // parts of job names that indicate jobs which change something,
-        // but are harmless for status jobs (STATUS_...) and read jobs (...LESEN...)
-        private static readonly string[] AutoTourUnsafeSoftWords =
-        {
-            "LOESCHEN", "RESET", "CODIER", "PROGRAMM", "FLASH", "ERASE", "DELETE",
-            "ABGLEICH", "ANLERNEN", "ADAPTION", "NULLSTELL", "AKTIVIER", "SPEICHERN", "KALIBR", "INIT_", "SET_", "_SET", "START_", "STOP_",
-            "DIAGNOSE_MODE", "DIAGNOSEMODE", "ENERGIESPARMODE", "SLEEP_MODE"
-        };
-
-        public static bool AutoTourIsJobAllowed(JobReader.JobInfo jobInfo)
-        {
-            if (ActivityCommon.AutoTourRunUnsafeJobs)
-            {
-                return true;
-            }
-
-            string jobName = jobInfo?.Name?.ToUpperInvariant().TrimStart('_');
-            if (string.IsNullOrEmpty(jobName))
-            {
-                return true;
-            }
-
-            if (AutoTourUnsafeHardWords.Any(word => jobName.Contains(word)))
-            {
-                return false;
-            }
-
-            bool readJob = jobName.StartsWith("STATUS_") || jobName.StartsWith("STAT_") || jobName.Contains("LESEN");
-            if (!readJob && AutoTourUnsafeSoftWords.Any(word => jobName.Contains(word)))
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        // a page is part of the tour if at least one of its jobs may be executed
-        public static bool AutoTourIsPageAllowed(JobReader.PageInfo pageInfo)
-        {
-            List<JobReader.JobInfo> jobList = pageInfo.JobsInfo?.JobList;
-            if (jobList == null || jobList.Count == 0)
-            {
-                return true;
-            }
-
-            return jobList.Any(AutoTourIsJobAllowed);
-        }
-
-        private void AutoTourNoteSkippedJob(JobReader.PageInfo pageInfo, JobReader.JobInfo jobInfo)
-        {
-            lock (_autoTourSkippedJobs)
-            {
-                if (!_autoTourSkippedJobs.TryGetValue(pageInfo, out HashSet<string> jobs))
-                {
-                    jobs = new HashSet<string>();
-                    _autoTourSkippedJobs[pageInfo] = jobs;
-                }
-                jobs.Add(jobInfo.Name);
-            }
-        }
-
-        private List<string> AutoTourGetSkippedDescriptions(List<JobReader.PageInfo> pageList)
-        {
-            List<string> result = new List<string>();
-            lock (_autoTourSkippedJobs)
-            {
-                foreach (JobReader.PageInfo page in pageList)
-                {
-                    if (page.JobActivate)
-                    {
-                        continue;
-                    }
-
-                    int total = page.JobsInfo?.JobList?.Count ?? 0;
-                    if (!AutoTourIsPageAllowed(page))
-                    {
-                        result.Add(string.Format("{0} ({1}/{1})", ActivityMain.GetPageString(page, page.Name), total));
-                    }
-                    else if (_autoTourSkippedJobs.TryGetValue(page, out HashSet<string> jobs) && jobs.Count > 0)
-                    {
-                        result.Add(string.Format("{0} ({1}/{2})", ActivityMain.GetPageString(page, page.Name), jobs.Count, total));
-                    }
-                }
-                _autoTourSkippedJobs.Clear();
-            }
-            return result;
-        }
-
         // the time for the current page is used up: the cycle is stopped between two jobs,
         // the values read so far are still logged
         private bool AutoTourCycleExpired(JobReader.PageInfo pageInfo)
@@ -1354,7 +1258,7 @@ namespace BmwDeepObd
 
         private static List<JobReader.PageInfo> AutoTourGetTourPages(List<JobReader.PageInfo> pageList, int rounds)
         {
-            return pageList.Where(page => !page.JobActivate && AutoTourIsPageAllowed(page) && !AutoTourIsErrorPageSkipped(page, rounds)).ToList();
+            return pageList.Where(page => !page.JobActivate && !AutoTourIsErrorPageSkipped(page, rounds)).ToList();
         }
 
         private static JobReader.PageInfo AutoTourFindNextPage(List<JobReader.PageInfo> pageList, JobReader.PageInfo pageInfo, int rounds)
@@ -1368,7 +1272,7 @@ namespace BmwDeepObd
             for (int offset = 1; offset < pageList.Count; offset++)
             {
                 JobReader.PageInfo candidate = pageList[(index + offset) % pageList.Count];
-                if (!candidate.JobActivate && AutoTourIsPageAllowed(candidate) && !AutoTourIsErrorPageSkipped(candidate, rounds))
+                if (!candidate.JobActivate && !AutoTourIsErrorPageSkipped(candidate, rounds))
                 {
                     return candidate;
                 }
@@ -1452,10 +1356,6 @@ namespace BmwDeepObd
                 AutoTourResetPageState();
                 AutoTourRounds = 0;
                 AutoTourFinished = false;
-                lock (_autoTourSkippedJobs)
-                {
-                    _autoTourSkippedJobs.Clear();
-                }
             }
 
             long now = Stopwatch.GetTimestamp();
@@ -1589,7 +1489,6 @@ namespace BmwDeepObd
             if (tourPages.All(page => _autoTourDonePages.Contains(page) || _autoTourFailedPages.Contains(page)))
             {
                 AutoTourRounds++;
-                AutoTourSkippedPages = AutoTourGetSkippedDescriptions(pageList);
                 AutoTourIncompletePages = pageList.Where(page => _autoTourFailedPages.Contains(page)).Select(page =>
                     _autoTourIncompleteInfo.TryGetValue(page, out string info) ? ActivityMain.GetPageString(page, page.Name) + " (" + info + ")" : ActivityMain.GetPageString(page, page.Name)).ToList();
                 _autoTourIncompleteInfo.Clear();
@@ -2093,12 +1992,6 @@ namespace BmwDeepObd
                         if (AbortEdiabasJob())
                         {
                             break;
-                        }
-
-                        if (ActivityCommon.AutoTourActive && !AutoTourIsJobAllowed(jobInfo))
-                        {
-                            AutoTourNoteSkippedJob(pageInfo, jobInfo);
-                            continue;
                         }
 
                         if (AutoTourCycleExpired(pageInfo))
