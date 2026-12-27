@@ -2889,6 +2889,7 @@ namespace BmwDeepObd
                 ediabasThread.DataUpdated += DataUpdated;
                 ediabasThread.PageChanged += PageChanged;
                 ediabasThread.AutoTourRoundCompleted += AutoTourRoundCompleted;
+                ediabasThread.AutoTourConnectionLost += AutoTourConnectionLost;
                 ediabasThread.ThreadTerminated += ThreadTerminated;
             }
         }
@@ -2901,6 +2902,7 @@ namespace BmwDeepObd
                 ediabasThread.DataUpdated -= DataUpdated;
                 ediabasThread.PageChanged -= PageChanged;
                 ediabasThread.AutoTourRoundCompleted -= AutoTourRoundCompleted;
+                ediabasThread.AutoTourConnectionLost -= AutoTourConnectionLost;
                 ediabasThread.ThreadTerminated -= ThreadTerminated;
             }
         }
@@ -3573,6 +3575,35 @@ namespace BmwDeepObd
             });
         }
 
+        private void AutoTourConnectionLost(object sender, EventArgs e)
+        {
+            RunOnUiThread(() =>
+            {
+                if (_activityCommon == null)
+                {
+                    return;
+                }
+
+                EdiabasThread ediabasThread = sender as EdiabasThread;
+                if (ediabasThread == null)
+                {
+                    return;
+                }
+
+                _autoTourConnectPending = false;
+                _autoTourDisconnectAtEnd = false;
+                string message = string.Format(GetString(Resource.String.auto_tour_connection_lost),
+                    ediabasThread.AutoTourLostPageNumber, ediabasThread.AutoTourLostPageTotal);
+                AutoTourAlert(message, Resource.String.alert_title_warning);
+                UpdateLockState();
+                UpdateOptionsMenu();
+                if (ActivityCommon.CommActive)
+                {   // do not try to reconnect on every page
+                    ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Auto, ConnectActionArgs.AutoConnectMode.Disconnect));
+                }
+            });
+        }
+
         private void AutoTourRoundCompleted(object sender, EventArgs e)
         {
             RunOnUiThread(() =>
@@ -3592,7 +3623,20 @@ namespace BmwDeepObd
                 if (ediabasThread.AutoTourIncompletePages.Count > 0)
                 {
                     incompleteMessage = string.Format(GetString(Resource.String.auto_tour_incomplete), string.Join(", ", ediabasThread.AutoTourIncompletePages));
-                    AutoTourLog(incompleteMessage);
+                    if (!ediabasThread.AutoTourFinished)
+                    {   // at the end the message is part of the final message
+                        AutoTourLog(incompleteMessage);
+                    }
+                }
+
+                if (ediabasThread.AutoTourFailedJobPages.Count > 0)
+                {
+                    string failedJobsMessage = string.Format(GetString(Resource.String.auto_tour_jobs_failed), string.Join(", ", ediabasThread.AutoTourFailedJobPages));
+                    if (!ediabasThread.AutoTourFinished)
+                    {
+                        AutoTourLog(failedJobsMessage);
+                    }
+                    incompleteMessage = incompleteMessage == null ? failedJobsMessage : incompleteMessage + "\n\n" + failedJobsMessage;
                 }
 
                 if (ediabasThread.AutoTourFinished)
@@ -3720,6 +3764,21 @@ namespace BmwDeepObd
             int valueNumber = ediabasThread.AutoTourValueNumber;
             int valueTotal = ediabasThread.AutoTourValueTotal;
             int cycleTarget = Math.Max(ediabasThread.AutoTourCycleTarget, 1);
+            int workNumber = ediabasThread.AutoTourWorkNumber;
+            int workTotal = ediabasThread.AutoTourWorkTotal;
+            int roundWorkBefore = ediabasThread.AutoTourRoundWorkBefore;
+            int roundWorkTotal = ediabasThread.AutoTourRoundWorkTotal;
+            if (!ediabasThread.AutoTourSessionStarted)
+            {   // the worker has not yet seen the new tour, the counters still belong to the last one
+                pageNumber = 0;
+                pageTotal = 0;
+                valueNumber = 0;
+                valueTotal = 0;
+                workNumber = 0;
+                workTotal = 0;
+                roundWorkBefore = 0;
+                roundWorkTotal = 0;
+            }
 
             if (pageTotal > 0 && pageNumber > 0)
             {
@@ -3734,12 +3793,19 @@ namespace BmwDeepObd
                 }
             }
 
-            double valueFraction = valueTotal > 0 ? Math.Min(1.0, (double) valueNumber / valueTotal) : 0.0;
+            double workFraction = workTotal > 0 ? Math.Min(1.0, (double) workNumber / workTotal) : 0.0;
             double pageFraction = 0.0;
             if (pageTotal > 0 && pageNumber > 0)
             {
-                double cycleFraction = Math.Min(1.0, (ediabasThread.AutoTourCyclesDone + valueFraction) / cycleTarget);
-                pageFraction = (pageNumber - 1 + cycleFraction) / pageTotal;
+                double cycleFraction = Math.Min(1.0, (ediabasThread.AutoTourCyclesDone + workFraction) / cycleTarget);
+                if (roundWorkTotal > 0 && workTotal > 0)
+                {   // the pages are weighted by their number of requests, the time depends on them and not on the number of values
+                    pageFraction = Math.Min(1.0, (roundWorkBefore + cycleFraction * workTotal) / roundWorkTotal);
+                }
+                else
+                {
+                    pageFraction = (pageNumber - 1 + cycleFraction) / pageTotal;
+                }
             }
             double fraction = roundLimit > 0 ? (round - 1 + pageFraction) / roundLimit : pageFraction;
             fraction = Math.Max(0.0, Math.Min(1.0, fraction));
@@ -3752,6 +3818,11 @@ namespace BmwDeepObd
             if (pageTotal > 0 && pageNumber > 0)
             {
                 parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_page), pageNumber, pageTotal));
+                if (cycleTarget > 1)
+                {   // the page is read several times, show which reading is running
+                    parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_cycle),
+                        Math.Min(ediabasThread.AutoTourCyclesDone + 1, cycleTarget), cycleTarget));
+                }
                 if (valueTotal > 0)
                 {
                     parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_value), Math.Min(valueNumber + 1, valueTotal), valueTotal));
@@ -7373,8 +7444,9 @@ namespace BmwDeepObd
             seekPage.Progress = Math.Max(0, Math.Min(seekPage.Max, ActivityCommon.AutoTourPageSeconds - 1));
 
             TextView textWait = new TextView(this);
-            SeekBar seekWait = new SeekBar(this) { Max = 119 };   // 5 ... 600 s in steps of 5 s
-            seekWait.Progress = Math.Max(0, Math.Min(seekWait.Max, (ActivityCommon.AutoTourMaxWaitSeconds - 5) / 5));
+            SeekBar seekWait = new SeekBar(this) { Max = 120 };   // 5 ... 600 s in steps of 5 s, the last position is unlimited
+            seekWait.Progress = ActivityCommon.AutoTourWaitUnlimited ? seekWait.Max :
+                Math.Max(0, Math.Min(seekWait.Max - 1, (ActivityCommon.AutoTourMaxWaitSeconds - 5) / 5));
 
             TextView textRounds = new TextView(this);
             SeekBar seekRounds = new SeekBar(this) { Max = 10 };  // 0 (endless) ... 10
@@ -7387,7 +7459,9 @@ namespace BmwDeepObd
             void UpdateTexts()
             {
                 textPage.Text = string.Format(GetString(Resource.String.auto_tour_page_time), seekPage.Progress + 1);
-                textWait.Text = string.Format(GetString(Resource.String.auto_tour_max_wait), 5 + seekWait.Progress * 5);
+                textWait.Text = seekWait.Progress >= seekWait.Max ?
+                    GetString(Resource.String.auto_tour_max_wait_unlimited) :
+                    string.Format(GetString(Resource.String.auto_tour_max_wait), 5 + seekWait.Progress * 5);
                 textRounds.Text = string.Format(GetString(Resource.String.auto_tour_rounds), seekRounds.Progress);
                 textCount.Text = string.Format(GetString(Resource.String.auto_tour_count), seekCount.Progress + 1);
             }
@@ -7443,7 +7517,8 @@ namespace BmwDeepObd
 
                 int pageSeconds = seekPage.Progress + 1;
                 ActivityCommon.AutoTourPageSeconds = pageSeconds;
-                ActivityCommon.AutoTourMaxWaitSeconds = Math.Max(5 + seekWait.Progress * 5, pageSeconds);
+                ActivityCommon.AutoTourMaxWaitSeconds = seekWait.Progress >= seekWait.Max ?
+                    ActivityCommon.AutoTourMaxWaitUnlimited : Math.Max(5 + seekWait.Progress * 5, pageSeconds);
                 ActivityCommon.AutoTourRoundLimit = seekRounds.Progress;
                 ActivityCommon.AutoTourCountPerPage = seekCount.Progress + 1;
                 if (errorPageAvailable)
@@ -7586,6 +7661,10 @@ namespace BmwDeepObd
             _autoTourRoundShown = 0;
             UpdateLockState();
             StartAutoTourProgress();
+            if (ActivityCommon.CommActive)
+            {   // the cycle that is running is not used, stop it instead of reading a large page to the end
+                ActivityCommon.EdiabasThread?.AutoTourAbortRunningCycle();
+            }
             if (!_instanceData.DataLogActive)
             {
                 AutoTourMessage(GetString(Resource.String.auto_tour_no_logging), ToastLength.Long);

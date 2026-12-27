@@ -231,6 +231,7 @@ namespace BmwDeepObd
 
         public delegate void AutoTourRoundEventHandler(object sender, EventArgs e);
         public event AutoTourRoundEventHandler AutoTourRoundCompleted;
+        public event AutoTourRoundEventHandler AutoTourConnectionLost;
 
         private readonly HashSet<JobReader.PageInfo> _autoTourDonePages = new HashSet<JobReader.PageInfo>();
         private readonly HashSet<JobReader.PageInfo> _autoTourFailedPages = new HashSet<JobReader.PageInfo>();
@@ -238,6 +239,10 @@ namespace BmwDeepObd
         private int _autoTourSession;
         private long _autoTourPageStart;
         private bool _autoTourCycleIncomplete;
+        private int _autoTourJobErrorStreak;
+        private int _autoTourConnectFailCount;
+        private bool _autoTourConnectionLostPending;
+        private readonly Dictionary<JobReader.PageInfo, Dictionary<JobReader.JobInfo, int>> _autoTourJobFailCount = new Dictionary<JobReader.PageInfo, Dictionary<JobReader.JobInfo, int>>();
         private bool _autoTourPartialLogged;
         private int _autoTourPageCycles;
         private volatile int _autoTourPageNumber;
@@ -245,7 +250,21 @@ namespace BmwDeepObd
         private volatile int _autoTourValueNumber;
         private volatile int _autoTourValueTotal;
         private volatile int _autoTourCycleTarget = 1;
+        // values of the running job within the page, for the progress of jobs with many data identifiers
+        private volatile int _autoTourJobValueStart;
+        private volatile int _autoTourJobValueEnd;
+        // work of the running page and of its running job, the progress bar follows the number of requests and not the number of values
+        private volatile int _autoTourWorkNumber;
+        private volatile int _autoTourWorkTotal;
+        private volatile int _autoTourJobWorkStart;
+        private volatile int _autoTourJobWorkEnd;
+        // work of the pages of the round that are finished and the work of all pages of the round
+        private volatile int _autoTourRoundWorkBefore;
+        private volatile int _autoTourRoundWorkTotal;
+        // set by the UI when a tour is started: the cycle that is running is stopped and not used
+        private volatile bool _autoTourAbortCycle;
         private readonly Dictionary<JobReader.PageInfo, int[]> _autoTourValueStarts = new Dictionary<JobReader.PageInfo, int[]>();
+        private readonly Dictionary<JobReader.PageInfo, int[]> _autoTourWorkStarts = new Dictionary<JobReader.PageInfo, int[]>();
         private readonly Dictionary<JobReader.PageInfo, string> _autoTourIncompleteInfo = new Dictionary<JobReader.PageInfo, string>();
 
         public int AutoTourRounds { get; private set; }
@@ -257,11 +276,19 @@ namespace BmwDeepObd
         // progress of the tour, updated by the worker thread and polled by the UI
         public int AutoTourPageNumber => _autoTourPageNumber;
         public int AutoTourPageTotal => _autoTourPageTotal;
+        // page of the tour that was active, when the connection to the adapter was lost
+        public int AutoTourLostPageNumber { get; private set; }
+        public int AutoTourLostPageTotal { get; private set; }
         public int AutoTourValueNumber => _autoTourValueNumber;
         public int AutoTourValueTotal => _autoTourValueTotal;
+        public int AutoTourWorkNumber => _autoTourWorkNumber;
+        public int AutoTourWorkTotal => _autoTourWorkTotal;
+        public int AutoTourRoundWorkBefore => _autoTourRoundWorkBefore;
+        public int AutoTourRoundWorkTotal => _autoTourRoundWorkTotal;
         public int AutoTourCycleTarget => _autoTourCycleTarget;
         public int AutoTourCyclesDone => _autoTourPageCycles;
         public List<string> AutoTourIncompletePages { get; private set; } = new List<string>();
+        public List<string> AutoTourFailedJobPages { get; private set; } = new List<string>();
         public delegate void ThreadTerminatedEventHandler(object sender, EventArgs e);
         public event ThreadTerminatedEventHandler ThreadTerminated;
         public delegate Tuple<string, string> TranslateDelegate(Tuple<string, string> tupleText, ref List<string> transList);
@@ -1245,6 +1272,11 @@ namespace BmwDeepObd
                 return false;
             }
 
+            if (ActivityCommon.AutoTourWaitUnlimited)
+            {   // wait until all jobs of the page are read
+                return false;
+            }
+
             int maxWaitMs = Math.Max(ActivityCommon.AutoTourMaxWaitSeconds, ActivityCommon.AutoTourPageSeconds) * 1000;
             return Stopwatch.GetTimestamp() - _autoTourPageStart >= maxWaitMs * ActivityCommon.TickResolMs;
         }
@@ -1285,9 +1317,21 @@ namespace BmwDeepObd
         {
             List<JobReader.PageInfo> tourPages = AutoTourGetTourPages(pageList, AutoTourRounds);
             _autoTourPageTotal = tourPages.Count;
-            _autoTourPageNumber = tourPages.IndexOf(pageInfo) + 1;
+            // number of the page within the current round, independent of the position in the configuration
+            _autoTourPageNumber = Math.Min(_autoTourDonePages.Count + _autoTourFailedPages.Count + 1, Math.Max(tourPages.Count, 1));
             _autoTourValueNumber = 0;
+            _autoTourJobValueStart = 0;
+            _autoTourJobValueEnd = 0;
             _autoTourValueTotal = pageInfo.DisplayList?.Count ?? 0;
+            _autoTourWorkNumber = 0;
+            _autoTourJobWorkStart = 0;
+            _autoTourJobWorkEnd = 0;
+            // the time of a page depends on its number of requests and not on its number of values
+            // (a job with many values is often answered by one request), so the pages are weighted by their requests
+            _autoTourWorkTotal = AutoTourGetPageWork(pageInfo);
+            _autoTourRoundWorkTotal = tourPages.Sum(page => AutoTourGetPageWork(page));
+            _autoTourRoundWorkBefore = tourPages.Where(page => _autoTourDonePages.Contains(page) || _autoTourFailedPages.Contains(page))
+                .Sum(page => AutoTourGetPageWork(page));
             // the error memory is read only once per round, independent of the cycles per page
             _autoTourCycleTarget = pageInfo.ErrorsInfo != null ? 1 : Math.Max(ActivityCommon.AutoTourCountPerPage, 1);
         }
@@ -1333,13 +1377,216 @@ namespace BmwDeepObd
             return starts;
         }
 
+        // Estimated time of a request in work units. A job with a huge list of data identifiers is mostly answered with
+        // "not supported", which takes only about half of the time of a normal request.
+        private const int AutoTourRequestWork = 2;
+        private const int AutoTourBigListRequests = 500;
+        private const int AutoTourErrorsEcuRequests = 3;
+
+        /// <summary>
+        /// Number of requests that are sent for a job (a job with many data identifiers is split into several requests)
+        /// </summary>
+        private static int AutoTourGetJobRequests(JobReader.JobInfo jobInfo)
+        {
+            if (jobInfo == null || jobInfo.ArgLimit <= 0 || string.IsNullOrEmpty(jobInfo.Args))
+            {
+                return 1;
+            }
+
+            bool statMbBlock = string.Compare(jobInfo.Name, XmlToolActivity.JobReadStatMwBlock, StringComparison.OrdinalIgnoreCase) == 0;
+            bool statBlock = string.Compare(jobInfo.Name, XmlToolActivity.JobReadStatBlock, StringComparison.OrdinalIgnoreCase) == 0;
+            bool statRead = string.Compare(jobInfo.Name, XmlToolActivity.JobReadStat, StringComparison.OrdinalIgnoreCase) == 0;
+            if (!statMbBlock && !statBlock && !statRead)
+            {
+                return 1;
+            }
+
+            // the first entry (block number, "JA" or "ARG") is not a data identifier, the block job has one more start entry
+            int argCount = jobInfo.Args.Split(';').Length - (statBlock ? 2 : 1);
+            if (argCount <= 0)
+            {
+                return 1;
+            }
+
+            return (argCount + jobInfo.ArgLimit - 1) / jobInfo.ArgLimit;
+        }
+
+        private static int AutoTourGetJobWork(JobReader.JobInfo jobInfo)
+        {
+            int requests = AutoTourGetJobRequests(jobInfo);
+            return requests > AutoTourBigListRequests ? requests * (AutoTourRequestWork / 2) : requests * AutoTourRequestWork;
+        }
+
+        /// <summary>
+        /// Work (estimated time) before each job of the page (plus the total at the end), used for the progress bar.
+        /// </summary>
+        private int[] AutoTourGetWorkStarts(JobReader.PageInfo pageInfo)
+        {
+            lock (_autoTourWorkStarts)
+            {
+                if (_autoTourWorkStarts.TryGetValue(pageInfo, out int[] cachedStarts))
+                {
+                    return cachedStarts;
+                }
+            }
+
+            int[] starts;
+            List<JobReader.JobInfo> jobList = pageInfo.JobsInfo?.JobList;
+            if (jobList != null && jobList.Count > 0)
+            {
+                starts = new int[jobList.Count + 1];
+                for (int i = 0; i < jobList.Count; i++)
+                {
+                    starts[i + 1] = starts[i] + AutoTourGetJobWork(jobList[i]);
+                }
+            }
+            else if (pageInfo.ErrorsInfo?.EcuList != null)
+            {   // the error memory of each ECU is read with several requests
+                starts = new int[] { 0, pageInfo.ErrorsInfo.EcuList.Count * AutoTourErrorsEcuRequests * AutoTourRequestWork };
+            }
+            else
+            {
+                starts = new int[] { 0, AutoTourRequestWork };
+            }
+
+            lock (_autoTourWorkStarts)
+            {
+                _autoTourWorkStarts[pageInfo] = starts;
+            }
+            return starts;
+        }
+
+        private int AutoTourGetPageWork(JobReader.PageInfo pageInfo)
+        {
+            int[] starts = AutoTourGetWorkStarts(pageInfo);
+            return starts[starts.Length - 1];
+        }
+
+        // unlimited time per page: a page that does not deliver a single complete cycle in this time is skipped
+        private const int AutoTourUnlimitedRetrySeconds = 30 * 60;
+        private const int AutoTourJobRetries = 2;
+        private const int AutoTourJobFailLimit = 1;
+        private const int AutoTourFunctionFailLimit = 2;
+        private const int AutoTourErrorStreakLimit = 3;
+        // connect errors in a row after that the tour is ended, the adapter is not reachable any more
+        private const int AutoTourConnectFailLimit = 3;
+        private const string AutoTourConnectCountedKey = "AutoTourConnectCounted";
+
+        /// <summary>
+        /// A job that still failed after its retries is not read again in this tour, so the other values
+        /// of the page can be read quickly. ECU function jobs are not retried, they get one more chance.
+        /// The cycle counts as complete when all jobs were tried, failed jobs stay empty and are reported.
+        /// </summary>
+        private bool AutoTourIsJobBroken(JobReader.PageInfo pageInfo, JobReader.JobInfo jobInfo)
+        {
+            int limit = string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId) ? AutoTourJobFailLimit : AutoTourFunctionFailLimit;
+            return _autoTourJobFailCount.TryGetValue(pageInfo, out Dictionary<JobReader.JobInfo, int> failCounts) &&
+                   failCounts.TryGetValue(jobInfo, out int count) && count >= limit;
+        }
+
+        private void AutoTourNoteJobFailed(JobReader.PageInfo pageInfo, JobReader.JobInfo jobInfo)
+        {
+            if (!_autoTourJobFailCount.TryGetValue(pageInfo, out Dictionary<JobReader.JobInfo, int> failCounts))
+            {
+                failCounts = new Dictionary<JobReader.JobInfo, int>();
+                _autoTourJobFailCount[pageInfo] = failCounts;
+            }
+
+            failCounts.TryGetValue(jobInfo, out int count);
+            failCounts[jobInfo] = count + 1;
+        }
+
+        /// <summary>
+        /// Called after a communication error of a job during the auto tour.
+        /// </summary>
+        /// <returns>True if the next job of the page should be read (the failed job stays empty)</returns>
+        private bool AutoTourHandleJobError(JobReader.PageInfo pageInfo, JobReader.JobInfo jobInfo)
+        {
+            if (!ActivityCommon.AutoTourActive || AbortEdiabasJob())
+            {
+                return false;
+            }
+
+            _autoTourJobErrorStreak++;
+            if (_autoTourJobErrorStreak >= AutoTourErrorStreakLimit)
+            {   // the connection is probably lost, reconnect
+                _autoTourJobErrorStreak = 0;
+                return false;
+            }
+
+            AutoTourNoteJobFailed(pageInfo, jobInfo);
+            AutoTourResyncInterface();
+            return true;
+        }
+
+        /// <summary>
+        /// Counts connect errors of the adapter during the auto tour.
+        /// </summary>
+        /// <returns>True if the connection is lost and the tour has to be ended</returns>
+        private bool AutoTourCheckConnectionLost(Exception ex)
+        {
+            if (!ActivityCommon.AutoTourActive || ex == null)
+            {
+                return false;
+            }
+
+            if (_autoTourConnectionLostPending)
+            {
+                return true;
+            }
+
+            if (!(ex is EdiabasNet.EdiabasNetException ediabasEx) || ediabasEx.ErrorCode != EdiabasNet.ErrorCodes.EDIABAS_IFH_0018)
+            {
+                return false;
+            }
+
+            try
+            {
+                if (ex.Data.Contains(AutoTourConnectCountedKey))
+                {   // this exception was already counted, it is passed on to the outer handler
+                    return false;
+                }
+                ex.Data[AutoTourConnectCountedKey] = true;
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
+
+            _autoTourConnectFailCount++;
+            if (_autoTourConnectFailCount >= AutoTourConnectFailLimit)
+            {
+                _autoTourConnectionLostPending = true;
+                return true;
+            }
+
+            return false;
+        }
+
+        private void AutoTourResyncInterface()
+        {
+            try
+            {
+                (Ediabas?.EdInterfaceClass as EdInterfaceObd)?.InterfacePurgeInBufferFunc?.Invoke();
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
+
+            Thread.Sleep(300);
+        }
+
         private void AutoTourStep(JobReader.PageInfo pageInfo, bool commResult)
         {
             bool cycleIncomplete = _autoTourCycleIncomplete;
             _autoTourCycleIncomplete = false;
-
+            // every cycle that ends consumes the request to stop the running cycle, it must not stay set
+            // (the UI sets it a moment after it has started the new tour)
+            _autoTourAbortCycle = false;
             if (!ActivityCommon.AutoTourActive || pageInfo == null)
             {
+                _autoTourAbortCycle = false;
                 // the round results are kept until the next start, the UI may still read them
                 if (_autoTourPage != null || _autoTourValueStarts.Count > 0)
                 {
@@ -1353,9 +1600,11 @@ namespace BmwDeepObd
             {
                 // a new tour has been started, the worker may not have seen the end of the last one
                 _autoTourSession = session;
+                _autoTourAbortCycle = false;
                 AutoTourResetPageState();
                 AutoTourRounds = 0;
                 AutoTourFinished = false;
+                _autoTourJobFailCount.Clear();
             }
 
             long now = Stopwatch.GetTimestamp();
@@ -1416,6 +1665,10 @@ namespace BmwDeepObd
             int minPageMs = Math.Max(ActivityCommon.AutoTourPageSeconds, 1) * 1000;
             // maximum time a page that does not deliver data is retried before it is skipped
             int maxWaitMs = Math.Max(ActivityCommon.AutoTourMaxWaitSeconds, ActivityCommon.AutoTourPageSeconds) * 1000;
+            if (ActivityCommon.AutoTourWaitUnlimited)
+            {   // the cycles of a page are always read completely, only a page that never delivers a complete cycle is given up
+                maxWaitMs = AutoTourUnlimitedRetrySeconds * 1000;
+            }
             long pageTime = now - _autoTourPageStart;
 
             if (commResult)
@@ -1430,6 +1683,10 @@ namespace BmwDeepObd
 
             // all requested cycles of this page are read, or the time for this page is used up
             bool timeout = pageTime >= maxWaitMs * ActivityCommon.TickResolMs;
+            if (timeout && ActivityCommon.AutoTourWaitUnlimited && _autoTourPageCycles > 0)
+            {   // at least one cycle is complete, the remaining cycles are read nevertheless
+                timeout = false;
+            }
             int countPerPage = _autoTourCycleTarget;
             if (_autoTourPageCycles < countPerPage && !timeout)
             {
@@ -1492,6 +1749,9 @@ namespace BmwDeepObd
                 AutoTourIncompletePages = pageList.Where(page => _autoTourFailedPages.Contains(page)).Select(page =>
                     _autoTourIncompleteInfo.TryGetValue(page, out string info) ? ActivityMain.GetPageString(page, page.Name) + " (" + info + ")" : ActivityMain.GetPageString(page, page.Name)).ToList();
                 _autoTourIncompleteInfo.Clear();
+                AutoTourFailedJobPages = pageList.Where(page => _autoTourDonePages.Contains(page) &&
+                    _autoTourJobFailCount.TryGetValue(page, out Dictionary<JobReader.JobInfo, int> failCounts) && failCounts.Count > 0).Select(page =>
+                    ActivityMain.GetPageString(page, page.Name) + " (" + _autoTourJobFailCount[page].Count + ")").ToList();
                 AutoTourLastRoundOk = tourPages.Count(page => _autoTourDonePages.Contains(page));
                 AutoTourLastRoundFailed = tourPages.Count - AutoTourLastRoundOk;
                 _autoTourDonePages.Clear();
@@ -1530,11 +1790,17 @@ namespace BmwDeepObd
 
         private void AutoTourResetPageState()
         {
+            _autoTourConnectFailCount = 0;
+            _autoTourConnectionLostPending = false;
             _autoTourPage = null;
             _autoTourDonePages.Clear();
             _autoTourFailedPages.Clear();
             _autoTourIncompleteInfo.Clear();
             _autoTourValueStarts.Clear();
+            lock (_autoTourWorkStarts)
+            {
+                _autoTourWorkStarts.Clear();
+            }
         }
 
         private bool CommEdiabas(JobReader.PageInfo pageInfo)
@@ -1980,18 +2246,33 @@ namespace BmwDeepObd
                 if ((pageInfo.JobsInfo != null) && (pageInfo.JobsInfo.JobList.Count > 0))
                 {
                     int[] valueStarts = ActivityCommon.AutoTourActive ? AutoTourGetValueStarts(pageInfo) : null;
+                    int[] workStarts = ActivityCommon.AutoTourActive ? AutoTourGetWorkStarts(pageInfo) : null;
                     int jobPos = 0;
+                    _autoTourJobErrorStreak = 0;
                     foreach (JobReader.JobInfo jobInfo in pageInfo.JobsInfo.JobList)
                     {
                         if (valueStarts != null && jobPos < valueStarts.Length)
                         {
                             _autoTourValueNumber = valueStarts[jobPos];
+                            _autoTourJobValueStart = valueStarts[jobPos];
+                            _autoTourJobValueEnd = jobPos + 1 < valueStarts.Length ? valueStarts[jobPos + 1] : valueStarts[jobPos];
+                        }
+                        if (workStarts != null && jobPos < workStarts.Length - 1)
+                        {
+                            _autoTourWorkNumber = workStarts[jobPos];
+                            _autoTourJobWorkStart = workStarts[jobPos];
+                            _autoTourJobWorkEnd = workStarts[jobPos + 1];
                         }
                         jobPos++;
 
                         if (AbortEdiabasJob())
                         {
                             break;
+                        }
+
+                        if (ActivityCommon.AutoTourActive && AutoTourIsJobBroken(pageInfo, jobInfo))
+                        {   // fails every time, do not waste time
+                            continue;
                         }
 
                         if (AutoTourCycleExpired(pageInfo))
@@ -2003,83 +2284,126 @@ namespace BmwDeepObd
                             break;
                         }
 
-                        if (!string.IsNullOrEmpty(jobInfo.Name))
+                        for (int jobTry = 0; ; jobTry++)
                         {
-                            string sgbd = string.Empty;
-                            if (!string.IsNullOrEmpty(jobInfo.Sgbd))
+                            try
                             {
-                                sgbd = jobInfo.Sgbd;
-                            }
-                            else if (!string.IsNullOrEmpty(pageInfo.JobsInfo.Sgbd))
-                            {
-                                sgbd = pageInfo.JobsInfo.Sgbd;
-                            }
-
-                            if (!string.IsNullOrEmpty(sgbd) &&
-                                string.Compare(currentSgbd, sgbd, StringComparison.OrdinalIgnoreCase) != 0)
-                            {
-                                EdiabasUtils.ResolveSgbdFile(Ediabas, sgbd);
-                                currentSgbd = sgbd;
-                            }
-
-                            EcuFunctionStructs.EcuFixedFuncStruct ecuFixedFuncStruct = GetEcuFixedFuncStruct(currentSgbd, jobInfo);
-                            if (ecuFixedFuncStruct != null)
-                            {
-                                if (ecuFixedFuncStruct.EcuJobList != null)
-                                {
-                                    foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
+                                    if (!string.IsNullOrEmpty(jobInfo.Name))
                                     {
-                                        if (!string.IsNullOrWhiteSpace(displayInfo.EcuJobId))
+                                        string sgbd = string.Empty;
+                                        if (!string.IsNullOrEmpty(jobInfo.Sgbd))
                                         {
-                                            List<EcuFunctionResult> ecuFunctionResultList = ExecuteEcuJobs(Ediabas, ecuFixedFuncStruct, displayInfo.EcuJobId, pageInfo.UseCompatIds);
-                                            if (ecuFunctionResultList != null)
-                                            {
-                                                Dictionary<string, EdiabasNet.ResultData> resultDictLocal = new Dictionary<string, EdiabasNet.ResultData>();
-                                                Dictionary<string, EdiabasNet.ResultData> resultDictLocalCompat = new Dictionary<string, EdiabasNet.ResultData>();
-                                                foreach (EcuFunctionResult ecuFunctionResult in ecuFunctionResultList)
-                                                {
-                                                    string key = (ecuFunctionResult.EcuJob.Id.Trim() + "#" + ecuFunctionResult.EcuJobResult.Id.Trim()).ToUpperInvariant();
-                                                    resultDictLocal.Add(key, ecuFunctionResult);
+                                            sgbd = jobInfo.Sgbd;
+                                        }
+                                        else if (!string.IsNullOrEmpty(pageInfo.JobsInfo.Sgbd))
+                                        {
+                                            sgbd = pageInfo.JobsInfo.Sgbd;
+                                        }
 
-                                                    if (ecuFunctionResult.EcuJob.CompatIdListList != null && ecuFunctionResult.EcuJobResult.CompatIdListList != null)
+                                        if (!string.IsNullOrEmpty(sgbd) &&
+                                            string.Compare(currentSgbd, sgbd, StringComparison.OrdinalIgnoreCase) != 0)
+                                        {
+                                            EdiabasUtils.ResolveSgbdFile(Ediabas, sgbd);
+                                            currentSgbd = sgbd;
+                                        }
+
+                                        EcuFunctionStructs.EcuFixedFuncStruct ecuFixedFuncStruct = GetEcuFixedFuncStruct(currentSgbd, jobInfo);
+                                        if (ecuFixedFuncStruct != null)
+                                        {
+                                            if (ecuFixedFuncStruct.EcuJobList != null)
+                                            {
+                                                foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
+                                                {
+                                                    if (!string.IsNullOrWhiteSpace(displayInfo.EcuJobId))
                                                     {
-                                                        foreach (string jobId in ecuFunctionResult.EcuJob.CompatIdListList)
+                                                        List<EcuFunctionResult> ecuFunctionResultList = ExecuteEcuJobs(Ediabas, ecuFixedFuncStruct, displayInfo.EcuJobId, pageInfo.UseCompatIds);
+                                                        if (ecuFunctionResultList != null)
                                                         {
-                                                            foreach (string resultId in ecuFunctionResult.EcuJobResult.CompatIdListList)
+                                                            Dictionary<string, EdiabasNet.ResultData> resultDictLocal = new Dictionary<string, EdiabasNet.ResultData>();
+                                                            Dictionary<string, EdiabasNet.ResultData> resultDictLocalCompat = new Dictionary<string, EdiabasNet.ResultData>();
+                                                            foreach (EcuFunctionResult ecuFunctionResult in ecuFunctionResultList)
                                                             {
-                                                                key = (jobId.Trim() + "#" + resultId.Trim()).ToUpperInvariant();
-                                                                resultDictLocalCompat.Add(key, ecuFunctionResult);
+                                                                string key = (ecuFunctionResult.EcuJob.Id.Trim() + "#" + ecuFunctionResult.EcuJobResult.Id.Trim()).ToUpperInvariant();
+                                                                resultDictLocal.Add(key, ecuFunctionResult);
+
+                                                                if (ecuFunctionResult.EcuJob.CompatIdListList != null && ecuFunctionResult.EcuJobResult.CompatIdListList != null)
+                                                                {
+                                                                    foreach (string jobId in ecuFunctionResult.EcuJob.CompatIdListList)
+                                                                    {
+                                                                        foreach (string resultId in ecuFunctionResult.EcuJobResult.CompatIdListList)
+                                                                        {
+                                                                            key = (jobId.Trim() + "#" + resultId.Trim()).ToUpperInvariant();
+                                                                            resultDictLocalCompat.Add(key, ecuFunctionResult);
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+
+                                                            MergeResultDictionarys(ref resultDict, resultDictLocal, ecuFixedFuncStruct.Id.Trim() + "#");
+
+                                                            if (ecuFixedFuncStruct.CompatIdListList != null)
+                                                            {
+                                                                foreach (string structId in ecuFixedFuncStruct.CompatIdListList)
+                                                                {
+                                                                    MergeResultDictionarys(ref resultDict, resultDictLocalCompat, structId.Trim() + "#");
+                                                                }
                                                             }
                                                         }
                                                     }
                                                 }
-
-                                                MergeResultDictionarys(ref resultDict, resultDictLocal, ecuFixedFuncStruct.Id.Trim() + "#");
-
-                                                if (ecuFixedFuncStruct.CompatIdListList != null)
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId))
+                                            {
+                                                for (int retry = 0; retry < 2; retry++)
                                                 {
-                                                    foreach (string structId in ecuFixedFuncStruct.CompatIdListList)
+                                                    if (!ExecuteBmwStandardJob(jobInfo, firstRequestCall, ref resultDict))
                                                     {
-                                                        MergeResultDictionarys(ref resultDict, resultDictLocalCompat, structId.Trim() + "#");
+                                                        break;
                                                     }
                                                 }
                                             }
                                         }
                                     }
-                                }
+
+                                _autoTourJobErrorStreak = 0;
+                                _autoTourConnectFailCount = 0;
+                                break;
                             }
-                            else
+                            catch (Exception ex) when (ActivityCommon.AutoTourActive && !AbortEdiabasJob() && string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId))
                             {
-                                if (string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId))
+                                if (AutoTourCheckConnectionLost(ex))
                                 {
-                                    for (int retry = 0; retry < 2; retry++)
-                                    {
-                                        if (!ExecuteBmwStandardJob(jobInfo, firstRequestCall, ref resultDict))
-                                        {
-                                            break;
-                                        }
-                                    }
+                                    throw;
                                 }
+
+                                // communication error: try this job again, then continue with the next one
+                                if (jobTry < AutoTourJobRetries)
+                                {
+                                    AutoTourResyncInterface();
+                                    continue;
+                                }
+
+                                if (!AutoTourHandleJobError(pageInfo, jobInfo))
+                                {
+                                    throw;
+                                }
+                                break;
+                            }
+                            catch (Exception ex) when (ActivityCommon.AutoTourActive && !AbortEdiabasJob() && !string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId))
+                            {
+                                if (AutoTourCheckConnectionLost(ex))
+                                {
+                                    throw;
+                                }
+
+                                if (!AutoTourHandleJobError(pageInfo, jobInfo))
+                                {
+                                    throw;
+                                }
+                                break;
                             }
                         }
                     }
@@ -2087,6 +2411,11 @@ namespace BmwDeepObd
                     if (valueStarts != null && !AbortEdiabasJob())
                     {
                         _autoTourValueNumber = _autoTourValueTotal;
+                        _autoTourJobValueStart = 0;
+                        _autoTourJobValueEnd = 0;
+                        _autoTourWorkNumber = _autoTourWorkTotal;
+                        _autoTourJobWorkStart = 0;
+                        _autoTourJobWorkEnd = 0;
                     }
                 }
                 else
@@ -2139,9 +2468,12 @@ namespace BmwDeepObd
             }
             catch (Exception ex)
             {
-                if (ActivityCommon.AutoTourActive && resultDict != null && !_autoTourPartialLogged && !AbortEdiabasJob())
+                // communication error, or the tour was stopped while the page was read (e.g. by selecting another page):
+                // log the values read so far (once per page visit). A cycle that is stopped because a new tour starts is not logged.
+                bool tourStopped = !ActivityCommon.AutoTourActive && _autoTourSession == ActivityCommon.AutoTourSession && _autoTourPage == pageInfo;
+                if (resultDict != null && !_autoTourPartialLogged && !_autoTourAbortCycle &&
+                    ((ActivityCommon.AutoTourActive && !AbortEdiabasJob()) || tourStopped))
                 {
-                    // communication error: log the values read so far (once per page visit)
                     _autoTourPartialLogged = true;
                     try
                     {
@@ -2168,6 +2500,22 @@ namespace BmwDeepObd
                     UpdateProgressState = UpdateState.Error;
                     UpdateProgress = 0;
                 }
+
+                if (AutoTourCheckConnectionLost(ex) && !AbortEdiabasJob())
+                {
+                    // the adapter does not answer any more: end the tour, instead of waiting on every page
+                    AutoTourLostPageNumber = _autoTourPageNumber;
+                    AutoTourLostPageTotal = _autoTourPageTotal;
+                    _autoTourConnectionLostPending = false;
+                    _autoTourConnectFailCount = 0;
+                    ActivityCommon.AutoTourActive = false;
+                    AutoTourConnectionLost?.Invoke(this, EventArgs.Empty);
+                }
+                return false;
+            }
+
+            if (_autoTourAbortCycle)
+            {   // the tour was just started, the cycle that was running is not used and not logged
                 return false;
             }
 
@@ -2673,8 +3021,23 @@ namespace BmwDeepObd
                 edArgList.Add(argString);
             }
 
+            int edArgIndex = 0;
             foreach (string edArg in edArgList)
             {
+                if (edArgList.Count > 1 && ActivityCommon.AutoTourActive && _autoTourJobValueEnd > _autoTourJobValueStart)
+                {
+                    // a job with many data identifiers is read in many requests, the progress must move with each of them
+                    // (also if the request is rejected and delivers no value)
+                    _autoTourValueNumber = _autoTourJobValueStart +
+                        (int) ((long) (_autoTourJobValueEnd - _autoTourJobValueStart) * edArgIndex / edArgList.Count);
+                }
+                if (edArgList.Count > 1 && ActivityCommon.AutoTourActive && _autoTourJobWorkEnd > _autoTourJobWorkStart)
+                {
+                    _autoTourWorkNumber = _autoTourJobWorkStart +
+                        (int) ((long) (_autoTourJobWorkEnd - _autoTourJobWorkStart) * edArgIndex / edArgList.Count);
+                }
+                edArgIndex++;
+
                 try
                 {
                     Ediabas.ArgString = edArg;
@@ -3853,9 +4216,18 @@ namespace BmwDeepObd
             }
         }
 
+        /// <summary>
+        /// Called by the UI when a tour is started. The cycle that is running when the tour starts is not used,
+        /// so it is stopped instead of being read to the end (a large page needs minutes).
+        /// </summary>
+        public void AutoTourAbortRunningCycle()
+        {
+            _autoTourAbortCycle = true;
+        }
+
         private bool AbortEdiabasJob()
         {
-            if (_ediabasJobAbort || _stopThread)
+            if (_ediabasJobAbort || _stopThread || _autoTourAbortCycle)
             {
                 return true;
             }
