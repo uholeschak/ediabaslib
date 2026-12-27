@@ -3599,6 +3599,7 @@ namespace BmwDeepObd
                 UpdateOptionsMenu();
                 if (ActivityCommon.CommActive)
                 {   // do not try to reconnect on every page
+                    StoreActiveJobIndex();
                     ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Auto, ConnectActionArgs.AutoConnectMode.Disconnect));
                 }
             });
@@ -3649,6 +3650,10 @@ namespace BmwDeepObd
                     }
                     // a dialog stays until it is closed, a toast is gone too fast and may be cut off
                     AutoTourAlert(finishedMessage, Resource.String.alert_title_info);
+                    if (ActivityCommon.CommActive)
+                    {   // the page index is not stored during the tour
+                        StoreActiveJobIndex();
+                    }
                     UpdateLockState();
                     UpdateOptionsMenu();
                     if (_autoTourDisconnectAtEnd)

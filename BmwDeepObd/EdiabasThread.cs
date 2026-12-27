@@ -1388,8 +1388,8 @@ namespace BmwDeepObd
         /// </summary>
         private static int AutoTourGetJobRequests(JobReader.JobInfo jobInfo)
         {
-            if (jobInfo == null || jobInfo.ArgLimit <= 0 || string.IsNullOrEmpty(jobInfo.Args))
-            {
+            if (jobInfo == null || jobInfo.ArgLimit <= 0 || string.IsNullOrEmpty(jobInfo.Args) || !string.IsNullOrEmpty(jobInfo.ArgsFirst))
+            {   // with ArgsFirst the arguments are not split (see ExecuteBmwStandardJob)
                 return 1;
             }
 
@@ -1401,8 +1401,8 @@ namespace BmwDeepObd
                 return 1;
             }
 
-            // the first entry (block number, "JA" or "ARG") is not a data identifier, the block job has one more start entry
-            int argCount = jobInfo.Args.Split(';').Length - (statBlock ? 2 : 1);
+            // the start entries are not data identifiers: "JA" or "ARG", for the block job the block number and two more entries
+            int argCount = jobInfo.Args.Split(';').Length - (statBlock ? 3 : 1);
             if (argCount <= 0)
             {
                 return 1;
@@ -1582,11 +1582,9 @@ namespace BmwDeepObd
             bool cycleIncomplete = _autoTourCycleIncomplete;
             _autoTourCycleIncomplete = false;
             // every cycle that ends consumes the request to stop the running cycle, it must not stay set
-            // (the UI sets it a moment after it has started the new tour)
             _autoTourAbortCycle = false;
             if (!ActivityCommon.AutoTourActive || pageInfo == null)
             {
-                _autoTourAbortCycle = false;
                 // the round results are kept until the next start, the UI may still read them
                 if (_autoTourPage != null || _autoTourValueStarts.Count > 0)
                 {
@@ -1600,7 +1598,6 @@ namespace BmwDeepObd
             {
                 // a new tour has been started, the worker may not have seen the end of the last one
                 _autoTourSession = session;
-                _autoTourAbortCycle = false;
                 AutoTourResetPageState();
                 AutoTourRounds = 0;
                 AutoTourFinished = false;
@@ -1752,6 +1749,8 @@ namespace BmwDeepObd
                 AutoTourFailedJobPages = pageList.Where(page => _autoTourDonePages.Contains(page) &&
                     _autoTourJobFailCount.TryGetValue(page, out Dictionary<JobReader.JobInfo, int> failCounts) && failCounts.Count > 0).Select(page =>
                     ActivityMain.GetPageString(page, page.Name) + " (" + _autoTourJobFailCount[page].Count + ")").ToList();
+                // failed jobs are tried again in the next round, the failure may have been temporary
+                _autoTourJobFailCount.Clear();
                 AutoTourLastRoundOk = tourPages.Count(page => _autoTourDonePages.Contains(page));
                 AutoTourLastRoundFailed = tourPages.Count - AutoTourLastRoundOk;
                 _autoTourDonePages.Clear();
@@ -2177,6 +2176,11 @@ namespace BmwDeepObd
                     }
                 }
 
+                if (AutoTourAbortPending())
+                {   // the error list is incomplete, it must not be displayed or copied
+                    return false;
+                }
+
                 lock (DataLock)
                 {
                     EdiabasResultDict = null;
@@ -2288,85 +2292,85 @@ namespace BmwDeepObd
                         {
                             try
                             {
-                                    if (!string.IsNullOrEmpty(jobInfo.Name))
+                                if (!string.IsNullOrEmpty(jobInfo.Name))
+                                {
+                                    string sgbd = string.Empty;
+                                    if (!string.IsNullOrEmpty(jobInfo.Sgbd))
                                     {
-                                        string sgbd = string.Empty;
-                                        if (!string.IsNullOrEmpty(jobInfo.Sgbd))
-                                        {
-                                            sgbd = jobInfo.Sgbd;
-                                        }
-                                        else if (!string.IsNullOrEmpty(pageInfo.JobsInfo.Sgbd))
-                                        {
-                                            sgbd = pageInfo.JobsInfo.Sgbd;
-                                        }
+                                        sgbd = jobInfo.Sgbd;
+                                    }
+                                    else if (!string.IsNullOrEmpty(pageInfo.JobsInfo.Sgbd))
+                                    {
+                                        sgbd = pageInfo.JobsInfo.Sgbd;
+                                    }
 
-                                        if (!string.IsNullOrEmpty(sgbd) &&
-                                            string.Compare(currentSgbd, sgbd, StringComparison.OrdinalIgnoreCase) != 0)
-                                        {
-                                            EdiabasUtils.ResolveSgbdFile(Ediabas, sgbd);
-                                            currentSgbd = sgbd;
-                                        }
+                                    if (!string.IsNullOrEmpty(sgbd) &&
+                                        string.Compare(currentSgbd, sgbd, StringComparison.OrdinalIgnoreCase) != 0)
+                                    {
+                                        EdiabasUtils.ResolveSgbdFile(Ediabas, sgbd);
+                                        currentSgbd = sgbd;
+                                    }
 
-                                        EcuFunctionStructs.EcuFixedFuncStruct ecuFixedFuncStruct = GetEcuFixedFuncStruct(currentSgbd, jobInfo);
-                                        if (ecuFixedFuncStruct != null)
+                                    EcuFunctionStructs.EcuFixedFuncStruct ecuFixedFuncStruct = GetEcuFixedFuncStruct(currentSgbd, jobInfo);
+                                    if (ecuFixedFuncStruct != null)
+                                    {
+                                        if (ecuFixedFuncStruct.EcuJobList != null)
                                         {
-                                            if (ecuFixedFuncStruct.EcuJobList != null)
+                                            foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
                                             {
-                                                foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
+                                                if (!string.IsNullOrWhiteSpace(displayInfo.EcuJobId))
                                                 {
-                                                    if (!string.IsNullOrWhiteSpace(displayInfo.EcuJobId))
+                                                    List<EcuFunctionResult> ecuFunctionResultList = ExecuteEcuJobs(Ediabas, ecuFixedFuncStruct, displayInfo.EcuJobId, pageInfo.UseCompatIds);
+                                                    if (ecuFunctionResultList != null)
                                                     {
-                                                        List<EcuFunctionResult> ecuFunctionResultList = ExecuteEcuJobs(Ediabas, ecuFixedFuncStruct, displayInfo.EcuJobId, pageInfo.UseCompatIds);
-                                                        if (ecuFunctionResultList != null)
+                                                        Dictionary<string, EdiabasNet.ResultData> resultDictLocal = new Dictionary<string, EdiabasNet.ResultData>();
+                                                        Dictionary<string, EdiabasNet.ResultData> resultDictLocalCompat = new Dictionary<string, EdiabasNet.ResultData>();
+                                                        foreach (EcuFunctionResult ecuFunctionResult in ecuFunctionResultList)
                                                         {
-                                                            Dictionary<string, EdiabasNet.ResultData> resultDictLocal = new Dictionary<string, EdiabasNet.ResultData>();
-                                                            Dictionary<string, EdiabasNet.ResultData> resultDictLocalCompat = new Dictionary<string, EdiabasNet.ResultData>();
-                                                            foreach (EcuFunctionResult ecuFunctionResult in ecuFunctionResultList)
-                                                            {
-                                                                string key = (ecuFunctionResult.EcuJob.Id.Trim() + "#" + ecuFunctionResult.EcuJobResult.Id.Trim()).ToUpperInvariant();
-                                                                resultDictLocal.Add(key, ecuFunctionResult);
+                                                            string key = (ecuFunctionResult.EcuJob.Id.Trim() + "#" + ecuFunctionResult.EcuJobResult.Id.Trim()).ToUpperInvariant();
+                                                            resultDictLocal.Add(key, ecuFunctionResult);
 
-                                                                if (ecuFunctionResult.EcuJob.CompatIdListList != null && ecuFunctionResult.EcuJobResult.CompatIdListList != null)
+                                                            if (ecuFunctionResult.EcuJob.CompatIdListList != null && ecuFunctionResult.EcuJobResult.CompatIdListList != null)
+                                                            {
+                                                                foreach (string jobId in ecuFunctionResult.EcuJob.CompatIdListList)
                                                                 {
-                                                                    foreach (string jobId in ecuFunctionResult.EcuJob.CompatIdListList)
+                                                                    foreach (string resultId in ecuFunctionResult.EcuJobResult.CompatIdListList)
                                                                     {
-                                                                        foreach (string resultId in ecuFunctionResult.EcuJobResult.CompatIdListList)
-                                                                        {
-                                                                            key = (jobId.Trim() + "#" + resultId.Trim()).ToUpperInvariant();
-                                                                            resultDictLocalCompat.Add(key, ecuFunctionResult);
-                                                                        }
+                                                                        key = (jobId.Trim() + "#" + resultId.Trim()).ToUpperInvariant();
+                                                                        resultDictLocalCompat.Add(key, ecuFunctionResult);
                                                                     }
                                                                 }
                                                             }
+                                                        }
 
-                                                            MergeResultDictionarys(ref resultDict, resultDictLocal, ecuFixedFuncStruct.Id.Trim() + "#");
+                                                        MergeResultDictionarys(ref resultDict, resultDictLocal, ecuFixedFuncStruct.Id.Trim() + "#");
 
-                                                            if (ecuFixedFuncStruct.CompatIdListList != null)
+                                                        if (ecuFixedFuncStruct.CompatIdListList != null)
+                                                        {
+                                                            foreach (string structId in ecuFixedFuncStruct.CompatIdListList)
                                                             {
-                                                                foreach (string structId in ecuFixedFuncStruct.CompatIdListList)
-                                                                {
-                                                                    MergeResultDictionarys(ref resultDict, resultDictLocalCompat, structId.Trim() + "#");
-                                                                }
+                                                                MergeResultDictionarys(ref resultDict, resultDictLocalCompat, structId.Trim() + "#");
                                                             }
                                                         }
                                                     }
                                                 }
                                             }
                                         }
-                                        else
+                                    }
+                                    else
+                                    {
+                                        if (string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId))
                                         {
-                                            if (string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId))
+                                            for (int retry = 0; retry < 2; retry++)
                                             {
-                                                for (int retry = 0; retry < 2; retry++)
+                                                if (!ExecuteBmwStandardJob(jobInfo, firstRequestCall, ref resultDict))
                                                 {
-                                                    if (!ExecuteBmwStandardJob(jobInfo, firstRequestCall, ref resultDict))
-                                                    {
-                                                        break;
-                                                    }
+                                                    break;
                                                 }
                                             }
                                         }
                                     }
+                                }
 
                                 _autoTourJobErrorStreak = 0;
                                 _autoTourConnectFailCount = 0;
@@ -2471,7 +2475,7 @@ namespace BmwDeepObd
                 // communication error, or the tour was stopped while the page was read (e.g. by selecting another page):
                 // log the values read so far (once per page visit). A cycle that is stopped because a new tour starts is not logged.
                 bool tourStopped = !ActivityCommon.AutoTourActive && _autoTourSession == ActivityCommon.AutoTourSession && _autoTourPage == pageInfo;
-                if (resultDict != null && !_autoTourPartialLogged && !_autoTourAbortCycle &&
+                if (resultDict != null && !_autoTourPartialLogged && !AutoTourAbortPending() &&
                     ((ActivityCommon.AutoTourActive && !AbortEdiabasJob()) || tourStopped))
                 {
                     _autoTourPartialLogged = true;
@@ -2514,7 +2518,7 @@ namespace BmwDeepObd
                 return false;
             }
 
-            if (_autoTourAbortCycle)
+            if (AutoTourAbortPending())
             {   // the tour was just started, the cycle that was running is not used and not logged
                 return false;
             }
@@ -4225,9 +4229,18 @@ namespace BmwDeepObd
             _autoTourAbortCycle = true;
         }
 
+        /// <summary>
+        /// Only the cycle that was running when the tour was started is stopped. If the worker has already
+        /// seen the new tour, the request came too late and the cycle belongs to the new tour.
+        /// </summary>
+        private bool AutoTourAbortPending()
+        {
+            return _autoTourAbortCycle && _autoTourSession != ActivityCommon.AutoTourSession;
+        }
+
         private bool AbortEdiabasJob()
         {
-            if (_ediabasJobAbort || _stopThread || _autoTourAbortCycle)
+            if (_ediabasJobAbort || _stopThread || AutoTourAbortPending())
             {
                 return true;
             }
