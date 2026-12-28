@@ -240,6 +240,7 @@ namespace BmwDeepObd
         private long _autoTourPageStart;
         private bool _autoTourCycleIncomplete;
         private int _autoTourJobErrorStreak;
+        private int _autoTourRequestFailStreak;
         private int _autoTourConnectFailCount;
         private bool _autoTourConnectionLostPending;
         private readonly Dictionary<JobReader.PageInfo, Dictionary<JobReader.JobInfo, int>> _autoTourJobFailCount = new Dictionary<JobReader.PageInfo, Dictionary<JobReader.JobInfo, int>>();
@@ -457,6 +458,7 @@ namespace BmwDeepObd
         private string _bmwPath;
         private string _logDir;
         private bool _appendLog;
+        private bool _backupLog;
         private StreamWriter _swDataLog;
 
         public EdiabasThread(string ecuPath, ActivityCommon activityCommon, Context context)
@@ -561,6 +563,7 @@ namespace BmwDeepObd
                 _bmwPath = instanceData.BmwPath;
                 _logDir = instanceData.DataLogDir;
                 _appendLog = instanceData.DataLogAppend;
+                _backupLog = instanceData.DataLogBackup;
                 _detectVehicleBmw = null;
                 InitProperties(null);
                 _ruleEvalBmw.SetEvalProperties(null, null);
@@ -627,11 +630,32 @@ namespace BmwDeepObd
                     string logFileName = pageInfo.LogFile;
                     logFileName = logFileName.Replace("{D}", DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss", CultureInfo.InvariantCulture));
 
+                    // header line
+                    StringBuilder sbLog = new StringBuilder();
+                    sbLog.Append(_resourceDatalogDate);
+                    foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
+                    {
+                        if (!string.IsNullOrEmpty(displayInfo.LogTag))
+                        {
+                            sbLog.Append(DataLogSeparator);
+                            sbLog.Append(displayInfo.LogTag.Replace(DataLogSeparator, ' '));
+                        }
+                    }
+                    string headerLine = sbLog.ToString();
+
                     string fileName = Path.Combine(_logDir, logFileName);
                     if (File.Exists(fileName))
                     {
                         JobReader jobReader = ActivityCommon.JobReader;
                         fileMode = (_appendLog || jobReader.AppendLog) ? FileMode.Append : FileMode.Create;
+                        if (fileMode == FileMode.Append && _backupLog && !IsLogHeaderMatching(fileName, headerLine))
+                        {
+                            // the columns have changed (optional setting), keep the old log as backup and start a new file
+                            if (BackupLogFile(fileName))
+                            {
+                                fileMode = FileMode.Create;
+                            }
+                        }
                     }
                     else
                     {
@@ -643,20 +667,9 @@ namespace BmwDeepObd
                     if (fileMode == FileMode.Create)
                     {
                         // add header
-                        StringBuilder sbLog = new StringBuilder();
-                        sbLog.Append(_resourceDatalogDate);
-                        foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
-                        {
-                            if (!string.IsNullOrEmpty(displayInfo.LogTag))
-                            {
-                                sbLog.Append(DataLogSeparator);
-                                sbLog.Append(displayInfo.LogTag.Replace(DataLogSeparator, ' '));
-                            }
-                        }
                         try
                         {
-                            sbLog.Append("\r\n");
-                            _swDataLog.Write(sbLog.ToString());
+                            _swDataLog.Write(headerLine + "\r\n");
                         }
                         catch (Exception)
                         {
@@ -671,6 +684,65 @@ namespace BmwDeepObd
                 }
             }
             return false;
+        }
+
+        /// <summary>
+        /// Checks if the first line of an existing log file is the expected header.
+        /// Returns true if the file could not be checked or is empty, so it is appended as before.
+        /// </summary>
+        private static bool IsLogHeaderMatching(string fileName, string headerLine)
+        {
+            try
+            {
+                using (FileStream fs = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    if (fs.Length == 0)
+                    {
+                        return true;
+                    }
+
+                    using (StreamReader sr = new StreamReader(fs, new UTF8Encoding(false), true))
+                    {
+                        string firstLine = sr.ReadLine();
+                        if (firstLine == null)
+                        {
+                            return true;
+                        }
+                        return string.Compare(firstLine.TrimStart('\uFEFF'), headerLine, StringComparison.Ordinal) == 0;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Renames a log file to name.log.bak, name.log.1.bak, name.log.2.bak ... (the first free name).
+        /// </summary>
+        private static bool BackupLogFile(string fileName)
+        {
+            try
+            {
+                string backupName = fileName + ".bak";
+                for (int index = 1; File.Exists(backupName) && index < 10000; index++)
+                {
+                    backupName = string.Format(CultureInfo.InvariantCulture, "{0}.{1}.bak", fileName, index);
+                }
+
+                if (File.Exists(backupName))
+                {
+                    return false;
+                }
+
+                File.Move(fileName, backupName);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private void CloseDataLog()
@@ -1140,7 +1212,9 @@ namespace BmwDeepObd
                             logDataPresent = true;
                         }
                         sbLog.Append(DataLogSeparator);
-                        sbLog.Append(result.Replace(DataLogSeparator, ' '));
+                        // line breaks would split the row of the log
+                        sbLog.Append(result.Replace(DataLogSeparator, ' ')
+                            .Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", " | "));
                     }
                 }
             }
@@ -1263,6 +1337,44 @@ namespace BmwDeepObd
         /// AutoTourPageTimeoutMs are skipped. Runs in the worker thread, so it works without
         /// any user interaction and independent of the display state.
         /// </summary>
+        // parts of job names that indicate jobs which write or control something, in any case
+        private static readonly string[] UnsafeJobHardWords =
+        {
+            "STEUERN", "SCHREIBEN", "WRITE"
+        };
+
+        // parts of job names that indicate jobs which change something,
+        // but are harmless for status jobs (STATUS_...) and read jobs (...LESEN...)
+        private static readonly string[] UnsafeJobSoftWords =
+        {
+            "LOESCHEN", "RESET", "CODIER", "PROGRAMM", "FLASH", "ERASE", "DELETE",
+            "ABGLEICH", "ANLERNEN", "ADAPTION", "NULLSTELL", "AKTIVIER", "SPEICHERN", "KALIBR", "INIT_", "SET_", "_SET", "START_", "STOP_",
+            "DIAGNOSE_MODE", "DIAGNOSEMODE", "ENERGIESPARMODE", "SLEEP_MODE"
+        };
+
+        // checks only the job name, used by the configuration generator to select the jobs automatically
+        public static bool IsJobNameReadOnly(string name)
+        {
+            string jobName = name?.ToUpperInvariant().TrimStart('_');
+            if (string.IsNullOrEmpty(jobName))
+            {
+                return true;
+            }
+
+            if (UnsafeJobHardWords.Any(word => jobName.Contains(word)))
+            {
+                return false;
+            }
+
+            bool readJob = jobName.StartsWith("STATUS_") || jobName.StartsWith("STAT_") || jobName.Contains("LESEN");
+            if (!readJob && UnsafeJobSoftWords.Any(word => jobName.Contains(word)))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         // the time for the current page is used up: the cycle is stopped between two jobs,
         // the values read so far are still logged
         private bool AutoTourCycleExpired(JobReader.PageInfo pageInfo)
@@ -3049,16 +3161,50 @@ namespace BmwDeepObd
                 }
                 edArgIndex++;
 
-                try
+                bool requestFailed = false;
+                for (int requestTry = 0; ; requestTry++)
                 {
-                    Ediabas.ArgString = edArg;
-                    Ediabas.ArgBinaryStd = null;
-                    Ediabas.ResultsRequests = jobInfo.Results;
-                    Ediabas.ExecuteJob(jobInfo.Name);
+                    try
+                    {
+                        Ediabas.ArgString = edArg;
+                        Ediabas.ArgBinaryStd = null;
+                        Ediabas.ResultsRequests = jobInfo.Results;
+                        Ediabas.ExecuteJob(jobInfo.Name);
+                        _autoTourRequestFailStreak = 0;
+                        break;
+                    }
+                    catch (Exception ex) when (edArgList.Count > 1 && ActivityCommon.AutoTourActive && !AbortEdiabasJob() &&
+                                               string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId) &&
+                                               !(ex is EdiabasNet.EdiabasNetException ediabasEx && ediabasEx.ErrorCode == EdiabasNet.ErrorCodes.EDIABAS_IFH_0018))
+                    {
+                        // a job with many data identifiers is read in many requests: repeat only the failed request,
+                        // repeating the whole job would read all identifiers again from the start
+                        if (requestTry < AutoTourJobRetries)
+                        {
+                            AutoTourResyncInterface();
+                            continue;
+                        }
+
+                        _autoTourRequestFailStreak++;
+                        if (_autoTourRequestFailStreak >= AutoTourErrorStreakLimit)
+                        {   // the connection is probably lost, the job level handler decides
+                            _autoTourRequestFailStreak = 0;
+                            throw;
+                        }
+
+                        // this request stays empty, continue with the next one
+                        requestFailed = true;
+                        break;
+                    }
+                    finally
+                    {
+                        ProcessLogQueue();
+                    }
                 }
-                finally
+
+                if (requestFailed)
                 {
-                    ProcessLogQueue();
+                    continue;
                 }
 
                 if (!string.IsNullOrWhiteSpace(jobInfo.RawTelegrams))
@@ -3169,6 +3315,15 @@ namespace BmwDeepObd
                         if (string.IsNullOrEmpty(jobInfo.Id))
                         {
                             MergeResultDictionarys(ref resultDict, resultDictLocal, jobInfo.Name + "#");
+                            if (statRead && jobInfo.ArgLimit == 1)
+                            {
+                                // single data identifier request: additionally provide the results qualified by the identifier
+                                string[] edArgParts = edArg.Split(';');
+                                if (edArgParts.Length == 2 && !string.IsNullOrWhiteSpace(edArgParts[1]))
+                                {
+                                    MergeResultDictionarys(ref resultDict, resultDictLocal, jobInfo.Name + "#" + edArgParts[1].Trim() + "#");
+                                }
+                            }
                         }
                         else
                         {

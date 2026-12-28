@@ -721,7 +721,7 @@ If the same of pages are required in multiple configuration, it's useful to grou
 # The configuration file
 Now all `*.page` or `*.pages` can be added to a configuration file `*.cccfg`. This file could be loaded by _[Deep OBD for BMW and VAG](Deep_OBD_for_BMW_and_VAG.md)_. In the `global` node of the file the following properties could be specified:
 * `ecu_path`: Directory of the ecu files (`*.grp` and `*.prg`) relative to the configuration file.
-* `log_path`: Directory for the data logging files. Logging could be enabled by adding a `log_tag` property to the `display` node of the `*.page` file. If the directory is not existing it will be created.
+* `log_path`: Directory for the data logging files. Logging could be enabled by adding a `log_tag` property to the `display` node of the `*.page` file. If the directory is not existing it will be created. The configuration generator uses `Log/<name of the configuration directory>`, so the logs of different configurations are kept apart.
 * `append_log`: Setting this property to true will always append the log file.
 * `manufacturer`: Select the car manufacturer with this property. Possible values are `BMW`, `VW`, `Audi`, `Seat` and `Skoda`.
 * `interface`: Specify the communication interface in this property. Possible values are `BLUETOOTH` , `ENET`, `ELMWIFI`, `DEEPOBDWIFI` and `FTDI`. When using a manufacturer from the VAG group, only `BLUETOOTH` and `DEEPOBDWIFI` is allowed.

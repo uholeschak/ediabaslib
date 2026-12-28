@@ -7530,6 +7530,7 @@ namespace BmwDeepObd
                 GetString(Resource.String.datalog_append_trace),
                 GetString(Resource.String.datalog_enable_datalog),
                 GetString(Resource.String.datalog_append_datalog),
+                GetString(Resource.String.datalog_backup_datalog),
             };
             ArrayAdapter<string> adapter = new ArrayAdapter<string>(this,
                 Android.Resource.Layout.SimpleListItemMultipleChoice, logNames.ToArray());
@@ -7539,6 +7540,7 @@ namespace BmwDeepObd
             listView.SetItemChecked(1, _instanceData.TraceAppend);
             listView.SetItemChecked(2, _instanceData.DataLogActive);
             listView.SetItemChecked(3, _instanceData.DataLogAppend);
+            listView.SetItemChecked(4, _instanceData.DataLogBackup);
 
             builder.SetView(listView);
             builder.SetPositiveButton(Resource.String.button_ok, (sender, args) =>
@@ -7588,6 +7590,15 @@ namespace BmwDeepObd
                                 _activityCommon.ShowAlert(GetString(Resource.String.datalog_temporary), Resource.String.alert_title_info);
                             }
                             _instanceData.DataLogAppend = value;
+                            break;
+
+                        case 4:
+                            if (value && !ActivityCommon.StoreDataLogSettings && !_instanceData.DataLogTemporaryShown)
+                            {
+                                _instanceData.DataLogTemporaryShown = true;
+                                _activityCommon.ShowAlert(GetString(Resource.String.datalog_temporary), Resource.String.alert_title_info);
+                            }
+                            _instanceData.DataLogBackup = value;
                             break;
                     }
                 }
