@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace BmwDeepObd
@@ -97,6 +98,9 @@ namespace BmwDeepObd
             public UInt32 DisplayOrder { get; set; }
 
             public string LogTag { get; set; }
+
+            // clear name taken from an ECU function, used for the log tag
+            public string TitleTag { get; set; }
         }
 
         class ResultInfoComparer : IComparer<ResultInfo>
@@ -1003,6 +1007,14 @@ namespace BmwDeepObd
         {
             var inflater = MenuInflater;
             inflater.Inflate(Resource.Menu.xml_ecu_tool_menu, menu);
+            IMenuItem menuSelectRead = menu.FindItem(Resource.Id.menu_xml_tool_ecu_select_read);
+            menuSelectRead?.SetVisible(_ecuFuncCall == XmlToolActivity.EcuFunctionCallType.None &&
+                                         ActivityCommon.SelectedManufacturer == ActivityCommon.ManufacturerType.Bmw);
+
+            IMenuItem menuSelectStatus = menu.FindItem(Resource.Id.menu_xml_tool_ecu_select_status);
+            menuSelectStatus?.SetVisible(_ecuFuncCall == XmlToolActivity.EcuFunctionCallType.None &&
+                                         ActivityCommon.SelectedManufacturer == ActivityCommon.ManufacturerType.Bmw);
+
             IMenuItem menuSearch = menu.FindItem(Resource.Id.action_search);
             if (menuSearch != null)
             {
@@ -1026,6 +1038,153 @@ namespace BmwDeepObd
             return true;
         }
 
+        /// <summary>
+        /// Selects all values of all STATUS_LESEN jobs (all data identifiers), one data identifier per request.
+        /// Only reading jobs are touched, no write or control job is selected.
+        /// </summary>
+        public static int SelectAllStatusBlocks(XmlToolActivity.EcuInfo ecuInfo, out int resultCount)
+        {
+            resultCount = 0;
+            if (ecuInfo?.JobList == null)
+            {
+                return 0;
+            }
+
+            int jobCount = 0;
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (job.EcuFixedFuncStruct != null || !IsBmwReadStatusJob(job))
+                {
+                    continue;
+                }
+
+                List<ResultInfo> results = job.Results
+                    .Where(result => !result.GroupVisible && !string.IsNullOrEmpty(result.Args) &&
+                                     string.Compare(result.Type, XmlToolActivity.DataTypeBinary, StringComparison.OrdinalIgnoreCase) != 0)
+                    .ToList();
+                if (results.Count == 0)
+                {
+                    continue;
+                }
+
+                foreach (ResultInfo result in results)
+                {
+                    result.Selected = true;
+                }
+
+                job.Selected = true;
+                job.ArgLimit = 1;   // one identifier per request, a rejected identifier must not spoil the others
+                jobCount++;
+                resultCount += results.Count;
+            }
+
+            // values that are read by an ECU function with the same identifier are only read once
+            ApplyFunctionTitles(ecuInfo);
+
+            jobCount = 0;
+            resultCount = 0;
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (job.EcuFixedFuncStruct != null || !IsBmwReadStatusJob(job) || !job.Selected)
+                {
+                    continue;
+                }
+
+                int selectedCount = job.Results.Count(result => result.ItemSelected);
+                if (selectedCount > 0)
+                {
+                    jobCount++;
+                    resultCount += selectedCount;
+                }
+            }
+
+            MakeLogTagsUnique(ecuInfo);
+            return jobCount;
+        }
+
+        /// <summary>
+        /// Counts the selected jobs and values of an ECU
+        /// </summary>
+        public static void CountSelection(XmlToolActivity.EcuInfo ecuInfo, out int jobCount, out int resultCount)
+        {
+            jobCount = 0;
+            resultCount = 0;
+            if (ecuInfo?.JobList == null)
+            {
+                return;
+            }
+
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (!job.Selected)
+                {
+                    continue;
+                }
+
+                int selectedCount = job.Results.Count(result => result.ItemSelected);
+                if (selectedCount > 0)
+                {
+                    jobCount++;
+                    resultCount += selectedCount;
+                }
+            }
+        }
+
+        private void SelectAllStatusBlocksClicked()
+        {
+            if (_ecuInfo.NoUpdate)
+            {
+                Toast.MakeText(this, Resource.String.xml_tool_ecu_msg_save_lock, ToastLength.Long)?.Show();
+                return;
+            }
+
+            int jobCount = SelectAllStatusBlocks(_ecuInfo, out int resultCount);
+            if (jobCount == 0)
+            {
+                Toast.MakeText(this, Resource.String.xml_tool_ecu_select_status_none, ToastLength.Long)?.Show();
+                return;
+            }
+
+            if (_checkBoxShowAllJobs.Visibility == ViewStates.Visible && !_checkBoxShowAllJobs.Checked)
+            {
+                _checkBoxShowAllJobs.Checked = true;
+            }
+
+            UpdateDisplay();
+            string message = string.Format(CultureInfo.InvariantCulture, GetString(Resource.String.xml_tool_ecu_select_status_done), jobCount, resultCount);
+            Toast.MakeText(this, message, ToastLength.Long)?.Show();
+        }
+
+        private void SelectReadOnlyJobsClicked()
+        {
+            if (_ecuInfo.NoUpdate)
+            {
+                Toast.MakeText(this, Resource.String.xml_tool_ecu_msg_save_lock, ToastLength.Long)?.Show();
+                return;
+            }
+
+            List<KeyValuePair<string, int>> skippedFunctions = new List<KeyValuePair<string, int>>();
+            int jobCount = SelectReadOnlyJobs(_ecuInfo, out int resultCount, skippedFunctions);
+            if (jobCount == 0)
+            {
+                Toast.MakeText(this, Resource.String.xml_tool_ecu_select_read_none, ToastLength.Long)?.Show();
+                return;
+            }
+
+            if (_checkBoxShowAllJobs.Visibility == ViewStates.Visible && !_checkBoxShowAllJobs.Checked)
+            {   // the selected jobs are plain jobs, they are only listed if all jobs are shown
+                _checkBoxShowAllJobs.Checked = true;
+            }
+
+            UpdateDisplay();
+            string message = string.Format(CultureInfo.InvariantCulture, GetString(Resource.String.xml_tool_ecu_select_read_done), jobCount, resultCount);
+            if (skippedFunctions.Count > 0)
+            {
+                message += "\n" + string.Format(CultureInfo.InvariantCulture, GetString(Resource.String.xml_tool_ecu_select_read_skipped_functions), skippedFunctions.Count);
+            }
+            Toast.MakeText(this, message, ToastLength.Long)?.Show();
+        }
+
         public override bool OnOptionsItemSelected(IMenuItem item)
         {
             HideKeyboard();
@@ -1045,6 +1204,14 @@ namespace BmwDeepObd
                             Finish();
                         }
                     });
+                    return true;
+
+                case Resource.Id.menu_xml_tool_ecu_select_read:
+                    SelectReadOnlyJobsClicked();
+                    return true;
+
+                case Resource.Id.menu_xml_tool_ecu_select_status:
+                    SelectAllStatusBlocksClicked();
                     return true;
             }
             return base.OnOptionsItemSelected(item);
@@ -1140,6 +1307,30 @@ namespace BmwDeepObd
             return string.Compare(job.Name, XmlToolActivity.JobReadMwBlock, StringComparison.OrdinalIgnoreCase) == 0;
         }
 
+        // result name as used in the page file: results of single data identifier requests are qualified by the identifier
+        public static string GetQualifiedResultName(JobInfo job, ResultInfo result)
+        {
+            if (job != null && result != null && job.ArgLimit == 1 && !string.IsNullOrEmpty(result.Args) &&
+                IsBmwReadStatusJob(job) && result.Name.IndexOf('#') < 0)
+            {
+                return result.Args + "#" + result.Name;
+            }
+            return result.Name;
+        }
+
+        // a status job with more selected data identifiers than this is written to the end of the page
+        public const int BigStatusListLimit = 500;
+
+        /// <summary>
+        /// A status job with a huge list of data identifiers. Most of them are usually rejected by the ECU, but it takes
+        /// a long time to try them all, so the job is read after all other jobs of the page.
+        /// </summary>
+        public static bool IsBigStatusList(JobInfo job)
+        {
+            return job != null && job.EcuFixedFuncStruct == null && IsBmwReadStatusJob(job) &&
+                   job.Results.Count(result => result.ItemSelected && !string.IsNullOrEmpty(result.Args)) > BigStatusListLimit;
+        }
+
         public static bool IsBmwReadStatusJob(JobInfo job)
         {
             if (job == null)
@@ -1182,6 +1373,20 @@ namespace BmwDeepObd
         public static bool IsBmwReadStatusTypeJob(JobInfo job)
         {
             return IsBmwReadStatusJob(job) || IsBmwReadStatusBlockJob(job) || IsBmwReadStatusMwBlockJob(job);
+        }
+
+        // reading jobs without arguments that do not follow the value name pattern (identification, info, serial number ...)
+        private static bool IsOverviewReadJobName(string name)
+        {
+            string jobName = name?.ToUpperInvariant();
+            if (string.IsNullOrEmpty(jobName) || jobName.StartsWith("_", StringComparison.Ordinal) ||
+                jobName.StartsWith("FLASH", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            return jobName.Contains("LESEN") || jobName.StartsWith("IDENT", StringComparison.Ordinal) ||
+                   string.Compare(jobName, "INFO", StringComparison.Ordinal) == 0;
         }
 
         public static bool IsValidJob(JobInfo job, XmlToolActivity.EcuInfo ecuInfo, RuleEvalBmw ruleEvalBmw = null)
@@ -1257,6 +1462,759 @@ namespace BmwDeepObd
                 validResult = true;
             }
             return job.ArgCount == 0 && validResult;
+        }
+
+        /// <summary>
+        /// Selects all jobs that only read values: jobs without arguments, no write or control jobs,
+        /// together with their value results (same rules as the automatic result selection of the dialog).
+        /// Jobs and results that are already selected stay selected.
+        /// </summary>
+        /// <param name="ecuInfo">ECU info</param>
+        /// <param name="resultCount">Number of selected results</param>
+        /// <param name="skippedFunctions">Optional list that receives the skipped ECU functions (name, reason code SkipReason*)</param>
+        /// <param name="overview">Full overview: additionally selects reading jobs without arguments whose names do not match the value pattern (IDENT, INFO, ..._LESEN)</param>
+        /// <returns>Number of jobs that have selected results afterwards</returns>
+        public static int SelectReadOnlyJobs(XmlToolActivity.EcuInfo ecuInfo, out int resultCount, List<KeyValuePair<string, int>> skippedFunctions = null, bool overview = false)
+        {
+            resultCount = 0;
+            if (ecuInfo?.JobList == null || !ecuInfo.JobListValid)
+            {
+                return 0;
+            }
+
+            if (ActivityCommon.SelectedManufacturer != ActivityCommon.ManufacturerType.Bmw)
+            {
+                return 0;
+            }
+
+            int jobCount = 0;
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (job.EcuFixedFuncStruct != null)
+                {
+                    int functionResultCount = SelectReadOnlyFunctionJob(job, ecuInfo, skippedFunctions);
+                    if (functionResultCount > 0)
+                    {
+                        jobCount++;
+                        resultCount += functionResultCount;
+                    }
+                    continue;
+                }
+
+                if (job.ArgCount != 0 || IsBmwReadStatusTypeJob(job))
+                {
+                    continue;
+                }
+
+                if (job.Name.StartsWith("_", StringComparison.Ordinal))
+                {   // internal jobs, not meant for normal use
+                    continue;
+                }
+
+                if (string.Compare(job.Name, "STATUS_ROE_REPORT", StringComparison.Ordinal) == 0)
+                {   // the same text in every ECU, no useful value
+                    continue;
+                }
+
+                if (string.Compare(job.Name, "FLASH_DATEN_LESEN", StringComparison.Ordinal) == 0)
+                {   // reads the flash memory, does not return a value and fails in the tour
+                    continue;
+                }
+
+                bool overviewJob = false;
+                if (!IsValidJob(job, ecuInfo) || !EdiabasThread.IsJobNameReadOnly(job.Name))
+                {
+                    if (!overview || !IsOverviewReadJobName(job.Name) || !EdiabasThread.IsJobNameReadOnly(job.Name))
+                    {
+                        continue;
+                    }
+                    overviewJob = true;
+                }
+
+                List<ResultInfo> results = job.Results
+                    .Where(result => !result.GroupVisible &&
+                                     string.Compare(result.Type, XmlToolActivity.DataTypeBinary, StringComparison.OrdinalIgnoreCase) != 0)
+                    .ToList();
+
+                if (!results.Any(result => result.ItemSelected))
+                {
+                    List<ResultInfo> selectResults = results
+                        .Where(result => result.Name.EndsWith("_WERT", StringComparison.OrdinalIgnoreCase)).ToList();
+                    if (overviewJob)
+                    {   // all values of the job except the job status and the number of result sets
+                        selectResults = results
+                            .Where(result => string.Compare(result.Name, "JOB_STATUS", StringComparison.OrdinalIgnoreCase) != 0 &&
+                                             string.Compare(result.Name, "SAETZE", StringComparison.OrdinalIgnoreCase) != 0).ToList();
+                    }
+                    else if (selectResults.Count == 0)
+                    {
+                        selectResults = results
+                            .Where(result => result.Name.StartsWith("STAT_", StringComparison.OrdinalIgnoreCase) ||
+                                             result.Name.StartsWith("STATUS_", StringComparison.OrdinalIgnoreCase)).ToList();
+                    }
+
+                    foreach (ResultInfo result in selectResults)
+                    {
+                        result.Selected = true;
+                    }
+                }
+
+                int selectedCount = results.Count(result => result.ItemSelected);
+                if (selectedCount > 0)
+                {
+                    job.Selected = true;
+                    jobCount++;
+                    resultCount += selectedCount;
+                }
+            }
+
+            ApplyFunctionTitles(ecuInfo);
+
+            // count again, duplicates of ECU function results are removed
+            jobCount = 0;
+            resultCount = 0;
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (!job.Selected)
+                {
+                    continue;
+                }
+
+                int selectedCount = job.Results.Count(result => result.ItemSelected);
+                if (selectedCount > 0)
+                {
+                    jobCount++;
+                    resultCount += selectedCount;
+                }
+            }
+
+            MakeLogTagsUnique(ecuInfo);
+            return jobCount;
+        }
+
+        /// <summary>
+        /// Uses the clear names of the ECU functions for normal job results that provide the same value
+        /// (same ECU job and same result name). If the function result is selected too, the normal result is a duplicate
+        /// and is removed from the selection.
+        /// </summary>
+        private static void ApplyFunctionTitles(XmlToolActivity.EcuInfo ecuInfo)
+        {
+            Dictionary<string, List<ResultInfo>> functionResults = new Dictionary<string, List<ResultInfo>>();
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (job.EcuFixedFuncStruct == null)
+                {
+                    continue;
+                }
+
+                foreach (ResultInfo result in job.Results)
+                {
+                    if (result.EcuJob == null || result.EcuJobResult == null || string.IsNullOrWhiteSpace(result.DisplayName))
+                    {
+                        continue;
+                    }
+
+                    string jobKey = (result.EcuJob.Name ?? string.Empty).ToUpperInvariant();
+                    string resultKey = (result.EcuJobResult.Name ?? string.Empty).ToUpperInvariant();
+                    List<string> keys = new List<string> { jobKey + "|" + resultKey };
+                    if (result.EcuJob.EcuJobParList != null)
+                    {   // jobs with arguments (data identifier): the same result name could be provided by several identifiers
+                        foreach (EcuFunctionStructs.EcuJobParameter jobParameter in result.EcuJob.EcuJobParList)
+                        {
+                            if (!string.IsNullOrWhiteSpace(jobParameter?.Value))
+                            {
+                                keys.Add(jobKey + "|" + jobParameter.Value.Trim().ToUpperInvariant() + "|" + resultKey);
+                            }
+                        }
+                    }
+
+                    foreach (string key in keys)
+                    {
+                        if (!functionResults.TryGetValue(key, out List<ResultInfo> list))
+                        {
+                            list = new List<ResultInfo>();
+                            functionResults[key] = list;
+                        }
+
+                        list.Add(result);
+                    }
+                }
+            }
+
+            if (functionResults.Count == 0)
+            {
+                return;
+            }
+
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (!job.Selected || job.EcuFixedFuncStruct != null)
+                {
+                    continue;
+                }
+
+                foreach (ResultInfo result in job.Results.Where(result => result.ItemSelected).ToList())
+                {
+                    string key = (job.Name ?? string.Empty).ToUpperInvariant() + "|" +
+                                 (string.IsNullOrEmpty(result.Args) ? string.Empty : result.Args.Trim().ToUpperInvariant() + "|") +
+                                 (result.Name ?? string.Empty).ToUpperInvariant();
+                    if (!functionResults.TryGetValue(key, out List<ResultInfo> list))
+                    {
+                        continue;
+                    }
+
+                    if (list.Any(functionResult => functionResult.ItemSelected))
+                    {   // the same value is read by the ECU function with its clear name
+                        result.Selected = false;
+                        continue;
+                    }
+
+                    ResultInfo titleResult = list[0];
+                    if (string.Compare(result.DisplayText, result.DisplayName, StringComparison.Ordinal) == 0)
+                    {
+                        result.DisplayText = titleResult.DisplayName;
+                    }
+                    result.TitleTag = titleResult.DisplayName;
+                }
+
+                if (!job.Results.Any(result => result.ItemSelected))
+                {
+                    job.Selected = false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Selects the results of an ECU function that only reads values (identification or read state).
+        /// Actuator functions are never selected, and neither are results whose ECU job does not look read-only.
+        /// </summary>
+        /// <returns>Number of selected results</returns>
+        private static int SelectReadOnlyFunctionJob(JobInfo job, XmlToolActivity.EcuInfo ecuInfo, List<KeyValuePair<string, int>> skippedFunctions)
+        {
+            if (job?.EcuFixedFuncStruct == null || !IsValidJob(job, ecuInfo))
+            {   // functions that do not apply to this vehicle are not reported
+                return 0;
+            }
+
+            string functionName = string.IsNullOrWhiteSpace(job.DisplayName) ? job.Name : job.DisplayName;
+
+            EcuFunctionStructs.EcuFixedFuncStruct.NodeClassType nodeClassType = job.EcuFixedFuncStruct.GetNodeClassType();
+            if (nodeClassType != EcuFunctionStructs.EcuFixedFuncStruct.NodeClassType.Identification &&
+                nodeClassType != EcuFunctionStructs.EcuFixedFuncStruct.NodeClassType.ReadState)
+            {
+                skippedFunctions?.Add(new KeyValuePair<string, int>(functionName, SkipReasonNotReadType));
+                return 0;
+            }
+
+            int count = 0;
+            int relevantCount = 0;
+            foreach (ResultInfo result in job.Results)
+            {
+                if (result.GroupVisible || result.EcuJob == null || result.EcuJobResult == null)
+                {
+                    continue;
+                }
+
+                if (result.EcuJobResult.EcuFuncRelevant.ConvertToInt() <= 0)
+                {
+                    continue;
+                }
+
+                relevantCount++;
+                if (!EdiabasThread.IsJobNameReadOnly(result.EcuJob.Name))
+                {
+                    continue;
+                }
+
+                result.Selected = true;
+                count++;
+            }
+
+            if (count > 0)
+            {
+                job.Selected = true;
+            }
+            else
+            {
+                skippedFunctions?.Add(new KeyValuePair<string, int>(functionName,
+                    relevantCount == 0 ? SkipReasonNoRelevantResult : SkipReasonNotReadOnlyJob));
+            }
+
+            return count;
+        }
+
+        // classification of a catalog row
+        public const int CatalogRead = 0;                   // read-only value
+        public const int CatalogResultDuplicate = 1;        // read-only value, the same value is provided by an ECU function
+        public const int CatalogResultBinary = 2;           // binary result of a read-only job
+        public const int CatalogResultOther = 3;            // other result of a read-only job (no value)
+        public const int CatalogJobArgs = 4;                // job needs arguments
+        public const int CatalogJobStatusType = 5;          // status job with block/argument handling
+        public const int CatalogJobInternal = 6;            // internal job (name starts with an underscore)
+        public const int CatalogJobExcluded = 7;            // job that is excluded on purpose
+        public const int CatalogJobNotValid = 8;            // job is not valid for the vehicle
+        public const int CatalogJobWrite = 9;               // job writes or controls (by name)
+        public const int CatalogFunctionRead = 10;          // read-only ECU function
+        public const int CatalogFunctionActuator = 11;      // ECU function that controls an actuator
+        public const int CatalogFunctionOther = 12;         // ECU function of an other type
+        public const int CatalogFunctionNoRelevant = 13;    // ECU function result is not relevant
+        public const int CatalogFunctionJobNotRead = 14;    // the ECU job of the function does not look read-only
+        public const int CatalogFunctionNotValid = 15;      // ECU function is not valid for the vehicle
+
+        public class CatalogRow
+        {
+            public bool IsFunction { get; set; }
+
+            public string JobName { get; set; }
+
+            public string EcuJobName { get; set; }
+
+            public uint ArgCount { get; set; }
+
+            public string ResultName { get; set; }
+
+            public string DisplayText { get; set; }
+
+            public string DataType { get; set; }
+
+            public int Classification { get; set; }
+
+            public bool InConfig { get; set; }
+
+            public string LogTag { get; set; }
+
+            public string JobComment { get; set; }
+
+            public string ResultComment { get; set; }
+        }
+
+        /// <summary>
+        /// Lists all jobs, ECU functions and results of an ECU together with a classification and the information,
+        /// if the value is part of the configuration that is created by the 'read-only' selection.
+        /// The selection of the ECU is not changed.
+        /// </summary>
+        public static List<CatalogRow> CreateCatalogRows(XmlToolActivity.EcuInfo ecuInfo)
+        {
+            List<CatalogRow> rows = new List<CatalogRow>();
+            if (ecuInfo?.JobList == null || !ecuInfo.JobListValid)
+            {
+                return rows;
+            }
+
+            // remember the selection, the catalog must not modify it
+            List<KeyValuePair<JobInfo, bool>> jobStates = new List<KeyValuePair<JobInfo, bool>>();
+            List<Tuple<ResultInfo, bool, string, string, string>> resultStates = new List<Tuple<ResultInfo, bool, string, string, string>>();
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                jobStates.Add(new KeyValuePair<JobInfo, bool>(job, job.Selected));
+                foreach (ResultInfo result in job.Results)
+                {
+                    resultStates.Add(new Tuple<ResultInfo, bool, string, string, string>(result, result.Selected, result.DisplayText, result.LogTag, result.TitleTag));
+                }
+            }
+
+            try
+            {
+                SelectReadOnlyJobs(ecuInfo, out int _);
+
+                HashSet<string> functionKeys = new HashSet<string>();
+                foreach (JobInfo job in ecuInfo.JobList)
+                {
+                    if (job.EcuFixedFuncStruct == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (ResultInfo result in job.Results.Where(result => result.ItemSelected && result.EcuJob != null && result.EcuJobResult != null))
+                    {
+                        functionKeys.Add((result.EcuJob.Name ?? string.Empty).ToUpperInvariant() + "|" + (result.EcuJobResult.Name ?? string.Empty).ToUpperInvariant());
+                    }
+                }
+
+                foreach (JobInfo job in ecuInfo.JobList)
+                {
+                    bool isFunction = job.EcuFixedFuncStruct != null;
+                    string jobComment = JoinCatalogComments(job.Comments);
+                    int rowCount = 0;
+                    foreach (ResultInfo result in job.Results)
+                    {
+                        if (result.GroupVisible)
+                        {
+                            continue;
+                        }
+
+                        CatalogRow row = new CatalogRow
+                        {
+                            IsFunction = isFunction,
+                            JobName = isFunction ? (string.IsNullOrWhiteSpace(job.DisplayName) ? job.Name : job.DisplayName) : job.Name,
+                            EcuJobName = isFunction ? result.EcuJob?.Name : job.Name,
+                            ArgCount = job.ArgCount,
+                            ResultName = isFunction ? result.EcuJobResult?.Name : result.Name,
+                            DisplayText = result.DisplayText,
+                            DataType = result.Type,
+                            InConfig = result.ItemSelected,
+                            LogTag = result.ItemSelected ? result.LogTag : string.Empty,
+                            JobComment = jobComment,
+                            ResultComment = JoinCatalogComments(result.Comments),
+                        };
+
+                        if (isFunction)
+                        {
+                            row.Classification = GetCatalogFunctionClass(job, result, ecuInfo);
+                        }
+                        else
+                        {
+                            row.Classification = GetCatalogJobClass(job, result, ecuInfo, functionKeys);
+                        }
+
+                        rows.Add(row);
+                        rowCount++;
+                    }
+
+                    if (rowCount == 0)
+                    {   // job without result information
+                        rows.Add(new CatalogRow
+                        {
+                            IsFunction = isFunction,
+                            JobName = isFunction ? (string.IsNullOrWhiteSpace(job.DisplayName) ? job.Name : job.DisplayName) : job.Name,
+                            EcuJobName = job.Name,
+                            ArgCount = job.ArgCount,
+                            Classification = isFunction ? GetCatalogFunctionClass(job, null, ecuInfo) : GetCatalogJobClass(job, null, ecuInfo, functionKeys),
+                            JobComment = jobComment,
+                        });
+                    }
+                }
+            }
+            finally
+            {
+                foreach (KeyValuePair<JobInfo, bool> jobState in jobStates)
+                {
+                    jobState.Key.Selected = jobState.Value;
+                }
+
+                foreach (Tuple<ResultInfo, bool, string, string, string> resultState in resultStates)
+                {
+                    resultState.Item1.Selected = resultState.Item2;
+                    resultState.Item1.DisplayText = resultState.Item3;
+                    resultState.Item1.LogTag = resultState.Item4;
+                    resultState.Item1.TitleTag = resultState.Item5;
+                }
+            }
+
+            return rows;
+        }
+
+        private static string JoinCatalogComments(List<string> comments)
+        {
+            if (comments == null || comments.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            return string.Join(" | ", comments.Where(comment => !string.IsNullOrWhiteSpace(comment)).Select(comment => comment.Trim()));
+        }
+
+        private static int GetCatalogJobClass(JobInfo job, ResultInfo result, XmlToolActivity.EcuInfo ecuInfo, HashSet<string> functionKeys)
+        {
+            if (job.Name.StartsWith("_", StringComparison.Ordinal))
+            {
+                return CatalogJobInternal;
+            }
+
+            if (!EdiabasThread.IsJobNameReadOnly(job.Name))
+            {   // jobs that write or control are listed as such, also if they need arguments
+                return CatalogJobWrite;
+            }
+
+            if (IsBmwReadStatusTypeJob(job))
+            {
+                return CatalogJobStatusType;
+            }
+
+            if (job.ArgCount != 0)
+            {
+                return CatalogJobArgs;
+            }
+
+            if (string.Compare(job.Name, "STATUS_ROE_REPORT", StringComparison.Ordinal) == 0 ||
+                string.Compare(job.Name, "FLASH_DATEN_LESEN", StringComparison.Ordinal) == 0)
+            {
+                return CatalogJobExcluded;
+            }
+
+            if (!IsValidJob(job, ecuInfo))
+            {
+                return CatalogJobNotValid;
+            }
+
+            if (result == null)
+            {
+                return CatalogResultOther;
+            }
+
+            if (result.ItemSelected)
+            {
+                return CatalogRead;
+            }
+
+            if (string.Compare(result.Type, XmlToolActivity.DataTypeBinary, StringComparison.OrdinalIgnoreCase) == 0)
+            {
+                return CatalogResultBinary;
+            }
+
+            string key = (job.Name ?? string.Empty).ToUpperInvariant() + "|" + (result.Name ?? string.Empty).ToUpperInvariant();
+            if (functionKeys.Contains(key))
+            {
+                return CatalogResultDuplicate;
+            }
+
+            return CatalogResultOther;
+        }
+
+        private static int GetCatalogFunctionClass(JobInfo job, ResultInfo result, XmlToolActivity.EcuInfo ecuInfo)
+        {
+            EcuFunctionStructs.EcuFixedFuncStruct.NodeClassType nodeClassType = job.EcuFixedFuncStruct.GetNodeClassType();
+            if (nodeClassType == EcuFunctionStructs.EcuFixedFuncStruct.NodeClassType.ControlActuator)
+            {
+                return CatalogFunctionActuator;
+            }
+
+            if (!IsValidJob(job, ecuInfo))
+            {
+                return CatalogFunctionNotValid;
+            }
+
+            if (nodeClassType != EcuFunctionStructs.EcuFixedFuncStruct.NodeClassType.Identification &&
+                nodeClassType != EcuFunctionStructs.EcuFixedFuncStruct.NodeClassType.ReadState)
+            {
+                return CatalogFunctionOther;
+            }
+
+            if (result == null || result.EcuJob == null || result.EcuJobResult == null || result.EcuJobResult.EcuFuncRelevant.ConvertToInt() <= 0)
+            {
+                return CatalogFunctionNoRelevant;
+            }
+
+            if (!EdiabasThread.IsJobNameReadOnly(result.EcuJob.Name))
+            {
+                return CatalogFunctionJobNotRead;
+            }
+
+            return CatalogFunctionRead;
+        }
+
+        public const int SkipReasonNotReadType = 1;         // actuator or other function type
+        public const int SkipReasonNoRelevantResult = 2;    // no result is relevant for the function
+        public const int SkipReasonNotReadOnlyJob = 3;      // the ECU job does not look read-only
+
+        /// <summary>
+        /// Gives the results of selected ECU functions short log tags: the function name if only one result is selected,
+        /// otherwise function name plus result name. Then selected results that still share the same log tag
+        /// get unique tags (job name plus result name), so the columns of the data log can be told apart.
+        /// </summary>
+        private static void MakeLogTagsUnique(XmlToolActivity.EcuInfo ecuInfo)
+        {
+            if (ecuInfo?.JobList == null)
+            {
+                return;
+            }
+
+            HashSet<ResultInfo> functionTagResults = new HashSet<ResultInfo>();
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (!job.Selected || job.EcuFixedFuncStruct != null)
+                {
+                    continue;
+                }
+
+                foreach (ResultInfo result in job.Results)
+                {
+                    if (!result.ItemSelected || string.IsNullOrEmpty(result.LogTag) || string.IsNullOrWhiteSpace(result.TitleTag) ||
+                        string.Compare(result.LogTag, result.Name, StringComparison.Ordinal) != 0)
+                    {
+                        continue;
+                    }
+
+                    string titleTag = CreateTagPart(result.TitleTag);
+                    if (string.IsNullOrEmpty(titleTag))
+                    {
+                        continue;
+                    }
+
+                    result.LogTag = titleTag;
+                    functionTagResults.Add(result);
+                }
+            }
+
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (!job.Selected || job.EcuFixedFuncStruct == null || string.IsNullOrWhiteSpace(job.DisplayName))
+                {
+                    continue;
+                }
+
+                List<ResultInfo> selectedResults = job.Results
+                    .Where(result => result.ItemSelected && !string.IsNullOrEmpty(result.LogTag)).ToList();
+                string prefix = CreateTagPrefix(job);
+                foreach (ResultInfo result in selectedResults)
+                {
+                    if (string.Compare(result.LogTag, result.Name, StringComparison.Ordinal) != 0)
+                    {   // tag was changed by the user or already shortened
+                        continue;
+                    }
+
+                    string resultPart = CreateTagPart(result.DisplayName);
+                    if (resultPart.Length > prefix.Length + 1 &&
+                        resultPart.StartsWith(prefix + "_", StringComparison.OrdinalIgnoreCase))
+                    {   // the result title repeats the function name
+                        resultPart = resultPart.Substring(prefix.Length + 1);
+                    }
+                    if (string.IsNullOrEmpty(resultPart))
+                    {
+                        resultPart = result.Name;
+                    }
+
+                    result.LogTag = selectedResults.Count == 1 ? prefix : prefix + "_" + resultPart;
+                    functionTagResults.Add(result);
+                }
+            }
+
+            List<KeyValuePair<JobInfo, ResultInfo>> items = new List<KeyValuePair<JobInfo, ResultInfo>>();
+            foreach (JobInfo job in ecuInfo.JobList)
+            {
+                if (!job.Selected)
+                {
+                    continue;
+                }
+
+                foreach (ResultInfo result in job.Results)
+                {
+                    if (result.ItemSelected && !string.IsNullOrEmpty(result.LogTag))
+                    {
+                        items.Add(new KeyValuePair<JobInfo, ResultInfo>(job, result));
+                    }
+                }
+            }
+
+            Dictionary<string, int> tagCount = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<JobInfo, ResultInfo> item in items)
+            {
+                tagCount.TryGetValue(item.Value.LogTag, out int count);
+                tagCount[item.Value.LogTag] = count + 1;
+            }
+
+            HashSet<string> usedTags = new HashSet<string>(tagCount.Keys, StringComparer.OrdinalIgnoreCase);
+            HashSet<string> firstFunctionTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<JobInfo, ResultInfo> item in items)
+            {
+                ResultInfo result = item.Value;
+                if (tagCount[result.LogTag] < 2)
+                {
+                    continue;
+                }
+
+                if (functionTagResults.Contains(result))
+                {   // short function tag that is not unique, the first one keeps the tag, the others get an index
+                    if (firstFunctionTags.Add(result.LogTag))
+                    {
+                        continue;
+                    }
+
+                    string functionTag = result.LogTag;
+                    string indexedTag = functionTag;
+                    for (int index = 2; usedTags.Contains(indexedTag); index++)
+                    {
+                        indexedTag = functionTag + "_" + index.ToString(XmlToolActivity.Culture);
+                    }
+
+                    result.LogTag = indexedTag;
+                    usedTags.Add(indexedTag);
+                    continue;
+                }
+
+                if (string.Compare(result.LogTag, result.Name, StringComparison.Ordinal) != 0)
+                {   // tag was changed by the user
+                    continue;
+                }
+
+                string baseTag = CreateTagPrefix(item.Key) + "_" + result.Name;
+                if (string.Compare(GetQualifiedResultName(item.Key, result), result.Name, StringComparison.Ordinal) != 0)
+                {   // single data identifier requests, the identifier makes the name unique
+                    string didPart = CreateTagPart(result.Args);
+                    if (!string.IsNullOrEmpty(didPart))
+                    {
+                        baseTag = didPart + "_" + result.Name;
+                    }
+                }
+                string newTag = baseTag;
+                for (int index = 2; usedTags.Contains(newTag); index++)
+                {
+                    newTag = baseTag + "_" + index.ToString(XmlToolActivity.Culture);
+                }
+
+                result.LogTag = newTag;
+                usedTags.Add(newTag);
+            }
+        }
+
+        private const int MaxLogTagPartLength = 250;
+
+        private static string CreateTagPrefix(JobInfo job)
+        {
+            string name = job.Name;
+            if (job.EcuFixedFuncStruct != null && !string.IsNullOrWhiteSpace(job.DisplayName))
+            {   // the name of an ECU function is only an id
+                name = job.DisplayName;
+            }
+
+            string prefix = CreateTagPart(name);
+            return string.IsNullOrEmpty(prefix) ? job.Name : prefix;
+        }
+
+        /// <summary>
+        /// Converts a text to a log tag part: letters and digits are kept, other characters are replaced by '_'
+        /// </summary>
+        private static string CreateTagPart(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return string.Empty;
+            }
+
+            // remarks in brackets only make the names long, they are kept if nothing else is left
+            string shortName = name;
+            string previous;
+            do
+            {
+                previous = shortName;
+                shortName = Regex.Replace(shortName, @"\([^()]*\)|\[[^\[\]]*\]", " ");
+            }
+            while (shortName != previous);
+
+            if (!string.IsNullOrWhiteSpace(shortName))
+            {
+                name = shortName;
+            }
+
+            StringBuilder sb = new StringBuilder();
+            foreach (char character in name)
+            {
+                if (char.IsLetterOrDigit(character))
+                {
+                    sb.Append(character);
+                }
+                else if (sb.Length > 0 && sb[sb.Length - 1] != '_')
+                {
+                    sb.Append('_');
+                }
+
+                if (sb.Length >= MaxLogTagPartLength)
+                {
+                    break;
+                }
+            }
+
+            return sb.ToString().Trim('_');
         }
 
         public static int ControlActuatorCount(XmlToolActivity.EcuInfo ecuInfo)

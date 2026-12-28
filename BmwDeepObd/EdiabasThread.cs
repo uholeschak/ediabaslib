@@ -1337,6 +1337,44 @@ namespace BmwDeepObd
         /// AutoTourPageTimeoutMs are skipped. Runs in the worker thread, so it works without
         /// any user interaction and independent of the display state.
         /// </summary>
+        // parts of job names that indicate jobs which write or control something, in any case
+        private static readonly string[] UnsafeJobHardWords =
+        {
+            "STEUERN", "SCHREIBEN", "WRITE"
+        };
+
+        // parts of job names that indicate jobs which change something,
+        // but are harmless for status jobs (STATUS_...) and read jobs (...LESEN...)
+        private static readonly string[] UnsafeJobSoftWords =
+        {
+            "LOESCHEN", "RESET", "CODIER", "PROGRAMM", "FLASH", "ERASE", "DELETE",
+            "ABGLEICH", "ANLERNEN", "ADAPTION", "NULLSTELL", "AKTIVIER", "SPEICHERN", "KALIBR", "INIT_", "SET_", "_SET", "START_", "STOP_",
+            "DIAGNOSE_MODE", "DIAGNOSEMODE", "ENERGIESPARMODE", "SLEEP_MODE"
+        };
+
+        // checks only the job name, used by the configuration generator to select the jobs automatically
+        public static bool IsJobNameReadOnly(string name)
+        {
+            string jobName = name?.ToUpperInvariant().TrimStart('_');
+            if (string.IsNullOrEmpty(jobName))
+            {
+                return true;
+            }
+
+            if (UnsafeJobHardWords.Any(word => jobName.Contains(word)))
+            {
+                return false;
+            }
+
+            bool readJob = jobName.StartsWith("STATUS_") || jobName.StartsWith("STAT_") || jobName.Contains("LESEN");
+            if (!readJob && UnsafeJobSoftWords.Any(word => jobName.Contains(word)))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         // the time for the current page is used up: the cycle is stopped between two jobs,
         // the values read so far are still logged
         private bool AutoTourCycleExpired(JobReader.PageInfo pageInfo)
@@ -3277,6 +3315,15 @@ namespace BmwDeepObd
                         if (string.IsNullOrEmpty(jobInfo.Id))
                         {
                             MergeResultDictionarys(ref resultDict, resultDictLocal, jobInfo.Name + "#");
+                            if (statRead && jobInfo.ArgLimit == 1)
+                            {
+                                // single data identifier request: additionally provide the results qualified by the identifier
+                                string[] edArgParts = edArg.Split(';');
+                                if (edArgParts.Length == 2 && !string.IsNullOrWhiteSpace(edArgParts[1]))
+                                {
+                                    MergeResultDictionarys(ref resultDict, resultDictLocal, jobInfo.Name + "#" + edArgParts[1].Trim() + "#");
+                                }
+                            }
                         }
                         else
                         {
