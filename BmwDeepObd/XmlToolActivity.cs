@@ -10183,7 +10183,7 @@ namespace BmwDeepObd
                     string configDirName = Path.GetFileName(xmlFileDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
                     if (!string.IsNullOrWhiteSpace(configDirName))
                     {
-                        logPathNew = "Log/" + configDirName;
+                        logPathNew = Path.Combine("Log", configDirName);
                     }
                 }
                 catch (Exception)
