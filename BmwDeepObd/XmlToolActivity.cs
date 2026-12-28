@@ -10121,10 +10121,29 @@ namespace BmwDeepObd
                     }
                 }
 
+                // data logs of every configuration go to an own sub directory, so logs of different configurations do not mix
+                string logPathNew = "Log";
+                try
+                {
+                    string configDirName = Path.GetFileName(xmlFileDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                    if (!string.IsNullOrWhiteSpace(configDirName))
+                    {
+                        logPathNew = "Log/" + configDirName;
+                    }
+                }
+                catch (Exception)
+                {
+                    // ignored
+                }
+
                 XAttribute logPathAttr = globalNode.Attribute("log_path");
                 if (logPathAttr == null)
                 {
-                    globalNode.Add(new XAttribute("log_path", "Log"));
+                    globalNode.Add(new XAttribute("log_path", logPathNew));
+                }
+                else if (string.Compare(logPathAttr.Value?.Trim(), "Log", StringComparison.OrdinalIgnoreCase) == 0)
+                {   // the former default
+                    logPathAttr.Value = logPathNew;
                 }
 
                 string manufacturerName = string.Empty;
