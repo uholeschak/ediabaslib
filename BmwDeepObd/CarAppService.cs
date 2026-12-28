@@ -1769,9 +1769,11 @@ namespace BmwDeepObd
 
                             int lineIndex = 0;
                             List<DataInfoEntry> dataList = new List<DataInfoEntry>();
+                            string lang = LocaleUtils.GetCurrentLanguageStatic();
+                            string langIso = LocaleUtils.GetCurrentLanguageStatic(true);
                             foreach (JobReader.DisplayInfo displayInfo in pageInfoActive.DisplayList)
                             {
-                                string rowTitle = ActivityMain.GetPageString(pageInfoActive, displayInfo.Name);
+                                string rowTitle = ActivityMain.GetPageString(pageInfoActive, displayInfo.Name, lang, langIso);
                                 string result = string.Empty;
 
                                 if (resultDict != null)

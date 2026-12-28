@@ -217,6 +217,7 @@ namespace BmwDeepObd
         private bool _readConfigPendingForce;
         private Action _readConfigPendingAction;
         private long _maxDispUpdateTime;
+        private int _updateDisplayPending;
         private ActivityCommon _activityCommon;
         public bool _autoHideStarted;
         public long _autoHideStartTime;
@@ -3577,7 +3578,17 @@ namespace BmwDeepObd
 
         private void DataUpdated(object sender, EventArgs e)
         {
-            RunOnUiThread(() => { UpdateDisplay(); });
+            // if the display update is slower than the data updates, the requests must not pile up in the UI queue
+            if (Interlocked.Exchange(ref _updateDisplayPending, 1) != 0)
+            {
+                return;
+            }
+
+            RunOnUiThread(() =>
+            {
+                Interlocked.Exchange(ref _updateDisplayPending, 0);
+                UpdateDisplay();
+            });
         }
 
         private void PageChanged(object sender, EventArgs e)
@@ -4560,6 +4571,8 @@ namespace BmwDeepObd
                     }
                     else
                     {   // no error page
+                        string lang = LocaleUtils.GetCurrentLanguageStatic();
+                        string langIso = LocaleUtils.GetCurrentLanguageStatic(true);
                         foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
                         {
                             string result = EdiabasUtils.FormatResult(ActivityCommon.EdiabasThread?.Ediabas, pageInfo, displayInfo, resultDict, out Android.Graphics.Color? textColor, out double? dataValue);
@@ -4635,12 +4648,12 @@ namespace BmwDeepObd
                                                 resourceId = Resource.Layout.result_customgauge_dot;
                                                 break;
                                         }
-                                        tempResultGrid.Add(new GridResultItem(resourceId, GetPageString(pageInfo, displayInfo.Name), result, displayInfo.MinValue, displayInfo.MaxValue, value, gaugeSize, textColor));
+                                        tempResultGrid.Add(new GridResultItem(resourceId, GetPageString(pageInfo, displayInfo.Name, lang, langIso), result, displayInfo.MinValue, displayInfo.MaxValue, value, gaugeSize, textColor));
                                     }
                                 }
                                 else
                                 {
-                                    tempResultList.Add(new TableResultItem(GetPageString(pageInfo, displayInfo.Name), result, null, false, false, textColor));
+                                    tempResultList.Add(new TableResultItem(GetPageString(pageInfo, displayInfo.Name, lang, langIso), result, null, false, false, textColor));
                                 }
                             }
                         }
@@ -5266,6 +5279,12 @@ namespace BmwDeepObd
         {
             string lang = LocaleUtils.GetCurrentLanguageStatic();
             string langIso = LocaleUtils.GetCurrentLanguageStatic(true);
+            return GetPageString(pageInfo, name, lang, langIso);
+        }
+
+        // the language query is slow (IPC call), for loops the language should be determined only once
+        public static string GetPageString(JobReader.PageInfo pageInfo, string name, string lang, string langIso)
+        {
             JobReader.StringInfo stringInfoDefault = null;
             JobReader.StringInfo stringInfoSel = null;
             foreach (JobReader.StringInfo stringInfo in pageInfo.StringList)

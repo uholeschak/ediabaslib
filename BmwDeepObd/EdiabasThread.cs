@@ -3519,6 +3519,7 @@ namespace BmwDeepObd
             List<EcuFunctionResult> ecuFunctionResultList = null;
             if (jobOk)
             {
+                string language = null;
                 ecuFunctionResultList = new List<EcuFunctionResult>();
                 if (ecuJob.EcuJobResultList != null)
                 {
@@ -3553,7 +3554,11 @@ namespace BmwDeepObd
                                             // ReSharper disable once ConvertIfStatementToConditionalTernaryExpression
                                             if (ecuResultStateValue != null)
                                             {
-                                                resultString = ecuResultStateValue.Title?.GetTitle(LocaleUtils.GetCurrentLanguageStatic());
+                                                if (language == null)
+                                                {
+                                                    language = LocaleUtils.GetCurrentLanguageStatic();
+                                                }
+                                                resultString = ecuResultStateValue.Title?.GetTitle(language);
                                             }
                                         }
 
