@@ -240,6 +240,7 @@ namespace BmwDeepObd
         private long _autoTourPageStart;
         private bool _autoTourCycleIncomplete;
         private int _autoTourJobErrorStreak;
+        private int _autoTourRequestFailStreak;
         private int _autoTourConnectFailCount;
         private bool _autoTourConnectionLostPending;
         private readonly Dictionary<JobReader.PageInfo, Dictionary<JobReader.JobInfo, int>> _autoTourJobFailCount = new Dictionary<JobReader.PageInfo, Dictionary<JobReader.JobInfo, int>>();
@@ -3122,16 +3123,50 @@ namespace BmwDeepObd
                 }
                 edArgIndex++;
 
-                try
+                bool requestFailed = false;
+                for (int requestTry = 0; ; requestTry++)
                 {
-                    Ediabas.ArgString = edArg;
-                    Ediabas.ArgBinaryStd = null;
-                    Ediabas.ResultsRequests = jobInfo.Results;
-                    Ediabas.ExecuteJob(jobInfo.Name);
+                    try
+                    {
+                        Ediabas.ArgString = edArg;
+                        Ediabas.ArgBinaryStd = null;
+                        Ediabas.ResultsRequests = jobInfo.Results;
+                        Ediabas.ExecuteJob(jobInfo.Name);
+                        _autoTourRequestFailStreak = 0;
+                        break;
+                    }
+                    catch (Exception ex) when (edArgList.Count > 1 && ActivityCommon.AutoTourActive && !AbortEdiabasJob() &&
+                                               string.IsNullOrWhiteSpace(jobInfo.FixedFuncStructId) &&
+                                               !(ex is EdiabasNet.EdiabasNetException ediabasEx && ediabasEx.ErrorCode == EdiabasNet.ErrorCodes.EDIABAS_IFH_0018))
+                    {
+                        // a job with many data identifiers is read in many requests: repeat only the failed request,
+                        // repeating the whole job would read all identifiers again from the start
+                        if (requestTry < AutoTourJobRetries)
+                        {
+                            AutoTourResyncInterface();
+                            continue;
+                        }
+
+                        _autoTourRequestFailStreak++;
+                        if (_autoTourRequestFailStreak >= AutoTourErrorStreakLimit)
+                        {   // the connection is probably lost, the job level handler decides
+                            _autoTourRequestFailStreak = 0;
+                            throw;
+                        }
+
+                        // this request stays empty, continue with the next one
+                        requestFailed = true;
+                        break;
+                    }
+                    finally
+                    {
+                        ProcessLogQueue();
+                    }
                 }
-                finally
+
+                if (requestFailed)
                 {
-                    ProcessLogQueue();
+                    continue;
                 }
 
                 if (!string.IsNullOrWhiteSpace(jobInfo.RawTelegrams))
