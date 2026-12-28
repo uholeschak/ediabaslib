@@ -213,6 +213,9 @@ namespace BmwDeepObd
         private bool _ignoreTabsChange;
         private bool _tabsCreated;
         private bool _compileCodePending;
+        private bool _readConfigPending;
+        private bool _readConfigPendingForce;
+        private Action _readConfigPendingAction;
         private long _maxDispUpdateTime;
         private ActivityCommon _activityCommon;
         public bool _autoHideStarted;
@@ -248,6 +251,7 @@ namespace BmwDeepObd
         private Thread _errorEvalThread;
         private CustomProgressDialog _downloadProgress;
         private CustomProgressDialog _compileProgress;
+        private CustomProgressDialog _readConfigProgress;
         private bool _extractZipCanceled;
         private bool _disableConfigSelect;
         private string _assetEcuFileNames;
@@ -490,7 +494,7 @@ namespace BmwDeepObd
 
         private void CreateActionBarTabs()
         {
-            if (!_activityActive)
+            if (!_activityActive || _readConfigProgress != null)
             {
                 _createTabsPending = true;
                 return;
@@ -1103,18 +1107,19 @@ namespace BmwDeepObd
                         _instanceData.ConfigFileName = data.Extras.GetString(FilePickerActivity.ExtraFileName);
                         RecentConfigUtils.RecentConfigListAdd(_instanceData.ConfigFileName);
                         StoreSettings();
-                        ReadConfigFile();
-                        UpdateOptionsMenu();
-
-                        if (!string.IsNullOrEmpty(_instanceData.ConfigFileName) && _activityCommon.SelectedInterface != ActivityCommon.InterfaceType.Simulation)
+                        ReadConfigFile(true, () =>
                         {
-                            if (!_instanceData.ConfigMatchVehicleShown)
+                            if (!string.IsNullOrEmpty(_instanceData.ConfigFileName) && _activityCommon.SelectedInterface != ActivityCommon.InterfaceType.Simulation)
                             {
-                                _instanceData.ConfigMatchVehicleShown = true;
-                                string balloonMessage = GetString(Resource.String.config_match_vehicle);
-                                ShowBallonMessage(balloonMessage, 20000);
+                                if (!_instanceData.ConfigMatchVehicleShown)
+                                {
+                                    _instanceData.ConfigMatchVehicleShown = true;
+                                    string balloonMessage = GetString(Resource.String.config_match_vehicle);
+                                    ShowBallonMessage(balloonMessage, 20000);
+                                }
                             }
-                        }
+                        });
+                        UpdateOptionsMenu();
                     }
                     break;
 
@@ -2002,7 +2007,7 @@ namespace BmwDeepObd
                 return false;
             }
 
-            if (_compileProgress != null)
+            if (_compileProgress != null || _readConfigProgress != null)
             {
                 return false;
             }
@@ -2967,7 +2972,7 @@ namespace BmwDeepObd
             if (!ActivityCommon.CommActive)
             {
                 ActivityCommon.LockType lockType = ActivityCommon.LockType.None;
-                if (_downloadProgress != null || _compileProgress != null)
+                if (_downloadProgress != null || _compileProgress != null || _readConfigProgress != null)
                 {
                     lockType = ActivityCommon.LockType.ScreenDim;
                 }
@@ -4232,6 +4237,11 @@ namespace BmwDeepObd
                     buttonEnabled = false;
                 }
 
+                if (_readConfigProgress != null)
+                {
+                    buttonEnabled = false;
+                }
+
                 _connectButtonInfo.Enabled = buttonEnabled;
                 _connectButtonInfo.Checked = false;
             }
@@ -5334,12 +5344,21 @@ namespace BmwDeepObd
             return false;
         }
 
-        private void ReadConfigFile(bool forceReload = true)
+        private void ReadConfigFile(bool forceReload = true, Action finishAction = null)
         {
+            if (_readConfigProgress != null)
+            {   // handled after the active read has finished
+                _readConfigPending = true;
+                _readConfigPendingForce |= forceReload;
+                _readConfigPendingAction += finishAction;
+                return;
+            }
+
             if (IsCommActive())
             {
                 UpdateJobReaderSettings();
                 PostCreateActionBarTabs();
+                finishAction?.Invoke();
                 return;
             }
 
@@ -5353,39 +5372,110 @@ namespace BmwDeepObd
                 UpdateDirectories();
                 PostUpdateDisplay();
                 PostCreateActionBarTabs();
+                finishAction?.Invoke();
                 return;
             }
 
             // a pending tour belongs to the old configuration
             StopAutoTour(false);
 
-            bool failed = false;
-            JobReader jobReader = ActivityCommon.JobReader;
-            string lastFileName = jobReader.XmlFileName ?? string.Empty;
+            string lastFileName = ActivityCommon.JobReader.XmlFileName ?? string.Empty;
+            string fileName = _instanceData.ConfigFileName;
+            JobReader jobReader = new JobReader(true);
 
-            jobReader = new JobReader(true);
+            if (_instanceData.LastAppState == ActivityCommon.LastAppState.Compile || string.IsNullOrEmpty(fileName))
+            {
+                ReadConfigFileFinish(jobReader, lastFileName, false, null, finishAction);
+                return;
+            }
+
+            // reading a large configuration takes too long for the UI thread
+            _readConfigProgress = new CustomProgressDialog(this);
+            _readConfigProgress.SetMessage(GetString(Resource.String.read_config_file));
+            _readConfigProgress.Indeterminate = true;
+            _readConfigProgress.ButtonAbort.Visibility = ViewStates.Gone;
+            _readConfigProgress.Show();
+            UpdateLockState();
+            PostUpdateDisplay();
+
+            Thread readThread = new Thread(() =>
+            {
+                bool readOk = false;
+                string errorMessage = null;
+                try
+                {
+                    readOk = jobReader.ReadXml(fileName, out errorMessage);
+                }
+                catch (Exception ex)
+                {
+                    errorMessage = EdiabasNet.GetExceptionText(ex, false, false);
+                }
+
+                RunOnUiThread(() =>
+                {
+                    if (_activityCommon == null)
+                    {
+                        return;
+                    }
+
+                    _readConfigProgress?.Dismiss();
+                    _readConfigProgress = null;
+                    UpdateLockState();
+
+                    bool pendingRead = _readConfigPending;
+                    bool pendingForce = _readConfigPendingForce;
+                    Action resultAction = finishAction + _readConfigPendingAction;
+                    _readConfigPending = false;
+                    _readConfigPendingForce = false;
+                    _readConfigPendingAction = null;
+
+                    bool fileChanged = string.Compare(_instanceData.ConfigFileName ?? string.Empty, fileName, StringComparison.OrdinalIgnoreCase) != 0;
+                    if (pendingRead && (pendingForce || fileChanged))
+                    {   // the active read result is discarded and the configuration is read again
+                        ReadConfigFile(true, resultAction);
+                        return;
+                    }
+
+                    if (fileChanged)
+                    {   // the configuration has been changed or cleared in the meantime
+                        PostUpdateDisplay();
+                        if (_compileCodePending)
+                        {
+                            PostCompileCode();
+                        }
+                        else if (_createTabsPending)
+                        {
+                            PostCreateActionBarTabs();
+                        }
+                        return;
+                    }
+
+                    ReadConfigFileFinish(jobReader, lastFileName, !readOk, errorMessage, resultAction);
+                });
+            });
+            readThread.Start();
+        }
+
+        private void ReadConfigFileFinish(JobReader jobReader, string lastFileName, bool failed, string errorMessage, Action finishAction)
+        {
             try
             {
-                if (_instanceData.LastAppState != ActivityCommon.LastAppState.Compile && !string.IsNullOrEmpty(_instanceData.ConfigFileName))
+                if (failed)
                 {
-                    if (!jobReader.ReadXml(_instanceData.ConfigFileName, out string errorMessage))
-                    {
-                        RecentConfigUtils.RecentConfigListRemove(_instanceData.ConfigFileName);
-                        _instanceData.ConfigFileName = string.Empty;
+                    RecentConfigUtils.RecentConfigListRemove(_instanceData.ConfigFileName);
+                    _instanceData.ConfigFileName = string.Empty;
 
-                        failed = true;
-                        string message = GetString(Resource.String.job_reader_read_xml_failed) + "\r\n";
-                        if (!string.IsNullOrEmpty(errorMessage))
-                        {
-                            message += errorMessage;
-                        }
-                        else
-                        {
-                            message += GetString(Resource.String.job_reader_file_name_invalid);
-                        }
-                        _activityCommon.ShowAlert(message, Resource.String.alert_title_error);
-                        _tabsCreated = false;
+                    string message = GetString(Resource.String.job_reader_read_xml_failed) + "\r\n";
+                    if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        message += errorMessage;
                     }
+                    else
+                    {
+                        message += GetString(Resource.String.job_reader_file_name_invalid);
+                    }
+                    _activityCommon.ShowAlert(message, Resource.String.alert_title_error);
+                    _tabsCreated = false;
                 }
 
                 string newFileName = jobReader.XmlFileName ?? string.Empty;
@@ -5413,6 +5503,8 @@ namespace BmwDeepObd
             }
 
             PostCompileCode();
+            UpdateOptionsMenu();
+            finishAction?.Invoke();
         }
 
         /// <summary>
@@ -5550,7 +5642,7 @@ namespace BmwDeepObd
 
         private void CompileCode()
         {
-            if (!_activityActive || _compileProgress != null)
+            if (!_activityActive || _compileProgress != null || _readConfigProgress != null)
             {
 #if DEBUG
                 Log.Info(Tag, string.Format("CompileCode rejected: {0}", this));
