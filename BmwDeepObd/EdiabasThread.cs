@@ -1211,7 +1211,9 @@ namespace BmwDeepObd
                             logDataPresent = true;
                         }
                         sbLog.Append(DataLogSeparator);
-                        sbLog.Append(result.Replace(DataLogSeparator, ' '));
+                        // line breaks would split the row of the log
+                        sbLog.Append(result.Replace(DataLogSeparator, ' ')
+                            .Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", " | "));
                     }
                 }
             }
