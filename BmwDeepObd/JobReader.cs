@@ -352,6 +352,7 @@ namespace BmwDeepObd
         private bool _appendLog;
         private bool _manualEdit;
         private bool _logTagsPresent;
+        private bool _codeCompiled;
         private bool _compatIdsUsed;
         private bool _compatIdWarningShown;
         private string _sgbdFunctional = string.Empty;
@@ -382,6 +383,13 @@ namespace BmwDeepObd
         public bool ManualEdit => _manualEdit;
 
         public bool LogTagsPresent => _logTagsPresent;
+
+        // the code of the pages has been compiled
+        public bool CodeCompiled
+        {
+            get => _codeCompiled;
+            set => _codeCompiled = value;
+        }
 
         public bool CompatIdsUsed => _compatIdsUsed;
 
@@ -461,6 +469,7 @@ namespace BmwDeepObd
             _simulationPath = string.Empty;
             _logPath = string.Empty;
             _logTagsPresent = false;
+            _codeCompiled = false;
             _compatIdsUsed = false;
             _compatIdWarningShown = false;
             _sgbdFunctional = string.Empty;

@@ -3210,7 +3210,8 @@ namespace BmwDeepObd
             RecentConfigUtils.RecentConfigListCleanup();
             UpdateDirectories();
             _activityCommon.RequestUsbPermission(null);
-            ReadConfigFile();
+            // called on every activity start, an unchanged configuration is not read again
+            ReadConfigFile(false);
 
             if (_startAlertDialog == null && !_instanceData.VersionInfoShown && _activityCommon.VersionCode != _instanceData.LastVersionCode)
             {
@@ -5333,11 +5334,24 @@ namespace BmwDeepObd
             return false;
         }
 
-        private void ReadConfigFile()
+        private void ReadConfigFile(bool forceReload = true)
         {
             if (IsCommActive())
             {
                 UpdateJobReaderSettings();
+                PostCreateActionBarTabs();
+                return;
+            }
+
+            if (!forceReload && IsConfigFileLoaded())
+            {   // reading and compiling a large configuration takes a long time, the user could reload it with the menu
+                UpdateJobReaderSettings();
+                _translationList = null;
+                _translatedList = null;
+
+                ReadTranslation();
+                UpdateDirectories();
+                PostUpdateDisplay();
                 PostCreateActionBarTabs();
                 return;
             }
@@ -5399,6 +5413,38 @@ namespace BmwDeepObd
             }
 
             PostCompileCode();
+        }
+
+        /// <summary>
+        /// The selected configuration file is loaded and compiled, and the compile step has no other tasks.
+        /// </summary>
+        private bool IsConfigFileLoaded()
+        {
+            JobReader jobReader = ActivityCommon.JobReader;
+            if (jobReader == null || !jobReader.CodeCompiled || jobReader.PageList.Count == 0)
+            {
+                return false;
+            }
+
+            if (_lastCompileCrash || _instanceData.LastAppState == ActivityCommon.LastAppState.Compile)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(_instanceData.ConfigFileName) ||
+                string.Compare(jobReader.XmlFileName ?? string.Empty, _instanceData.ConfigFileName, StringComparison.OrdinalIgnoreCase) != 0)
+            {
+                return false;
+            }
+
+            // these tasks are executed by the compile step
+            if (_instanceData.CheckCpuUsage || _instanceData.ExtractSampleFiles || _instanceData.ExtractCaCertFiles ||
+                _instanceData.VerifyEcuFiles || _instanceData.VerifyEcuMd5)
+            {
+                return false;
+            }
+
+            return true;
         }
 
         private bool ReadTranslation()
@@ -5876,6 +5922,7 @@ namespace BmwDeepObd
                             return;
                         }
 
+                        jobReader.CodeCompiled = true;
                         StoreLastAppState(ActivityCommon.LastAppState.Compiled);
                         PostCreateActionBarTabs();
 
