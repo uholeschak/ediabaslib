@@ -755,6 +755,8 @@ namespace BmwDeepObd
         }
         // set by the UI when the error messages have been copied during the current tour
         public static volatile bool AutoTourErrorsCopied;
+        // page that was selected before the tour, it is selected again at the end of the tour
+        public static volatile JobReader.PageInfo AutoTourReturnPage;
 
         // incremented for every started tour, so the worker thread detects a restart
         private static int _autoTourSession;

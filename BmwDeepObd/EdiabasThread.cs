@@ -1609,7 +1609,8 @@ namespace BmwDeepObd
             {
                 if (_autoTourPage != null)
                 {
-                    // the page has been selected by another source (e.g. Android Auto or broadcast)
+                    // the page has been selected by another source (e.g. Android Auto or broadcast), this page stays selected
+                    ActivityCommon.AutoTourReturnPage = null;
                     ActivityCommon.AutoTourActive = false;
                     AutoTourResetPageState();
                     return;
@@ -1634,7 +1635,10 @@ namespace BmwDeepObd
                             AutoTourSetPageProgress(startPageList, startPage);
                             lock (DataLock)
                             {
-                                JobPageInfo = startPage;
+                                if (ActivityCommon.AutoTourActive)
+                                {   // the UI stops the tour inside the lock, then it may select the page again
+                                    JobPageInfo = startPage;
+                                }
                             }
                             return;
                         }
@@ -1760,7 +1764,7 @@ namespace BmwDeepObd
                 AutoTourFinished = roundLimit > 0 && AutoTourRounds >= roundLimit;
                 if (AutoTourFinished)
                 {
-                    // requested number of rounds done, stay on the current page
+                    // requested number of rounds done, the UI selects the page from before the tour again
                     ActivityCommon.AutoTourActive = false;
                     _autoTourPage = null;
                 }
@@ -1782,7 +1786,10 @@ namespace BmwDeepObd
                 AutoTourSetPageProgress(pageList, nextPage);
                 lock (DataLock)
                 {
-                    JobPageInfo = nextPage;
+                    if (ActivityCommon.AutoTourActive)
+                    {   // the UI stops the tour inside the lock, then it may select the page again
+                        JobPageInfo = nextPage;
+                    }
                 }
             }
         }
