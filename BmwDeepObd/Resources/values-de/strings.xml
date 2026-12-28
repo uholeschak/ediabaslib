@@ -767,6 +767,7 @@
   <string name="xml_tool_export_catalog_confirm">Jobliste von {0} ECUs lesen und einen Katalog aller Jobs, ECU-Funktionen und Ergebnisse als CSV-Datei speichern?\n\nDatei: {1}\n\nDer Katalog listet alles auf, was verfügbar ist, auch Jobs, die nicht rein lesend sind. Es ist nur eine Liste, im Fahrzeug wird nichts ausgeführt und die aktuelle Auswahl bleibt unverändert. Das kann einige Minuten dauern.</string>
   <string name="xml_tool_export_catalog_done">Katalog gespeichert: {0} ECUs, {1} Jobs und Funktionen, {2} Zeilen.\n\nDatei: {3}</string>
   <string name="xml_tool_export_catalog_failed">Der Katalog konnte nicht gespeichert werden.</string>
+  <string name="xml_tool_export_catalog_write">Katalog speichern</string>
   <string name="xml_tool_catalog_type_job">Job</string>
   <string name="xml_tool_catalog_type_function">ECU-Funktion</string>
   <string name="xml_tool_catalog_col_ecu">ECU</string>
@@ -794,7 +795,7 @@
   <string name="xml_tool_catalog_class_internal">Interner Job</string>
   <string name="xml_tool_catalog_class_excluded">Bewusst ausgeschlossen</string>
   <string name="xml_tool_catalog_class_not_valid">Jobname passt nicht zum Wertemuster (STAT_, STATUS_, _WERT), nicht automatisch gewählt</string>
-  <string name="xml_tool_catalog_class_write">Schreibt oder steuert (nach Jobname)</string>
+  <string name="xml_tool_catalog_class_not_read">Jobname nicht als lesend erkannt, nicht gewählt</string>
   <string name="xml_tool_catalog_class_function_read">ECU-Funktion, lesend</string>
   <string name="xml_tool_catalog_class_function_actuator">ECU-Funktion, steuert ein Stellglied</string>
   <string name="xml_tool_catalog_class_function_other">ECU-Funktion anderer Art</string>

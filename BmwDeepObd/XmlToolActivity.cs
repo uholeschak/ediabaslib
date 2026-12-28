@@ -680,7 +680,7 @@ namespace BmwDeepObd
         private List<KeyValuePair<string, int>> _selectReadSkippedFunctions;
         private bool _selectReadCatalog;
         private bool _selectReadOverview;
-        private List<KeyValuePair<EcuInfo, List<XmlToolEcuActivity.CatalogRow>>> _selectReadCatalogData;
+        private List<EcuInfo> _selectReadCatalogEcus;
 
         private static int EcuListCount
         {
@@ -5684,8 +5684,8 @@ namespace BmwDeepObd
                     resId = Resource.String.xml_tool_catalog_class_not_valid;
                     break;
 
-                case XmlToolEcuActivity.CatalogJobWrite:
-                    resId = Resource.String.xml_tool_catalog_class_write;
+                case XmlToolEcuActivity.CatalogJobNotRead:
+                    resId = Resource.String.xml_tool_catalog_class_not_read;
                     break;
 
                 case XmlToolEcuActivity.CatalogFunctionRead:
@@ -5807,9 +5807,6 @@ namespace BmwDeepObd
         }
 
         /// <summary>
-        /// Asks for confirmation and selects all read-only jobs of all detected ECUs
-        /// </summary>
-        /// <summary>
         /// Asks for confirmation and selects all read-only jobs and all status blocks (one data identifier per request) of all detected ECUs
         /// </summary>
         private void SelectOverviewAllEcus()
@@ -5846,6 +5843,9 @@ namespace BmwDeepObd
                 .Show();
         }
 
+        /// <summary>
+        /// Asks for confirmation and selects all read-only jobs of all detected ECUs
+        /// </summary>
         private void SelectReadAllEcus()
         {
             if (IsJobRunning() || _selectReadQueue != null)
@@ -5889,7 +5889,7 @@ namespace BmwDeepObd
             }
 
             _selectReadCatalog = catalogMode;
-            _selectReadCatalogData = catalogMode ? new List<KeyValuePair<EcuInfo, List<XmlToolEcuActivity.CatalogRow>>>() : null;
+            _selectReadCatalogEcus = catalogMode ? new List<EcuInfo>() : null;
 
             _ediabasJobAbort = false;
             _selectReadQueue = new Queue<EcuInfo>(batchList);
@@ -5951,12 +5951,8 @@ namespace BmwDeepObd
                 }
                 else if (_selectReadCatalog)
                 {
-                    // only list the jobs, the selection stays unchanged
-                    List<XmlToolEcuActivity.CatalogRow> catalogRows = XmlToolEcuActivity.CreateCatalogRows(ecuInfo);
-                    _selectReadCatalogData?.Add(new KeyValuePair<EcuInfo, List<XmlToolEcuActivity.CatalogRow>>(ecuInfo, catalogRows));
-                    _selectReadEcus++;
-                    _selectReadJobs += catalogRows.Select(row => row.JobName + "|" + row.EcuJobName).Distinct().Count();
-                    _selectReadResults += catalogRows.Count;
+                    // only list the jobs, the selection stays unchanged. The rows are created in the background at the end.
+                    _selectReadCatalogEcus?.Add(ecuInfo);
                 }
                 else if (_selectReadOverview)
                 {
@@ -6009,11 +6005,11 @@ namespace BmwDeepObd
             int resultCount = _selectReadResults;
             int remaining = _selectReadQueue?.Count ?? 0;
             bool catalogMode = _selectReadCatalog;
-            List<KeyValuePair<EcuInfo, List<XmlToolEcuActivity.CatalogRow>>> catalogData = _selectReadCatalogData;
+            List<EcuInfo> catalogEcus = _selectReadCatalogEcus;
 
             _selectReadCatalog = false;
             _selectReadOverview = false;
-            _selectReadCatalogData = null;
+            _selectReadCatalogEcus = null;
             _selectReadQueue = null;
             _selectReadFailed = null;
             _selectReadSkipped = null;
@@ -6031,31 +6027,14 @@ namespace BmwDeepObd
             UpdateOptionsMenu();
             UpdateDisplay();
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sbPrefix = new StringBuilder();
             if (aborted)
             {
-                sb.Append(GetString(Resource.String.xml_tool_select_read_all_aborted));
-                sb.Append("\n");
+                sbPrefix.Append(GetString(Resource.String.xml_tool_select_read_all_aborted));
+                sbPrefix.Append("\n");
             }
 
-            if (catalogMode)
-            {
-                string catalogFile = CatalogFileName();
-                int catalogRows = 0;
-                if (catalogData != null && catalogData.Count > 0 && catalogFile != null &&
-                    WriteCatalogFile(catalogFile, catalogData, out catalogRows))
-                {
-                    sb.Append(string.Format(Culture, GetString(Resource.String.xml_tool_export_catalog_done), ecuCount, jobCount, catalogRows, catalogFile));
-                }
-                else
-                {
-                    sb.Append(GetString(Resource.String.xml_tool_export_catalog_failed));
-                }
-            }
-            else
-            {
-                sb.Append(string.Format(Culture, GetString(Resource.String.xml_tool_select_read_all_done), ecuCount, jobCount, resultCount));
-            }
+            StringBuilder sb = new StringBuilder();
             if (failedList.Count > 0)
             {
                 sb.Append("\n\n");
@@ -6077,9 +6056,81 @@ namespace BmwDeepObd
                 sb.Append(string.Format(Culture, GetString(Resource.String.xml_tool_select_read_all_remaining), remaining));
             }
 
+            if (catalogMode)
+            {
+                WriteCatalogThread(catalogEcus, sbPrefix.ToString(), sb.ToString());
+                return;
+            }
+
+            ShowSelectReadResult(sbPrefix + string.Format(Culture, GetString(Resource.String.xml_tool_select_read_all_done), ecuCount, jobCount, resultCount) + sb);
+        }
+
+        /// <summary>
+        /// Creates the catalog rows of all ECUs and writes the catalog file in a background thread,
+        /// for large vehicles this takes too long for the UI thread
+        /// </summary>
+        private void WriteCatalogThread(List<EcuInfo> catalogEcus, string messagePrefix, string messagePostfix)
+        {
+            string catalogFile = CatalogFileName();
+            if (catalogEcus == null || catalogEcus.Count == 0 || catalogFile == null)
+            {
+                ShowSelectReadResult(messagePrefix + GetString(Resource.String.xml_tool_export_catalog_failed) + messagePostfix);
+                return;
+            }
+
+            CustomProgressDialog progress = new CustomProgressDialog(this);
+            progress.SetMessage(GetString(Resource.String.xml_tool_export_catalog_write));
+            progress.ButtonAbort.Visibility = ViewStates.Gone;
+            progress.Show();
+            _activityCommon.SetLock(ActivityCommon.LockType.ScreenDim);
+
+            _jobThread = new Thread(() =>
+            {
+                List<KeyValuePair<EcuInfo, List<XmlToolEcuActivity.CatalogRow>>> catalogData = new List<KeyValuePair<EcuInfo, List<XmlToolEcuActivity.CatalogRow>>>();
+                int jobCount = 0;
+                int rowCount = 0;
+                bool success;
+                try
+                {
+                    foreach (EcuInfo ecuInfo in catalogEcus)
+                    {
+                        List<XmlToolEcuActivity.CatalogRow> catalogRows = XmlToolEcuActivity.CreateCatalogRows(ecuInfo);
+                        catalogData.Add(new KeyValuePair<EcuInfo, List<XmlToolEcuActivity.CatalogRow>>(ecuInfo, catalogRows));
+                        jobCount += catalogRows.Select(row => row.JobName + "|" + row.EcuJobName).Distinct().Count();
+                    }
+
+                    success = WriteCatalogFile(catalogFile, catalogData, out rowCount);
+                }
+                catch (Exception)
+                {
+                    success = false;
+                }
+
+                RunOnUiThread(() =>
+                {
+                    if (_activityCommon == null)
+                    {
+                        return;
+                    }
+
+                    progress.Dismiss();
+                    _activityCommon.SetLock(ActivityCommon.LockType.None);
+                    UpdateOptionsMenu();
+
+                    string message = success ?
+                        string.Format(Culture, GetString(Resource.String.xml_tool_export_catalog_done), catalogData.Count, jobCount, rowCount, catalogFile) :
+                        GetString(Resource.String.xml_tool_export_catalog_failed);
+                    ShowSelectReadResult(messagePrefix + message + messagePostfix);
+                });
+            });
+            _jobThread.Start();
+        }
+
+        private void ShowSelectReadResult(string message)
+        {
             AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .SetNeutralButton(Resource.String.button_ok, (sender, args) => { })
-                .SetMessage(sb.ToString())
+                .SetMessage(message)
                 .SetTitle(Resource.String.alert_title_info);
             AlertDialog alertDialog = builder.Show();
             if (alertDialog != null)
@@ -8924,6 +8975,10 @@ namespace BmwDeepObd
                         {
                             string displayTag = DisplayNameJobPrefix + job.Name + "#" + XmlToolEcuActivity.GetQualifiedResultName(job, result);
                             string displayText = GetStringEntry(displayTag, ns, stringsNode);
+                            if (displayText == null && string.Compare(XmlToolEcuActivity.GetQualifiedResultName(job, result), result.Name, StringComparison.Ordinal) != 0)
+                            {   // older pages use the plain result name
+                                displayText = GetStringEntry(DisplayNameJobPrefix + job.Name + "#" + result.Name, ns, stringsNode);
+                            }
                             if (displayText != null)
                             {
                                 result.DisplayText = displayText;
@@ -10140,10 +10195,6 @@ namespace BmwDeepObd
                 if (logPathAttr == null)
                 {
                     globalNode.Add(new XAttribute("log_path", logPathNew));
-                }
-                else if (string.Compare(logPathAttr.Value?.Trim(), "Log", StringComparison.OrdinalIgnoreCase) == 0)
-                {   // the former default
-                    logPathAttr.Value = logPathNew;
                 }
 
                 string manufacturerName = string.Empty;

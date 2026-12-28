@@ -793,6 +793,7 @@
   <string name="xml_tool_export_catalog_confirm">Read the job lists of {0} ECUs and save a catalog of all jobs, ECU functions and results as CSV file?\n\nFile: {1}\n\nThe catalog lists everything that is available, including jobs that are not read-only. It is only a list, nothing is executed in the vehicle and the current selection is not changed. This can take a few minutes.</string>
   <string name="xml_tool_export_catalog_done">Catalog saved: {0} ECUs, {1} jobs and functions, {2} lines.\n\nFile: {3}</string>
   <string name="xml_tool_export_catalog_failed">The catalog could not be saved.</string>
+  <string name="xml_tool_export_catalog_write">Save catalog</string>
   <string name="xml_tool_catalog_type_job">Job</string>
   <string name="xml_tool_catalog_type_function">ECU function</string>
   <string name="xml_tool_catalog_col_ecu">ECU</string>
@@ -820,7 +821,7 @@
   <string name="xml_tool_catalog_class_internal">Internal job</string>
   <string name="xml_tool_catalog_class_excluded">Excluded on purpose</string>
   <string name="xml_tool_catalog_class_not_valid">Job name does not match the value pattern (STAT_, STATUS_, _WERT), not selected automatically</string>
-  <string name="xml_tool_catalog_class_write">Writes or controls (by job name)</string>
+  <string name="xml_tool_catalog_class_not_read">Job name not recognized as read-only, not selected</string>
   <string name="xml_tool_catalog_class_function_read">ECU function, read-only</string>
   <string name="xml_tool_catalog_class_function_actuator">ECU function, controls an actuator</string>
   <string name="xml_tool_catalog_class_function_other">ECU function of another type</string>

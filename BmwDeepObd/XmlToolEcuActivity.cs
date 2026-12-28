@@ -1752,7 +1752,7 @@ namespace BmwDeepObd
         public const int CatalogJobInternal = 6;            // internal job (name starts with an underscore)
         public const int CatalogJobExcluded = 7;            // job that is excluded on purpose
         public const int CatalogJobNotValid = 8;            // job is not valid for the vehicle
-        public const int CatalogJobWrite = 9;               // job writes or controls (by name)
+        public const int CatalogJobNotRead = 9;             // job name is not recognized as read-only
         public const int CatalogFunctionRead = 10;          // read-only ECU function
         public const int CatalogFunctionActuator = 11;      // ECU function that controls an actuator
         public const int CatalogFunctionOther = 12;         // ECU function of an other type
@@ -1921,8 +1921,8 @@ namespace BmwDeepObd
             }
 
             if (!EdiabasThread.IsJobNameReadOnly(job.Name))
-            {   // jobs that write or control are listed as such, also if they need arguments
-                return CatalogJobWrite;
+            {   // jobs not recognized as read-only by name are listed as such, also if they need arguments
+                return CatalogJobNotRead;
             }
 
             if (IsBmwReadStatusTypeJob(job))

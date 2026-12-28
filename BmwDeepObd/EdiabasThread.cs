@@ -1331,27 +1331,6 @@ namespace BmwDeepObd
             ThreadTerminatedEvent();
         }
 
-        /// <summary>
-        /// Auto tour: after one complete job cycle of a page (all values read and logged once)
-        /// the next page is selected automatically. Pages that deliver no data for
-        /// AutoTourPageTimeoutMs are skipped. Runs in the worker thread, so it works without
-        /// any user interaction and independent of the display state.
-        /// </summary>
-        // parts of job names that indicate jobs which write or control something, in any case
-        private static readonly string[] UnsafeJobHardWords =
-        {
-            "STEUERN", "SCHREIBEN", "WRITE"
-        };
-
-        // parts of job names that indicate jobs which change something,
-        // but are harmless for status jobs (STATUS_...) and read jobs (...LESEN...)
-        private static readonly string[] UnsafeJobSoftWords =
-        {
-            "LOESCHEN", "RESET", "CODIER", "PROGRAMM", "FLASH", "ERASE", "DELETE",
-            "ABGLEICH", "ANLERNEN", "ADAPTION", "NULLSTELL", "AKTIVIER", "SPEICHERN", "KALIBR", "INIT_", "SET_", "_SET", "START_", "STOP_",
-            "DIAGNOSE_MODE", "DIAGNOSEMODE", "ENERGIESPARMODE", "SLEEP_MODE"
-        };
-
         // checks only the job name, used by the configuration generator to select the jobs automatically
         public static bool IsJobNameReadOnly(string name)
         {
@@ -1361,20 +1340,17 @@ namespace BmwDeepObd
                 return true;
             }
 
-            if (UnsafeJobHardWords.Any(word => jobName.Contains(word)))
-            {
-                return false;
-            }
-
-            bool readJob = jobName.StartsWith("STATUS_") || jobName.StartsWith("STAT_") || jobName.Contains("LESEN");
-            if (!readJob && UnsafeJobSoftWords.Any(word => jobName.Contains(word)))
-            {
-                return false;
-            }
-
-            return true;
+            return jobName.StartsWith("STATUS_", StringComparison.Ordinal) || jobName.StartsWith("STAT_", StringComparison.Ordinal) ||
+                   jobName.Contains("LESEN") || jobName.StartsWith("IDENT", StringComparison.Ordinal) ||
+                   string.Compare(jobName, "INFO", StringComparison.Ordinal) == 0;
         }
 
+        /// <summary>
+        /// Auto tour: after one complete job cycle of a page (all values read and logged once)
+        /// the next page is selected automatically. Pages that deliver no data for
+        /// AutoTourPageTimeoutMs are skipped. Runs in the worker thread, so it works without
+        /// any user interaction and independent of the display state.
+        /// </summary>
         // the time for the current page is used up: the cycle is stopped between two jobs,
         // the values read so far are still logged
         private bool AutoTourCycleExpired(JobReader.PageInfo pageInfo)

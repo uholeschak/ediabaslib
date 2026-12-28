@@ -781,6 +781,7 @@
   <string name="xml_tool_export_catalog_confirm">Прочитать списки заданий {0} ЭБУ и сохранить каталог всех заданий, функций ЭБУ и результатов в файл CSV?\n\nФайл: {1}\n\nКаталог содержит всё доступное, в том числе задания, которые не только читают. Это только список, в автомобиле ничего не выполняется, текущий выбор не меняется. Это может занять несколько минут.</string>
   <string name="xml_tool_export_catalog_done">Каталог сохранён: ЭБУ {0}, заданий и функций {1}, строк {2}.\n\nФайл: {3}</string>
   <string name="xml_tool_export_catalog_failed">Не удалось сохранить каталог.</string>
+  <string name="xml_tool_export_catalog_write">Сохранение каталога</string>
   <string name="xml_tool_catalog_type_job">Задание</string>
   <string name="xml_tool_catalog_type_function">Функция ЭБУ</string>
   <string name="xml_tool_catalog_col_ecu">ЭБУ</string>
@@ -808,7 +809,7 @@
   <string name="xml_tool_catalog_class_internal">Внутреннее задание</string>
   <string name="xml_tool_catalog_class_excluded">Намеренно исключено</string>
   <string name="xml_tool_catalog_class_not_valid">Имя задания не соответствует шаблону значений (STAT_, STATUS_, _WERT), автоматически не выбирается</string>
-  <string name="xml_tool_catalog_class_write">Записывает или управляет (по имени задания)</string>
+  <string name="xml_tool_catalog_class_not_read">Имя задания не распознано как чтение, не выбирается</string>
   <string name="xml_tool_catalog_class_function_read">Функция ЭБУ, чтение</string>
   <string name="xml_tool_catalog_class_function_actuator">Функция ЭБУ, управляет исполнительным устройством</string>
   <string name="xml_tool_catalog_class_function_other">Функция ЭБУ другого типа</string>
