@@ -9062,6 +9062,85 @@ namespace BmwDeepObd
             return sgbdAttr?.Value;
         }
 
+        /// <summary>
+        /// Compares names in natural order: numbers inside the names are compared by value (FBM_2 before FBM_10).
+        /// </summary>
+        public static int NaturalCompare(string x, string y)
+        {
+            x = x ?? string.Empty;
+            y = y ?? string.Empty;
+            int ix = 0;
+            int iy = 0;
+            while (ix < x.Length && iy < y.Length)
+            {
+                if (char.IsDigit(x[ix]) && char.IsDigit(y[iy]))
+                {
+                    int startX = ix;
+                    while (ix < x.Length && char.IsDigit(x[ix]))
+                    {
+                        ix++;
+                    }
+
+                    int startY = iy;
+                    while (iy < y.Length && char.IsDigit(y[iy]))
+                    {
+                        iy++;
+                    }
+
+                    string numberX = x.Substring(startX, ix - startX).TrimStart('0');
+                    string numberY = y.Substring(startY, iy - startY).TrimStart('0');
+                    if (numberX.Length != numberY.Length)
+                    {
+                        return numberX.Length.CompareTo(numberY.Length);
+                    }
+
+                    int numberCompare = string.CompareOrdinal(numberX, numberY);
+                    if (numberCompare != 0)
+                    {
+                        return numberCompare;
+                    }
+                }
+                else
+                {
+                    int charCompare = char.ToUpperInvariant(x[ix]).CompareTo(char.ToUpperInvariant(y[iy]));
+                    if (charCompare != 0)
+                    {
+                        return charCompare;
+                    }
+
+                    ix++;
+                    iy++;
+                }
+            }
+
+            return (x.Length - ix).CompareTo(y.Length - iy);
+        }
+
+        /// <summary>
+        /// Sorts numbered series of names by their number (FBM_2 before FBM_10) and puts the members of a series together.
+        /// A series is a group of names that differ only in their numbers. It keeps the position of its first member,
+        /// all other items keep their order.
+        /// </summary>
+        public static List<T> OrderNumberedSeries<T>(IEnumerable<T> items, Func<T, string> nameFunc)
+        {
+            List<T> itemList = items.ToList();
+            List<string> names = itemList.Select(item => nameFunc(item) ?? string.Empty).ToList();
+            List<string> keys = names.Select(name => Regex.Replace(name, @"\d+", "#")).ToList();
+            Dictionary<string, int> firstIndex = new Dictionary<string, int>();
+            for (int i = 0; i < keys.Count; i++)
+            {
+                if (!firstIndex.ContainsKey(keys[i]))
+                {
+                    firstIndex[keys[i]] = i;
+                }
+            }
+
+            return Enumerable.Range(0, itemList.Count)
+                .OrderBy(i => firstIndex[keys[i]])
+                .ThenBy(i => names[i], Comparer<string>.Create(NaturalCompare))
+                .Select(i => itemList[i]).ToList();
+        }
+
         private XDocument GeneratePageXml(EcuInfo ecuInfo, XDocument documentOld)
         {
             try
@@ -9306,7 +9385,14 @@ namespace BmwDeepObd
 
                     int jobId = 1;
                     long lastBlockNumber = -1;
-                    foreach (XmlToolEcuActivity.ResultInfo result in job.Results)
+                    // numbered series of results (FBM_1_EIN ... FBM_8_EIN) are sorted by number, the order in the ECU file is arbitrary
+                    IEnumerable<XmlToolEcuActivity.ResultInfo> pageResults = job.Results;
+                    if (ActivityCommon.SelectedManufacturer == ActivityCommon.ManufacturerType.Bmw)
+                    {
+                        pageResults = OrderNumberedSeries(job.Results, result => XmlToolEcuActivity.GetQualifiedResultName(job, result));
+                    }
+
+                    foreach (XmlToolEcuActivity.ResultInfo result in pageResults)
                     {
                         if (!result.ItemSelected)
                         {

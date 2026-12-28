@@ -123,8 +123,7 @@ namespace BmwDeepObd
                     }
                 }
 
-                // ReSharper disable once StringCompareToIsCultureSpecific
-                return name1.CompareTo(name2);
+                return XmlToolActivity.NaturalCompare(name1, name2);
             }
         }
 
