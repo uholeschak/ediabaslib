@@ -9690,6 +9690,7 @@ using System.Threading;"
                     {
                         instanceData.DataLogActive = storageData.DataLogActive;
                         instanceData.DataLogAppend = storageData.DataLogAppend;
+                        instanceData.DataLogBackup = storageData.DataLogBackup;
                     }
                     AutoConnectHandling = storageData.AutoConnectHandling;
                     UpdateCheckDelay = storageData.UpdateCheckDelay;

@@ -411,6 +411,7 @@
   <string name="datalog_append_trace">Добавить Trace файл</string>
   <string name="datalog_enable_datalog">Протоколировать данные</string>
   <string name="datalog_append_datalog">Прикрепить протокол</string>
+  <string name="datalog_backup_datalog">Сохранять старый протокол как .bak при смене столбцов</string>
   <string name="datalog_no_tags">Отсутствуют метки записи данных.\nДля активации записи данных, необходимо указать метки записи на странице ECU генератора конфигурации.</string>
   <string name="datalog_temporary">Запись данных временная.\nЧтобы сохранить настройку, активируйте опцию \'Сохранить настройки данных журнала\' в глобальных настройках.</string>
   <string name="datalog_date">Дата</string>

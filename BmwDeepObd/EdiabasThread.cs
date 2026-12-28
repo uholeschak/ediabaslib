@@ -457,6 +457,7 @@ namespace BmwDeepObd
         private string _bmwPath;
         private string _logDir;
         private bool _appendLog;
+        private bool _backupLog;
         private StreamWriter _swDataLog;
 
         public EdiabasThread(string ecuPath, ActivityCommon activityCommon, Context context)
@@ -561,6 +562,7 @@ namespace BmwDeepObd
                 _bmwPath = instanceData.BmwPath;
                 _logDir = instanceData.DataLogDir;
                 _appendLog = instanceData.DataLogAppend;
+                _backupLog = instanceData.DataLogBackup;
                 _detectVehicleBmw = null;
                 InitProperties(null);
                 _ruleEvalBmw.SetEvalProperties(null, null);
@@ -627,11 +629,32 @@ namespace BmwDeepObd
                     string logFileName = pageInfo.LogFile;
                     logFileName = logFileName.Replace("{D}", DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss", CultureInfo.InvariantCulture));
 
+                    // header line
+                    StringBuilder sbLog = new StringBuilder();
+                    sbLog.Append(_resourceDatalogDate);
+                    foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
+                    {
+                        if (!string.IsNullOrEmpty(displayInfo.LogTag))
+                        {
+                            sbLog.Append(DataLogSeparator);
+                            sbLog.Append(displayInfo.LogTag.Replace(DataLogSeparator, ' '));
+                        }
+                    }
+                    string headerLine = sbLog.ToString();
+
                     string fileName = Path.Combine(_logDir, logFileName);
                     if (File.Exists(fileName))
                     {
                         JobReader jobReader = ActivityCommon.JobReader;
                         fileMode = (_appendLog || jobReader.AppendLog) ? FileMode.Append : FileMode.Create;
+                        if (fileMode == FileMode.Append && _backupLog && !IsLogHeaderMatching(fileName, headerLine))
+                        {
+                            // the columns have changed (optional setting), keep the old log as backup and start a new file
+                            if (BackupLogFile(fileName))
+                            {
+                                fileMode = FileMode.Create;
+                            }
+                        }
                     }
                     else
                     {
@@ -643,20 +666,9 @@ namespace BmwDeepObd
                     if (fileMode == FileMode.Create)
                     {
                         // add header
-                        StringBuilder sbLog = new StringBuilder();
-                        sbLog.Append(_resourceDatalogDate);
-                        foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
-                        {
-                            if (!string.IsNullOrEmpty(displayInfo.LogTag))
-                            {
-                                sbLog.Append(DataLogSeparator);
-                                sbLog.Append(displayInfo.LogTag.Replace(DataLogSeparator, ' '));
-                            }
-                        }
                         try
                         {
-                            sbLog.Append("\r\n");
-                            _swDataLog.Write(sbLog.ToString());
+                            _swDataLog.Write(headerLine + "\r\n");
                         }
                         catch (Exception)
                         {
@@ -671,6 +683,65 @@ namespace BmwDeepObd
                 }
             }
             return false;
+        }
+
+        /// <summary>
+        /// Checks if the first line of an existing log file is the expected header.
+        /// Returns true if the file could not be checked or is empty, so it is appended as before.
+        /// </summary>
+        private static bool IsLogHeaderMatching(string fileName, string headerLine)
+        {
+            try
+            {
+                using (FileStream fs = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    if (fs.Length == 0)
+                    {
+                        return true;
+                    }
+
+                    using (StreamReader sr = new StreamReader(fs, new UTF8Encoding(false), true))
+                    {
+                        string firstLine = sr.ReadLine();
+                        if (firstLine == null)
+                        {
+                            return true;
+                        }
+                        return string.Compare(firstLine.TrimStart('\uFEFF'), headerLine, StringComparison.Ordinal) == 0;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Renames a log file to name.log.bak, name.log.1.bak, name.log.2.bak ... (the first free name).
+        /// </summary>
+        private static bool BackupLogFile(string fileName)
+        {
+            try
+            {
+                string backupName = fileName + ".bak";
+                for (int index = 1; File.Exists(backupName) && index < 10000; index++)
+                {
+                    backupName = string.Format(CultureInfo.InvariantCulture, "{0}.{1}.bak", fileName, index);
+                }
+
+                if (File.Exists(backupName))
+                {
+                    return false;
+                }
+
+                File.Move(fileName, backupName);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private void CloseDataLog()
