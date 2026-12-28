@@ -5,4 +5,10 @@
         android:icon="@android:drawable/ic_menu_search"
         android:title="@string/menu_search"
         app:showAsAction="always" />
+  <item android:id="@+id/menu_xml_tool_ecu_select_read"
+        android:title="@string/menu_xml_tool_ecu_select_read"
+        app:showAsAction="never" />
+  <item android:id="@+id/menu_xml_tool_ecu_select_status"
+        android:title="@string/menu_xml_tool_ecu_select_status"
+        app:showAsAction="never" />
 </menu>

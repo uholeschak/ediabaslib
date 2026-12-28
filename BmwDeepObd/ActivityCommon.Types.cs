@@ -238,6 +238,7 @@ namespace BmwDeepObd
                 this.XmlEditorClassName = instanceData.XmlEditorClassName ?? string.Empty;
                 this.DataLogActive = instanceData.DataLogActive;
                 this.DataLogAppend = instanceData.DataLogAppend;
+                this.DataLogBackup = instanceData.DataLogBackup;
                 if (storage)
                 {
                     this.RecentLocale = LocaleUtils.GetLocaleSetting(activityCommon.Context, true);
@@ -283,6 +284,7 @@ namespace BmwDeepObd
             [XmlElement("XmlEditorClassName")] public string XmlEditorClassName { get; set; }
             [XmlElement("DataLogActive")] public bool DataLogActive { get; set; }
             [XmlElement("DataLogAppend")] public bool DataLogAppend { get; set; }
+            [XmlElement("DataLogBackup")] public bool DataLogBackup { get; set; }
 
             [XmlElement("RecentLocale")] public string RecentLocale { get; set; }
             [XmlElement("RecentConfigFiles")] public List<string> RecentConfigFiles { get; set; }
@@ -474,6 +476,7 @@ namespace BmwDeepObd
             public bool TraceAppend { get; set; }
             public bool DataLogActive { get; set; }
             public bool DataLogAppend { get; set; }
+            public bool DataLogBackup { get; set; }
             public string DeviceName { get; set; }
             public string DeviceAddress { get; set; }
             public string ConfigFileName { get; set; }

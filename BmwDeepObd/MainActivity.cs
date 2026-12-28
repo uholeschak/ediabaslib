@@ -213,7 +213,11 @@ namespace BmwDeepObd
         private bool _ignoreTabsChange;
         private bool _tabsCreated;
         private bool _compileCodePending;
+        private bool _readConfigPending;
+        private bool _readConfigPendingForce;
+        private Action _readConfigPendingAction;
         private long _maxDispUpdateTime;
+        private int _updateDisplayPending;
         private ActivityCommon _activityCommon;
         public bool _autoHideStarted;
         public long _autoHideStartTime;
@@ -248,6 +252,7 @@ namespace BmwDeepObd
         private Thread _errorEvalThread;
         private CustomProgressDialog _downloadProgress;
         private CustomProgressDialog _compileProgress;
+        private CustomProgressDialog _readConfigProgress;
         private bool _extractZipCanceled;
         private bool _disableConfigSelect;
         private string _assetEcuFileNames;
@@ -283,8 +288,8 @@ namespace BmwDeepObd
                 JobReader.PageInfo selectedPage = GetSelectedPage();
                 JobReader.PageInfo threadPage = ActivityCommon.EdiabasThread?.JobPageInfo;
                 if (selectedPage != null && threadPage != null && selectedPage != threadPage)
-                {
-                    StopAutoTour();
+                {   // the selected page stays selected
+                    StopAutoTour(false);
                     AutoTourMessage(GetString(Resource.String.auto_tour_stopped_manual), ToastLength.Short);
                 }
             }
@@ -490,7 +495,7 @@ namespace BmwDeepObd
 
         private void CreateActionBarTabs()
         {
-            if (!_activityActive)
+            if (!_activityActive || _readConfigProgress != null)
             {
                 _createTabsPending = true;
                 return;
@@ -1103,18 +1108,19 @@ namespace BmwDeepObd
                         _instanceData.ConfigFileName = data.Extras.GetString(FilePickerActivity.ExtraFileName);
                         RecentConfigUtils.RecentConfigListAdd(_instanceData.ConfigFileName);
                         StoreSettings();
-                        ReadConfigFile();
-                        UpdateOptionsMenu();
-
-                        if (!string.IsNullOrEmpty(_instanceData.ConfigFileName) && _activityCommon.SelectedInterface != ActivityCommon.InterfaceType.Simulation)
+                        ReadConfigFile(true, () =>
                         {
-                            if (!_instanceData.ConfigMatchVehicleShown)
+                            if (!string.IsNullOrEmpty(_instanceData.ConfigFileName) && _activityCommon.SelectedInterface != ActivityCommon.InterfaceType.Simulation)
                             {
-                                _instanceData.ConfigMatchVehicleShown = true;
-                                string balloonMessage = GetString(Resource.String.config_match_vehicle);
-                                ShowBallonMessage(balloonMessage, 20000);
+                                if (!_instanceData.ConfigMatchVehicleShown)
+                                {
+                                    _instanceData.ConfigMatchVehicleShown = true;
+                                    string balloonMessage = GetString(Resource.String.config_match_vehicle);
+                                    ShowBallonMessage(balloonMessage, 20000);
+                                }
                             }
-                        }
+                        });
+                        UpdateOptionsMenu();
                     }
                     break;
 
@@ -2002,7 +2008,7 @@ namespace BmwDeepObd
                 return false;
             }
 
-            if (_compileProgress != null)
+            if (_compileProgress != null || _readConfigProgress != null)
             {
                 return false;
             }
@@ -2370,23 +2376,52 @@ namespace BmwDeepObd
             }
         }
 
-        private void StopAutoTour()
+        private void StopAutoTour(bool restorePage = true)
         {
             bool changed = ActivityCommon.AutoTourActive || _autoTourConnectPending || _autoTourDisconnectAtEnd;
-            ActivityCommon.AutoTourActive = false;
+            lock (EdiabasThread.DataLock)
+            {   // after this the worker thread does not select another page
+                ActivityCommon.AutoTourActive = false;
+            }
             _autoTourConnectPending = false;
             _autoTourDisconnectAtEnd = false;
+            if (!changed || !restorePage)
+            {
+                ActivityCommon.AutoTourReturnPage = null;
+            }
+
             if (!changed)
             {
                 return;
             }
 
+            AutoTourRestorePage();
             if (ActivityCommon.CommActive)
             {   // the page index is not stored during the tour
                 StoreActiveJobIndex();
             }
             UpdateLockState();
             UpdateOptionsMenu();
+        }
+
+        /// <summary>
+        /// Selects the page again that was selected before the tour was started.
+        /// </summary>
+        private void AutoTourRestorePage()
+        {
+            JobReader.PageInfo returnPage = ActivityCommon.AutoTourReturnPage;
+            ActivityCommon.AutoTourReturnPage = null;
+            if (returnPage == null || ActivityCommon.AutoTourActive || _tabLayout == null)
+            {
+                return;
+            }
+
+            // after loading another configuration the page is not found any more
+            int pageIndex = ActivityCommon.JobReader?.PageList?.IndexOf(returnPage) ?? -1;
+            if (pageIndex >= 0 && pageIndex < _tabLayout.TabCount && _tabLayout.SelectedTabPosition != pageIndex)
+            {
+                _tabLayout.GetTabAt(pageIndex)?.Select();
+            }
         }
 
         [Export("onActiveClick")]
@@ -2889,6 +2924,7 @@ namespace BmwDeepObd
                 ediabasThread.DataUpdated += DataUpdated;
                 ediabasThread.PageChanged += PageChanged;
                 ediabasThread.AutoTourRoundCompleted += AutoTourRoundCompleted;
+                ediabasThread.AutoTourConnectionLost += AutoTourConnectionLost;
                 ediabasThread.ThreadTerminated += ThreadTerminated;
             }
         }
@@ -2901,6 +2937,7 @@ namespace BmwDeepObd
                 ediabasThread.DataUpdated -= DataUpdated;
                 ediabasThread.PageChanged -= PageChanged;
                 ediabasThread.AutoTourRoundCompleted -= AutoTourRoundCompleted;
+                ediabasThread.AutoTourConnectionLost -= AutoTourConnectionLost;
                 ediabasThread.ThreadTerminated -= ThreadTerminated;
             }
         }
@@ -2936,7 +2973,7 @@ namespace BmwDeepObd
             if (!ActivityCommon.CommActive)
             {
                 ActivityCommon.LockType lockType = ActivityCommon.LockType.None;
-                if (_downloadProgress != null || _compileProgress != null)
+                if (_downloadProgress != null || _compileProgress != null || _readConfigProgress != null)
                 {
                     lockType = ActivityCommon.LockType.ScreenDim;
                 }
@@ -3179,7 +3216,8 @@ namespace BmwDeepObd
             RecentConfigUtils.RecentConfigListCleanup();
             UpdateDirectories();
             _activityCommon.RequestUsbPermission(null);
-            ReadConfigFile();
+            // called on every activity start, an unchanged configuration is not read again
+            ReadConfigFile(false);
 
             if (_startAlertDialog == null && !_instanceData.VersionInfoShown && _activityCommon.VersionCode != _instanceData.LastVersionCode)
             {
@@ -3540,7 +3578,17 @@ namespace BmwDeepObd
 
         private void DataUpdated(object sender, EventArgs e)
         {
-            RunOnUiThread(() => { UpdateDisplay(); });
+            // if the display update is slower than the data updates, the requests must not pile up in the UI queue
+            if (Interlocked.Exchange(ref _updateDisplayPending, 1) != 0)
+            {
+                return;
+            }
+
+            RunOnUiThread(() =>
+            {
+                Interlocked.Exchange(ref _updateDisplayPending, 0);
+                UpdateDisplay();
+            });
         }
 
         private void PageChanged(object sender, EventArgs e)
@@ -3573,6 +3621,37 @@ namespace BmwDeepObd
             });
         }
 
+        private void AutoTourConnectionLost(object sender, EventArgs e)
+        {
+            RunOnUiThread(() =>
+            {
+                if (_activityCommon == null)
+                {
+                    return;
+                }
+
+                EdiabasThread ediabasThread = sender as EdiabasThread;
+                if (ediabasThread == null)
+                {
+                    return;
+                }
+
+                _autoTourConnectPending = false;
+                _autoTourDisconnectAtEnd = false;
+                string message = string.Format(GetString(Resource.String.auto_tour_connection_lost),
+                    ediabasThread.AutoTourLostPageNumber, ediabasThread.AutoTourLostPageTotal);
+                AutoTourAlert(message, Resource.String.alert_title_warning);
+                AutoTourRestorePage();
+                UpdateLockState();
+                UpdateOptionsMenu();
+                if (ActivityCommon.CommActive)
+                {   // do not try to reconnect on every page
+                    StoreActiveJobIndex();
+                    ConnectAction(_connectButtonInfo.Button, new ConnectActionArgs(ConnectActionArgs.ConnectSource.Auto, ConnectActionArgs.AutoConnectMode.Disconnect));
+                }
+            });
+        }
+
         private void AutoTourRoundCompleted(object sender, EventArgs e)
         {
             RunOnUiThread(() =>
@@ -3588,17 +3667,24 @@ namespace BmwDeepObd
                     return;
                 }
 
-                if (ediabasThread.AutoTourRounds == 1 && ediabasThread.AutoTourSkippedPages.Count > 0)
-                {
-                    string skippedNames = string.Join(", ", ediabasThread.AutoTourSkippedPages);
-                    AutoTourAlert(string.Format(GetString(Resource.String.auto_tour_skipped_unsafe), skippedNames), Resource.String.alert_title_warning);
-                }
-
                 string incompleteMessage = null;
                 if (ediabasThread.AutoTourIncompletePages.Count > 0)
                 {
                     incompleteMessage = string.Format(GetString(Resource.String.auto_tour_incomplete), string.Join(", ", ediabasThread.AutoTourIncompletePages));
-                    AutoTourLog(incompleteMessage);
+                    if (!ediabasThread.AutoTourFinished)
+                    {   // at the end the message is part of the final message
+                        AutoTourLog(incompleteMessage);
+                    }
+                }
+
+                if (ediabasThread.AutoTourFailedJobPages.Count > 0)
+                {
+                    string failedJobsMessage = string.Format(GetString(Resource.String.auto_tour_jobs_failed), string.Join(", ", ediabasThread.AutoTourFailedJobPages));
+                    if (!ediabasThread.AutoTourFinished)
+                    {
+                        AutoTourLog(failedJobsMessage);
+                    }
+                    incompleteMessage = incompleteMessage == null ? failedJobsMessage : incompleteMessage + "\n\n" + failedJobsMessage;
                 }
 
                 if (ediabasThread.AutoTourFinished)
@@ -3611,6 +3697,11 @@ namespace BmwDeepObd
                     }
                     // a dialog stays until it is closed, a toast is gone too fast and may be cut off
                     AutoTourAlert(finishedMessage, Resource.String.alert_title_info);
+                    AutoTourRestorePage();
+                    if (ActivityCommon.CommActive)
+                    {   // the page index is not stored during the tour
+                        StoreActiveJobIndex();
+                    }
                     UpdateLockState();
                     UpdateOptionsMenu();
                     if (_autoTourDisconnectAtEnd)
@@ -3649,6 +3740,8 @@ namespace BmwDeepObd
                 {
                     _autoTourPanel.Visibility = ViewStates.Gone;
                 }
+                // the tour may have ended while the activity was in the background
+                AutoTourRestorePage();
                 return;
             }
 
@@ -3687,6 +3780,7 @@ namespace BmwDeepObd
                 {   // the tour may have been ended by the worker thread (finished, page changed externally)
                     _autoTourConnectPending = false;
                     _autoTourDisconnectAtEnd = false;
+                    AutoTourRestorePage();
                     if (ActivityCommon.CommActive)
                     {
                         StoreActiveJobIndex();
@@ -3726,6 +3820,21 @@ namespace BmwDeepObd
             int valueNumber = ediabasThread.AutoTourValueNumber;
             int valueTotal = ediabasThread.AutoTourValueTotal;
             int cycleTarget = Math.Max(ediabasThread.AutoTourCycleTarget, 1);
+            int workNumber = ediabasThread.AutoTourWorkNumber;
+            int workTotal = ediabasThread.AutoTourWorkTotal;
+            int roundWorkBefore = ediabasThread.AutoTourRoundWorkBefore;
+            int roundWorkTotal = ediabasThread.AutoTourRoundWorkTotal;
+            if (!ediabasThread.AutoTourSessionStarted)
+            {   // the worker has not yet seen the new tour, the counters still belong to the last one
+                pageNumber = 0;
+                pageTotal = 0;
+                valueNumber = 0;
+                valueTotal = 0;
+                workNumber = 0;
+                workTotal = 0;
+                roundWorkBefore = 0;
+                roundWorkTotal = 0;
+            }
 
             if (pageTotal > 0 && pageNumber > 0)
             {
@@ -3740,12 +3849,19 @@ namespace BmwDeepObd
                 }
             }
 
-            double valueFraction = valueTotal > 0 ? Math.Min(1.0, (double) valueNumber / valueTotal) : 0.0;
+            double workFraction = workTotal > 0 ? Math.Min(1.0, (double) workNumber / workTotal) : 0.0;
             double pageFraction = 0.0;
             if (pageTotal > 0 && pageNumber > 0)
             {
-                double cycleFraction = Math.Min(1.0, (ediabasThread.AutoTourCyclesDone + valueFraction) / cycleTarget);
-                pageFraction = (pageNumber - 1 + cycleFraction) / pageTotal;
+                double cycleFraction = Math.Min(1.0, (ediabasThread.AutoTourCyclesDone + workFraction) / cycleTarget);
+                if (roundWorkTotal > 0 && workTotal > 0)
+                {   // the pages are weighted by their number of requests, the time depends on them and not on the number of values
+                    pageFraction = Math.Min(1.0, (roundWorkBefore + cycleFraction * workTotal) / roundWorkTotal);
+                }
+                else
+                {
+                    pageFraction = (pageNumber - 1 + cycleFraction) / pageTotal;
+                }
             }
             double fraction = roundLimit > 0 ? (round - 1 + pageFraction) / roundLimit : pageFraction;
             fraction = Math.Max(0.0, Math.Min(1.0, fraction));
@@ -3758,6 +3874,11 @@ namespace BmwDeepObd
             if (pageTotal > 0 && pageNumber > 0)
             {
                 parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_page), pageNumber, pageTotal));
+                if (cycleTarget > 1)
+                {   // the page is read several times, show which reading is running
+                    parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_cycle),
+                        Math.Min(ediabasThread.AutoTourCyclesDone + 1, cycleTarget), cycleTarget));
+                }
                 if (valueTotal > 0)
                 {
                     parts.Add(string.Format(resources.GetString(Resource.String.auto_tour_progress_value), Math.Min(valueNumber + 1, valueTotal), valueTotal));
@@ -4127,6 +4248,11 @@ namespace BmwDeepObd
                     buttonEnabled = false;
                 }
 
+                if (_readConfigProgress != null)
+                {
+                    buttonEnabled = false;
+                }
+
                 _connectButtonInfo.Enabled = buttonEnabled;
                 _connectButtonInfo.Checked = false;
             }
@@ -4445,6 +4571,8 @@ namespace BmwDeepObd
                     }
                     else
                     {   // no error page
+                        string lang = LocaleUtils.GetCurrentLanguageStatic();
+                        string langIso = LocaleUtils.GetCurrentLanguageStatic(true);
                         foreach (JobReader.DisplayInfo displayInfo in pageInfo.DisplayList)
                         {
                             string result = EdiabasUtils.FormatResult(ActivityCommon.EdiabasThread?.Ediabas, pageInfo, displayInfo, resultDict, out Android.Graphics.Color? textColor, out double? dataValue);
@@ -4520,12 +4648,12 @@ namespace BmwDeepObd
                                                 resourceId = Resource.Layout.result_customgauge_dot;
                                                 break;
                                         }
-                                        tempResultGrid.Add(new GridResultItem(resourceId, GetPageString(pageInfo, displayInfo.Name), result, displayInfo.MinValue, displayInfo.MaxValue, value, gaugeSize, textColor));
+                                        tempResultGrid.Add(new GridResultItem(resourceId, GetPageString(pageInfo, displayInfo.Name, lang, langIso), result, displayInfo.MinValue, displayInfo.MaxValue, value, gaugeSize, textColor));
                                     }
                                 }
                                 else
                                 {
-                                    tempResultList.Add(new TableResultItem(GetPageString(pageInfo, displayInfo.Name), result, null, false, false, textColor));
+                                    tempResultList.Add(new TableResultItem(GetPageString(pageInfo, displayInfo.Name, lang, langIso), result, null, false, false, textColor));
                                 }
                             }
                         }
@@ -5151,6 +5279,12 @@ namespace BmwDeepObd
         {
             string lang = LocaleUtils.GetCurrentLanguageStatic();
             string langIso = LocaleUtils.GetCurrentLanguageStatic(true);
+            return GetPageString(pageInfo, name, lang, langIso);
+        }
+
+        // the language query is slow (IPC call), for loops the language should be determined only once
+        public static string GetPageString(JobReader.PageInfo pageInfo, string name, string lang, string langIso)
+        {
             JobReader.StringInfo stringInfoDefault = null;
             JobReader.StringInfo stringInfoSel = null;
             foreach (JobReader.StringInfo stringInfo in pageInfo.StringList)
@@ -5229,45 +5363,145 @@ namespace BmwDeepObd
             return false;
         }
 
-        private void ReadConfigFile()
+        private void ReadConfigFile(bool forceReload = true, Action finishAction = null)
         {
+            if (_readConfigProgress != null)
+            {   // handled after the active read has finished
+                _readConfigPending = true;
+                _readConfigPendingForce |= forceReload;
+                _readConfigPendingAction += finishAction;
+                return;
+            }
+
             if (IsCommActive())
             {
                 UpdateJobReaderSettings();
                 PostCreateActionBarTabs();
+                finishAction?.Invoke();
+                return;
+            }
+
+            if (!forceReload && IsConfigFileLoaded())
+            {   // reading and compiling a large configuration takes a long time, the user could reload it with the menu
+                UpdateJobReaderSettings();
+                _translationList = null;
+                _translatedList = null;
+
+                ReadTranslation();
+                UpdateDirectories();
+                PostUpdateDisplay();
+                PostCreateActionBarTabs();
+                finishAction?.Invoke();
                 return;
             }
 
             // a pending tour belongs to the old configuration
-            StopAutoTour();
+            StopAutoTour(false);
 
-            bool failed = false;
-            JobReader jobReader = ActivityCommon.JobReader;
-            string lastFileName = jobReader.XmlFileName ?? string.Empty;
+            string lastFileName = ActivityCommon.JobReader.XmlFileName ?? string.Empty;
+            string fileName = _instanceData.ConfigFileName;
+            JobReader jobReader = new JobReader(true);
 
-            jobReader = new JobReader(true);
+            if (_instanceData.LastAppState == ActivityCommon.LastAppState.Compile || string.IsNullOrEmpty(fileName))
+            {
+                ReadConfigFileFinish(jobReader, lastFileName, false, null, finishAction);
+                return;
+            }
+
+            // reading a large configuration takes too long for the UI thread
+            _readConfigProgress = new CustomProgressDialog(this);
+            _readConfigProgress.SetMessage(GetString(Resource.String.read_config_file));
+            _readConfigProgress.Indeterminate = true;
+            _readConfigProgress.ButtonAbort.Visibility = ViewStates.Gone;
+            _readConfigProgress.Show();
+            UpdateLockState();
+            PostUpdateDisplay();
+
+            Thread readThread = new Thread(() =>
+            {
+                bool readOk = false;
+                string errorMessage = null;
+                try
+                {
+#if DEBUG
+                    long startTime = Stopwatch.GetTimestamp();
+#endif
+                    readOk = jobReader.ReadXml(fileName, out errorMessage);
+#if DEBUG
+                    long readTime = (Stopwatch.GetTimestamp() - startTime) / ActivityCommon.TickResolMs;
+                    Log.Info(Tag, string.Format("ReadConfigFile ReadXml time: {0}ms", readTime));
+#endif
+                }
+                catch (Exception ex)
+                {
+                    errorMessage = EdiabasNet.GetExceptionText(ex, false, false);
+                }
+
+                RunOnUiThread(() =>
+                {
+                    if (_activityCommon == null)
+                    {
+                        return;
+                    }
+
+                    _readConfigProgress?.Dismiss();
+                    _readConfigProgress = null;
+                    UpdateLockState();
+
+                    bool pendingRead = _readConfigPending;
+                    bool pendingForce = _readConfigPendingForce;
+                    Action resultAction = finishAction + _readConfigPendingAction;
+                    _readConfigPending = false;
+                    _readConfigPendingForce = false;
+                    _readConfigPendingAction = null;
+
+                    bool fileChanged = string.Compare(_instanceData.ConfigFileName ?? string.Empty, fileName, StringComparison.OrdinalIgnoreCase) != 0;
+                    if (pendingRead && (pendingForce || fileChanged))
+                    {   // the active read result is discarded and the configuration is read again
+                        ReadConfigFile(true, resultAction);
+                        return;
+                    }
+
+                    if (fileChanged)
+                    {   // the configuration has been changed or cleared in the meantime
+                        PostUpdateDisplay();
+                        if (_compileCodePending)
+                        {
+                            PostCompileCode();
+                        }
+                        else if (_createTabsPending)
+                        {
+                            PostCreateActionBarTabs();
+                        }
+                        return;
+                    }
+
+                    ReadConfigFileFinish(jobReader, lastFileName, !readOk, errorMessage, resultAction);
+                });
+            });
+            readThread.Start();
+        }
+
+        private void ReadConfigFileFinish(JobReader jobReader, string lastFileName, bool failed, string errorMessage, Action finishAction)
+        {
             try
             {
-                if (_instanceData.LastAppState != ActivityCommon.LastAppState.Compile && !string.IsNullOrEmpty(_instanceData.ConfigFileName))
+                if (failed)
                 {
-                    if (!jobReader.ReadXml(_instanceData.ConfigFileName, out string errorMessage))
-                    {
-                        RecentConfigUtils.RecentConfigListRemove(_instanceData.ConfigFileName);
-                        _instanceData.ConfigFileName = string.Empty;
+                    RecentConfigUtils.RecentConfigListRemove(_instanceData.ConfigFileName);
+                    _instanceData.ConfigFileName = string.Empty;
 
-                        failed = true;
-                        string message = GetString(Resource.String.job_reader_read_xml_failed) + "\r\n";
-                        if (!string.IsNullOrEmpty(errorMessage))
-                        {
-                            message += errorMessage;
-                        }
-                        else
-                        {
-                            message += GetString(Resource.String.job_reader_file_name_invalid);
-                        }
-                        _activityCommon.ShowAlert(message, Resource.String.alert_title_error);
-                        _tabsCreated = false;
+                    string message = GetString(Resource.String.job_reader_read_xml_failed) + "\r\n";
+                    if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        message += errorMessage;
                     }
+                    else
+                    {
+                        message += GetString(Resource.String.job_reader_file_name_invalid);
+                    }
+                    _activityCommon.ShowAlert(message, Resource.String.alert_title_error);
+                    _tabsCreated = false;
                 }
 
                 string newFileName = jobReader.XmlFileName ?? string.Empty;
@@ -5295,6 +5529,40 @@ namespace BmwDeepObd
             }
 
             PostCompileCode();
+            UpdateOptionsMenu();
+            finishAction?.Invoke();
+        }
+
+        /// <summary>
+        /// The selected configuration file is loaded and compiled, and the compile step has no other tasks.
+        /// </summary>
+        private bool IsConfigFileLoaded()
+        {
+            JobReader jobReader = ActivityCommon.JobReader;
+            if (jobReader == null || !jobReader.CodeCompiled || jobReader.PageList.Count == 0)
+            {
+                return false;
+            }
+
+            if (_lastCompileCrash || _instanceData.LastAppState == ActivityCommon.LastAppState.Compile)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(_instanceData.ConfigFileName) ||
+                string.Compare(jobReader.XmlFileName ?? string.Empty, _instanceData.ConfigFileName, StringComparison.OrdinalIgnoreCase) != 0)
+            {
+                return false;
+            }
+
+            // these tasks are executed by the compile step
+            if (_instanceData.CheckCpuUsage || _instanceData.ExtractSampleFiles || _instanceData.ExtractCaCertFiles ||
+                _instanceData.VerifyEcuFiles || _instanceData.VerifyEcuMd5)
+            {
+                return false;
+            }
+
+            return true;
         }
 
         private bool ReadTranslation()
@@ -5400,7 +5668,7 @@ namespace BmwDeepObd
 
         private void CompileCode()
         {
-            if (!_activityActive || _compileProgress != null)
+            if (!_activityActive || _compileProgress != null || _readConfigProgress != null)
             {
 #if DEBUG
                 Log.Info(Tag, string.Format("CompileCode rejected: {0}", this));
@@ -5772,6 +6040,7 @@ namespace BmwDeepObd
                             return;
                         }
 
+                        jobReader.CodeCompiled = true;
                         StoreLastAppState(ActivityCommon.LastAppState.Compiled);
                         PostCreateActionBarTabs();
 
@@ -7254,7 +7523,7 @@ namespace BmwDeepObd
 
         private void ClearConfiguration()
         {
-            StopAutoTour();
+            StopAutoTour(false);
             StoreTranslation();
             ActivityCommon.JobReader = new JobReader(true);
             _instanceData.ConfigFileName = string.Empty;
@@ -7280,6 +7549,7 @@ namespace BmwDeepObd
                 GetString(Resource.String.datalog_append_trace),
                 GetString(Resource.String.datalog_enable_datalog),
                 GetString(Resource.String.datalog_append_datalog),
+                GetString(Resource.String.datalog_backup_datalog),
             };
             ArrayAdapter<string> adapter = new ArrayAdapter<string>(this,
                 Android.Resource.Layout.SimpleListItemMultipleChoice, logNames.ToArray());
@@ -7289,6 +7559,7 @@ namespace BmwDeepObd
             listView.SetItemChecked(1, _instanceData.TraceAppend);
             listView.SetItemChecked(2, _instanceData.DataLogActive);
             listView.SetItemChecked(3, _instanceData.DataLogAppend);
+            listView.SetItemChecked(4, _instanceData.DataLogBackup);
 
             builder.SetView(listView);
             builder.SetPositiveButton(Resource.String.button_ok, (sender, args) =>
@@ -7339,6 +7610,15 @@ namespace BmwDeepObd
                             }
                             _instanceData.DataLogAppend = value;
                             break;
+
+                        case 4:
+                            if (value && !ActivityCommon.StoreDataLogSettings && !_instanceData.DataLogTemporaryShown)
+                            {
+                                _instanceData.DataLogTemporaryShown = true;
+                                _activityCommon.ShowAlert(GetString(Resource.String.datalog_temporary), Resource.String.alert_title_info);
+                            }
+                            _instanceData.DataLogBackup = value;
+                            break;
                     }
                 }
                 UpdateOptionsMenu();
@@ -7379,8 +7659,9 @@ namespace BmwDeepObd
             seekPage.Progress = Math.Max(0, Math.Min(seekPage.Max, ActivityCommon.AutoTourPageSeconds - 1));
 
             TextView textWait = new TextView(this);
-            SeekBar seekWait = new SeekBar(this) { Max = 119 };   // 5 ... 600 s in steps of 5 s
-            seekWait.Progress = Math.Max(0, Math.Min(seekWait.Max, (ActivityCommon.AutoTourMaxWaitSeconds - 5) / 5));
+            SeekBar seekWait = new SeekBar(this) { Max = 120 };   // 5 ... 600 s in steps of 5 s, the last position is unlimited
+            seekWait.Progress = ActivityCommon.AutoTourWaitUnlimited ? seekWait.Max :
+                Math.Max(0, Math.Min(seekWait.Max - 1, (ActivityCommon.AutoTourMaxWaitSeconds - 5) / 5));
 
             TextView textRounds = new TextView(this);
             SeekBar seekRounds = new SeekBar(this) { Max = 10 };  // 0 (endless) ... 10
@@ -7393,7 +7674,9 @@ namespace BmwDeepObd
             void UpdateTexts()
             {
                 textPage.Text = string.Format(GetString(Resource.String.auto_tour_page_time), seekPage.Progress + 1);
-                textWait.Text = string.Format(GetString(Resource.String.auto_tour_max_wait), 5 + seekWait.Progress * 5);
+                textWait.Text = seekWait.Progress >= seekWait.Max ?
+                    GetString(Resource.String.auto_tour_max_wait_unlimited) :
+                    string.Format(GetString(Resource.String.auto_tour_max_wait), 5 + seekWait.Progress * 5);
                 textRounds.Text = string.Format(GetString(Resource.String.auto_tour_rounds), seekRounds.Progress);
                 textCount.Text = string.Format(GetString(Resource.String.auto_tour_count), seekCount.Progress + 1);
             }
@@ -7417,12 +7700,6 @@ namespace BmwDeepObd
                 Checked = ActivityCommon.AutoTourCopyErrors
             };
 
-            CheckBox checkRunUnsafe = new CheckBox(this)
-            {
-                Text = GetString(Resource.String.auto_tour_run_unsafe),
-                Checked = ActivityCommon.AutoTourRunUnsafeJobs
-            };
-
             layout.AddView(textPage);
             layout.AddView(seekPage);
             layout.AddView(textWait);
@@ -7440,8 +7717,6 @@ namespace BmwDeepObd
                 layout.AddView(checkCopyErrors);
             }
 
-            layout.AddView(checkRunUnsafe);
-
             ScrollView scrollView = new ScrollView(this);
             scrollView.AddView(layout);
 
@@ -7457,10 +7732,10 @@ namespace BmwDeepObd
 
                 int pageSeconds = seekPage.Progress + 1;
                 ActivityCommon.AutoTourPageSeconds = pageSeconds;
-                ActivityCommon.AutoTourMaxWaitSeconds = Math.Max(5 + seekWait.Progress * 5, pageSeconds);
+                ActivityCommon.AutoTourMaxWaitSeconds = seekWait.Progress >= seekWait.Max ?
+                    ActivityCommon.AutoTourMaxWaitUnlimited : Math.Max(5 + seekWait.Progress * 5, pageSeconds);
                 ActivityCommon.AutoTourRoundLimit = seekRounds.Progress;
                 ActivityCommon.AutoTourCountPerPage = seekCount.Progress + 1;
-                ActivityCommon.AutoTourRunUnsafeJobs = checkRunUnsafe.Checked;
                 if (errorPageAvailable)
                 {
                     ActivityCommon.AutoTourCopyErrors = checkCopyErrors.Checked;
@@ -7583,14 +7858,12 @@ namespace BmwDeepObd
 
             // an activate page stops the communication, so the tour would never continue
             JobReader.PageInfo selectedPage = GetSelectedPage();
+            // this page is selected again at the end of the tour
+            ActivityCommon.AutoTourReturnPage = selectedPage;
             List<JobReader.PageInfo> pageList = ActivityCommon.JobReader?.PageList;
             if (selectedPage != null && selectedPage.JobActivate && pageList != null)
             {
-                int pageIndex = pageList.FindIndex(page => !page.JobActivate && EdiabasThread.AutoTourIsPageAllowed(page));
-                if (pageIndex < 0)
-                {
-                    pageIndex = pageList.FindIndex(page => !page.JobActivate);
-                }
+                int pageIndex = pageList.FindIndex(page => !page.JobActivate);
 
                 if (pageIndex >= 0 && pageIndex < _tabLayout.TabCount)
                 {   // must be selected before the tour is active, otherwise the tour is stopped again
@@ -7605,6 +7878,10 @@ namespace BmwDeepObd
             _autoTourRoundShown = 0;
             UpdateLockState();
             StartAutoTourProgress();
+            if (ActivityCommon.CommActive)
+            {   // the cycle that is running is not used, stop it instead of reading a large page to the end
+                ActivityCommon.EdiabasThread?.AutoTourAbortRunningCycle();
+            }
             if (!_instanceData.DataLogActive)
             {
                 AutoTourMessage(GetString(Resource.String.auto_tour_no_logging), ToastLength.Long);

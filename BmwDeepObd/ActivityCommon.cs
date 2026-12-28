@@ -704,15 +704,16 @@ namespace BmwDeepObd
         public const int AutoTourDefaultRoundLimit = 1;
         public const int AutoTourDefaultCountPerPage = 1;
         public static int AutoTourPageSeconds { get; set; } = AutoTourDefaultPageSeconds;
+        // maximum time per page in seconds, 0 = unlimited (wait until the page is complete)
+        public const int AutoTourMaxWaitUnlimited = 0;
         public static int AutoTourMaxWaitSeconds { get; set; } = AutoTourDefaultMaxWaitSeconds;
+        public static bool AutoTourWaitUnlimited => AutoTourMaxWaitSeconds <= AutoTourMaxWaitUnlimited;
         // number of complete rounds, 0 = endless
         public static int AutoTourRoundLimit { get; set; } = AutoTourDefaultRoundLimit;
         // number of cycles per page (1 ... 10)
         public static int AutoTourCountPerPage { get; set; } = AutoTourDefaultCountPerPage;
         // copy the error memory page to the clipboard (first round only)
         public static bool AutoTourCopyErrors { get; set; } = true;
-        // execute jobs that may have side effects (write, control, reset ...), not recommended
-        public static bool AutoTourRunUnsafeJobs { get; set; }
 
         private static readonly List<string> AutoTourMessageList = new List<string>();
 
@@ -754,6 +755,8 @@ namespace BmwDeepObd
         }
         // set by the UI when the error messages have been copied during the current tour
         public static volatile bool AutoTourErrorsCopied;
+        // page that was selected before the tour, it is selected again at the end of the tour
+        public static volatile JobReader.PageInfo AutoTourReturnPage;
 
         // incremented for every started tour, so the worker thread detects a restart
         private static int _autoTourSession;
@@ -9687,6 +9690,7 @@ using System.Threading;"
                     {
                         instanceData.DataLogActive = storageData.DataLogActive;
                         instanceData.DataLogAppend = storageData.DataLogAppend;
+                        instanceData.DataLogBackup = storageData.DataLogBackup;
                     }
                     AutoConnectHandling = storageData.AutoConnectHandling;
                     UpdateCheckDelay = storageData.UpdateCheckDelay;
