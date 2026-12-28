@@ -951,6 +951,9 @@ namespace BmwDeepObd
                             }
                         }
 
+                        // sorting after each display node is too slow for large configurations
+                        displayList.Sort(new DisplayInfoComparer());
+
                         if (!logEnabled)
                         {
                             logFile = string.Empty;
@@ -1118,9 +1121,6 @@ namespace BmwDeepObd
                     }
                     displayList.Add(new DisplayInfo(displayList.Count, name, result, ecuJobId, ecuJobResultId, format, displayOrder, gridType, minValue, maxValue, logTag));
                 }
-
-                DisplayInfoComparer dic = new DisplayInfoComparer();
-                displayList.Sort(dic);
             }
         }
     }

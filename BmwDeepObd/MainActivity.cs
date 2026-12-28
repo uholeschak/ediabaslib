@@ -5404,7 +5404,14 @@ namespace BmwDeepObd
                 string errorMessage = null;
                 try
                 {
+#if DEBUG
+                    long startTime = Stopwatch.GetTimestamp();
+#endif
                     readOk = jobReader.ReadXml(fileName, out errorMessage);
+#if DEBUG
+                    long readTime = (Stopwatch.GetTimestamp() - startTime) / ActivityCommon.TickResolMs;
+                    Log.Info(Tag, string.Format("ReadConfigFile ReadXml time: {0}ms", readTime));
+#endif
                 }
                 catch (Exception ex)
                 {
