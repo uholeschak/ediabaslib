@@ -250,6 +250,7 @@ namespace BmwDeepObd
         public const string ExtraCallEdiabasTool = "ediabas_tool";
         public const string ExtraShowBwmServiceMenu = "show_bmw_service_menu";
         private static readonly int[] LengthValues = {0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 35, 40};
+        private static readonly string[] ReadOnlyJobPrefixes = { "STATUS_", "STAT_", "READ_", "INFO_", "IDENT" };
 
         public static XmlToolActivity.EcuInfo IntentEcuInfo { get; set; }
 
@@ -1374,6 +1375,19 @@ namespace BmwDeepObd
             return IsBmwReadStatusJob(job) || IsBmwReadStatusBlockJob(job) || IsBmwReadStatusMwBlockJob(job);
         }
 
+        // checks only the job name, used by the configuration generator to select the jobs automatically
+        private static bool IsJobNameReadOnly(string name)
+        {
+            string jobName = name?.ToUpperInvariant().TrimStart('_');
+            if (string.IsNullOrEmpty(jobName))
+            {
+                return true;
+            }
+
+            return ReadOnlyJobPrefixes.Any(prefix => jobName.StartsWith(prefix, StringComparison.Ordinal)) ||
+                   jobName.Contains("LESEN") || string.Compare(jobName, "INFO", StringComparison.Ordinal) == 0;
+        }
+
         // reading jobs without arguments that do not follow the value name pattern (identification, info, serial number ...)
         private static bool IsOverviewReadJobName(string name)
         {
@@ -1521,9 +1535,9 @@ namespace BmwDeepObd
                 }
 
                 bool overviewJob = false;
-                if (!IsValidJob(job, ecuInfo) || !EdiabasThread.IsJobNameReadOnly(job.Name))
+                if (!IsValidJob(job, ecuInfo) || !IsJobNameReadOnly(job.Name))
                 {
-                    if (!overview || !IsOverviewReadJobName(job.Name) || !EdiabasThread.IsJobNameReadOnly(job.Name))
+                    if (!overview || !IsOverviewReadJobName(job.Name) || !IsJobNameReadOnly(job.Name))
                     {
                         continue;
                     }
@@ -1720,7 +1734,7 @@ namespace BmwDeepObd
                 }
 
                 relevantCount++;
-                if (!EdiabasThread.IsJobNameReadOnly(result.EcuJob.Name))
+                if (!IsJobNameReadOnly(result.EcuJob.Name))
                 {
                     continue;
                 }
@@ -1920,7 +1934,7 @@ namespace BmwDeepObd
                 return CatalogJobInternal;
             }
 
-            if (!EdiabasThread.IsJobNameReadOnly(job.Name))
+            if (!IsJobNameReadOnly(job.Name))
             {   // jobs not recognized as read-only by name are listed as such, also if they need arguments
                 return CatalogJobNotRead;
             }
@@ -1994,7 +2008,7 @@ namespace BmwDeepObd
                 return CatalogFunctionNoRelevant;
             }
 
-            if (!EdiabasThread.IsJobNameReadOnly(result.EcuJob.Name))
+            if (!IsJobNameReadOnly(result.EcuJob.Name))
             {
                 return CatalogFunctionJobNotRead;
             }
