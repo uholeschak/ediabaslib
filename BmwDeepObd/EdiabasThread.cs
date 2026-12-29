@@ -1331,20 +1331,6 @@ namespace BmwDeepObd
             ThreadTerminatedEvent();
         }
 
-        // checks only the job name, used by the configuration generator to select the jobs automatically
-        public static bool IsJobNameReadOnly(string name)
-        {
-            string jobName = name?.ToUpperInvariant().TrimStart('_');
-            if (string.IsNullOrEmpty(jobName))
-            {
-                return true;
-            }
-
-            return jobName.StartsWith("STATUS_", StringComparison.Ordinal) || jobName.StartsWith("STAT_", StringComparison.Ordinal) ||
-                   jobName.Contains("LESEN") || jobName.StartsWith("IDENT", StringComparison.Ordinal) ||
-                   string.Compare(jobName, "INFO", StringComparison.Ordinal) == 0;
-        }
-
         /// <summary>
         /// Auto tour: after one complete job cycle of a page (all values read and logged once)
         /// the next page is selected automatically. Pages that deliver no data for
