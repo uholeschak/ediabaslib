@@ -571,6 +571,9 @@ namespace BmwDeepObd
                 {
                     Priority = ThreadPriority.Normal
                 };
+                // a tour that was started before the connection exists: the first cycle is read only to connect,
+                // it is not used by the tour, so stop it instead of reading a large page to the end
+                _autoTourAbortCycle = ActivityCommon.AutoTourActive;
                 _threadRunning = true;
                 _workerThread.Start();
                 SendActionBroadcast("connect");
