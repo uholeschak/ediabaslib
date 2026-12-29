@@ -2018,7 +2018,11 @@ namespace BmwDeepObd
                                 }
                             }
 
-                            _detectVehicleBmw = detectVehicleBmw;
+                            // an aborted detection is invalid, it must be repeated with the next cycle
+                            if (detectVehicleBmw.Valid || !AbortEdiabasJob())
+                            {
+                                _detectVehicleBmw = detectVehicleBmw;
+                            }
                         }
                     }
                     catch (Exception)
