@@ -251,6 +251,11 @@ namespace BmwDeepObd
         public const string ExtraShowBwmServiceMenu = "show_bmw_service_menu";
         private static readonly int[] LengthValues = {0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 35, 40};
         private static readonly string[] ReadOnlyJobPrefixes = { "STATUS_", "STAT_", "READ_", "INFO_", "IDENT" };
+        // name parts of jobs that change something in the ECU, even if the name looks like a reading job (e.g. STEUERN_LESEN_MASTERVIN, STATUS_CHECK_CONTACTBOOK)
+        private static readonly string[] NotReadOnlyJobNameParts =
+        {
+            "STEUERN", "SCHREIBEN", "WRITE", "CHECK", "TEST", "START", "STOP", "RESET", "LOESCHEN", "CLEAR", "CONTROL", "ROUTINE", "SET"
+        };
 
         public static XmlToolActivity.EcuInfo IntentEcuInfo { get; set; }
 
@@ -1382,6 +1387,12 @@ namespace BmwDeepObd
             if (string.IsNullOrEmpty(jobName))
             {
                 return true;
+            }
+
+            string[] nameParts = jobName.Split('_', StringSplitOptions.RemoveEmptyEntries);
+            if (nameParts.Any(part => NotReadOnlyJobNameParts.Contains(part, StringComparer.Ordinal)))
+            {
+                return false;
             }
 
             return ReadOnlyJobPrefixes.Any(prefix => jobName.StartsWith(prefix, StringComparison.Ordinal)) ||
