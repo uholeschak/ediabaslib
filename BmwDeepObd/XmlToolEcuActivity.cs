@@ -254,7 +254,7 @@ namespace BmwDeepObd
         // name parts of jobs that change something in the ECU, even if the name looks like a reading job (e.g. STEUERN_LESEN_MASTERVIN, STATUS_CHECK_CONTACTBOOK)
         private static readonly string[] NotReadOnlyJobNameParts =
         {
-            "STEUERN", "SCHREIBEN", "WRITE", "CHECK", "TEST", "START", "STOP", "RESET", "LOESCHEN", "CLEAR", "CONTROL", "ROUTINE", "SET"
+            "STEUERN", "SCHREIBEN", "WRITE", "CLEAR", "ROUTINE"
         };
 
         public static XmlToolActivity.EcuInfo IntentEcuInfo { get; set; }
