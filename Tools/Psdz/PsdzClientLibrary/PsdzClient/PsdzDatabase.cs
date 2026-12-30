@@ -4718,6 +4718,14 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                         throw new InfoObjectPdfNoContentException(xep);
                     }
                 }
+                else
+                {
+                    infoObjectContent.Doc = GetXmlValuePrimitivesById(id.ToString(CultureInfo.InvariantCulture), attributeLanguageExtension);
+                    if (ConfigSettings.IsOssModeActive && infoObjectContent.Doc == null)
+                    {
+                        throw new ArgumentException("ConWoyDataProvider.GetInfoObjectContent() - Document has no content.");
+                    }
+                }
             }
             catch (Exception e)
             {
