@@ -4846,7 +4846,13 @@ namespace PsdzClient
 
             try
             {
-                CultureInfo culture = CultureInfo.CreateSpecificCulture(currentLanguage.ToLowerInvariant());
+                CultureInfo culture = ClientContext.GetCultureInfo(currentLanguage);
+                if (culture == null)
+                {
+                    log.ErrorFormat("SetThreadLanguage Invalid language: {0}", currentLanguage);
+                    return false;
+                }
+
                 Thread.CurrentThread.CurrentCulture = culture;
                 Thread.CurrentThread.CurrentUICulture = culture;
             }

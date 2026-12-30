@@ -1,6 +1,7 @@
 ﻿using BMW.Rheingold.CoreFramework;
 using System;
 using System.Globalization;
+using System.Threading;
 using BMW.ISPI.TRIC.ISTA.Common.Session;
 using BMW.Rheingold.CoreFramework.DatabaseProvider;
 using log4net;
@@ -14,12 +15,24 @@ namespace PsdzClient
         private static bool _enablePsdzWebService;
         private static long _swiVersionNum;
         private bool _disposed;
+        private string _language;
+
+        // Only for single client processes, multi client servers use ProgrammingJobs.SetThreadLanguage
+        public static bool GlobalCultureEnabled { get; set; }
 
         public PsdzDatabase Database { get; set; }
         public UiBrand SelectedBrand { get; set; }
         public SessionInfo SessionInfo { get; private set; }
         public string OutletCountry { get; set; }
-        public string Language { get; set; }
+        public string Language
+        {
+            get => _language;
+            set
+            {
+                _language = value;
+                UpdateCulture(value);
+            }
+        }
         public bool ProtectionVehicleService { get; set; }
         public bool IsProblemHandlingTraceRunning { get; set; }
 
@@ -57,8 +70,69 @@ namespace PsdzClient
             SelectedBrand = UiBrand.BMWBMWiMINI;
             SessionInfo = new SessionInfo();
             OutletCountry = string.Empty;
-            Language = "En";
+            _language = "En";
             ProtectionVehicleService = true;
+        }
+
+        public static CultureInfo GetCultureInfo(string language)
+        {
+            if (string.IsNullOrEmpty(language))
+            {
+                return null;
+            }
+
+            string lang = language.Trim();
+            string cultureName = null;
+            string dbLanguage = PsdzDatabase.EcuTranslation.GetDbLanguage(lang);
+            string istaCulture = DatabaseUtil.GetLanguageFromAttributeExtension(dbLanguage);
+            // unknown languages are mapped to the default en-GB
+            if (!string.IsNullOrEmpty(istaCulture) &&
+                (string.Compare(istaCulture, "en-GB", StringComparison.OrdinalIgnoreCase) != 0 || string.Compare(dbLanguage, "ENGB", StringComparison.Ordinal) == 0))
+            {
+                cultureName = istaCulture;
+            }
+
+            try
+            {
+                if (!string.IsNullOrEmpty(cultureName))
+                {
+                    return new CultureInfo(cultureName);
+                }
+
+                return CultureInfo.CreateSpecificCulture(lang.ToLowerInvariant());
+            }
+            catch (Exception ex)
+            {
+                log.ErrorFormat("GetCultureInfo Language: {0}, Exception: {1}", language, ex.Message);
+                return null;
+            }
+        }
+
+        private static void UpdateCulture(string language)
+        {
+            if (!GlobalCultureEnabled)
+            {
+                return;
+            }
+
+            CultureInfo culture = GetCultureInfo(language);
+            if (culture == null)
+            {
+                return;
+            }
+
+            try
+            {
+                ConfigSettings.CurrentUICulture = culture.Name;
+                CultureInfo.DefaultThreadCurrentCulture = culture;
+                CultureInfo.DefaultThreadCurrentUICulture = culture;
+                Thread.CurrentThread.CurrentCulture = culture;
+                Thread.CurrentThread.CurrentUICulture = culture;
+            }
+            catch (Exception ex)
+            {
+                log.ErrorFormat("UpdateCulture Language: {0}, Exception: {1}", language, ex.Message);
+            }
         }
 
         public static ClientContext GetClientContext(Vehicle vehicle)

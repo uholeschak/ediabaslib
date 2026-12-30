@@ -4,6 +4,7 @@ using log4net;
 using PsdzClient.Properties;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -96,6 +97,7 @@ namespace PsdzClient
                 }
             }
 
+            ClientContext.GlobalCultureEnabled = true;
             _programmingJobs = new ProgrammingJobs(DealerId, _executionMode);
             _programmingJobs.ParentWindowHandle = Handle;
             _programmingJobs.UpdateStatusEvent += UpdateStatus;
@@ -230,17 +232,45 @@ namespace PsdzClient
         private void SetLanguage(string language)
         {
             _programmingJobs.ClientContext.Language = language;
-            if (!string.IsNullOrEmpty(language))
+            ApplyLanguageResources();
+        }
+
+        private void ApplyLanguageResources()
+        {
+            try
             {
-                try
+                ComponentResourceManager resources = new ComponentResourceManager(typeof(FormMain));
+                Text = resources.GetString("$this.Text") ?? Text;
+                ApplyTextResources(resources, Controls);
+                openFileDialogTest.Filter = resources.GetString("openFileDialogTest.Filter") ?? openFileDialogTest.Filter;
+                openFileDialogDecrypt.Filter = resources.GetString("openFileDialogDecrypt.Filter") ?? openFileDialogDecrypt.Filter;
+                saveFileDialogDecrypt.Filter = resources.GetString("saveFileDialogDecrypt.Filter") ?? saveFileDialogDecrypt.Filter;
+                UpdateDisplay();
+            }
+            catch (Exception ex)
+            {
+                log.ErrorFormat("ApplyLanguageResources Exception: {0}", ex.Message);
+            }
+        }
+
+        private void ApplyTextResources(ComponentResourceManager resources, Control.ControlCollection controls)
+        {
+            foreach (Control control in controls)
+            {
+                // keep runtime content
+                if (control != textBoxStatus && control != labelProgressEvent)
                 {
-                    CultureInfo culture = CultureInfo.CreateSpecificCulture(language.ToLowerInvariant());
-                    Thread.CurrentThread.CurrentCulture = culture;
-                    Thread.CurrentThread.CurrentUICulture = culture;
+                    string text = resources.GetString(control.Name + ".Text");
+                    if (text != null)
+                    {
+                        control.Text = text;
+                    }
                 }
-                catch (Exception ex)
+
+                // user controls use their own resources
+                if (!(control is UserControl))
                 {
-                    log.ErrorFormat("InitializeCulture Exception: {0}", ex.Message);
+                    ApplyTextResources(resources, control.Controls);
                 }
             }
         }
