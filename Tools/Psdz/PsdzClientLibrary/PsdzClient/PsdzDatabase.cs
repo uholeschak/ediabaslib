@@ -4726,13 +4726,47 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                         throw new ArgumentException("ConWoyDataProvider.GetInfoObjectContent() - Document has no content.");
                     }
                 }
+
+                infoObjectContent.ListGraphics = GetPictures(xep, xepIoContentsId);
             }
             catch (Exception e)
             {
                 log.ErrorFormat("GetInfoObjectContent Exception: '{0}'", e.Message);
                 return null;
             }
+
             return infoObjectContent;
+        }
+
+        public ICollection<GraphicsType> GetPictures(IXepInfoObject doc, decimal xepIoContentsId)
+        {
+            ICollection<GraphicsType> collection = new Collection<GraphicsType>();
+            try
+            {
+                string sql = string.Format(CultureInfo.InvariantCulture, "SELECT INFO.TITLE_DEDE TITLE, INFO.INFORMATIONSFORMAT FORMAT, INFO.CONTENT_DEDE SDPID, REFINFO.LINKID LID\r\n                  FROM XEP_INFOSEGMENTS INFO, XEP_REFINFOSEGMENTS REFINFO\r\n                  WHERE REFINFO.ID = {0} AND REFINFO.BAUSTEINID = INFO.ID", xepIoContentsId);
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            decimal? sdpId = GetReaderDecimal(reader, "SDPID");
+                            if (!sdpId.HasValue)
+                            {
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetPictures Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            return collection;
         }
 
         public SwiInfoObj GetInfoObjectById(string infoObjectId, string linkTypeId, bool contextHddUpdate = false)
