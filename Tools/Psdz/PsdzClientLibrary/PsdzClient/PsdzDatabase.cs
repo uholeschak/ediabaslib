@@ -4727,7 +4727,7 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                     }
                 }
 
-                infoObjectContent.ListGraphics = GetPictures(xep, xepIoContentsId);
+                infoObjectContent.ListGraphics = GetPictures(xep, xepIoContentsId, attributeLanguageExtension);
             }
             catch (Exception e)
             {
@@ -4738,7 +4738,7 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             return infoObjectContent;
         }
 
-        public ICollection<GraphicsType> GetPictures(IXepInfoObject doc, decimal xepIoContentsId)
+        public ICollection<GraphicsType> GetPictures(IXepInfoObject doc, decimal xepIoContentsId, string attributeLanguageExtension)
         {
             ICollection<GraphicsType> collection = new Collection<GraphicsType>();
             try
@@ -4751,10 +4751,43 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                     {
                         while (reader.Read())
                         {
-                            decimal? sdpId = GetReaderDecimal(reader, "SDPID");
-                            if (!sdpId.HasValue)
+                            decimal? num = GetReaderDecimal(reader, "SDPID");
+                            if (!num.HasValue)
                             {
                                 continue;
+                            }
+                            string text = GetReaderString(reader, "LID");
+                            string name = GetReaderString(reader, "TITLE");
+                            string type = GetReaderString(reader, "FORMAT");
+                            if (!string.IsNullOrEmpty(text) && text.Contains(","))
+                            {
+                                string[] array = text.Split(',');
+                                foreach (string linkId in array)
+                                {
+                                    GraphicsType graphicsType = new GraphicsType();
+                                    graphicsType.Name = name;
+                                    graphicsType.Type = type;
+                                    graphicsType.LinkId = linkId;
+                                    graphicsType.Graphic = GetStreamDataPrimitiveById(num.Value.ToString(CultureInfo.InvariantCulture), attributeLanguageExtension);
+                                    if (graphicsType.Graphic == null || graphicsType.Graphic.Length == 0)
+                                    {
+                                        log.ErrorFormat("No valid Picture found for StreamDataPrimitiveId: {0}, Graphic Title: {1}, Link Id: {2}.", num.Value, graphicsType.Name, graphicsType.LinkId);
+                                    }
+                                    collection.Add(graphicsType);
+                                }
+                            }
+                            else
+                            {
+                                GraphicsType graphicsType2 = new GraphicsType();
+                                graphicsType2.Name = name;
+                                graphicsType2.Type = type;
+                                graphicsType2.LinkId = text;
+                                graphicsType2.Graphic = GetStreamDataPrimitiveById(num.Value.ToString(CultureInfo.InvariantCulture), attributeLanguageExtension);
+                                if (graphicsType2.Graphic == null || graphicsType2.Graphic.Length == 0)
+                                {
+                                    log.ErrorFormat("No valid Picture found for StreamDataPrimitiveId: {0}, Graphic Title: {1}, Link Id: {2}.", num.Value, graphicsType2.Name, graphicsType2.LinkId);
+                                }
+                                collection.Add(graphicsType2);
                             }
                         }
                     }
