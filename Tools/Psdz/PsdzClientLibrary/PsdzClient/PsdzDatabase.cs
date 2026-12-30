@@ -4728,6 +4728,9 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 }
 
                 infoObjectContent.ListGraphics = GetPictures(xep, xepIoContentsId, attributeLanguageExtension);
+                IInfoObjectContent additionalDocumentInformation = GetAdditionalDocumentInformation(xep, vehicle, ffmDynamicResolver);
+                infoObjectContent.ListSvgLinks = additionalDocumentInformation.ListSvgLinks;
+                infoObjectContent.ListLinks = additionalDocumentInformation.ListLinks;
             }
             catch (Exception e)
             {
@@ -4796,6 +4799,88 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             catch (Exception e)
             {
                 log.ErrorFormat("GetPictures Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            return collection;
+        }
+
+        public IInfoObjectContent GetAdditionalDocumentInformation(IXepInfoObject doc, Vehicle vechicle, IFFMDynamicResolver ffmDynamicResolver)
+        {
+            InfoObjectContent infoObjectContent = new InfoObjectContent();
+            if (!string.IsNullOrEmpty(doc.DocumentType))
+            {
+                if (DocumentTypeConverter.GetEnumDocumentType(doc.DocumentType) == DocumentType.SVG)
+                {
+                    infoObjectContent.ListSvgLinks = GetLinksSvg(doc);
+                }
+                else
+                {
+                    //infoObjectContent.ListLinks.AddRange(GetHotSpotLinks(doc, vechicle, ffmDynamicResolver));
+                    //infoObjectContent.ListLinks.AddRange(GetReferenceLinks(doc, vechicle, ffmDynamicResolver));
+                }
+            }
+            return infoObjectContent;
+        }
+
+        private ICollection<XEP_QUERYOBJECTSEX> GetLinksSvg(IXepInfoObject doc)
+        {
+            if (doc == null)
+            {
+                return null;
+            }
+
+            ICollection<XEP_QUERYOBJECTSEX> collection = new Collection<XEP_QUERYOBJECTSEX>();
+            try
+            {
+                string sql = "SELECT OBJ.ID ID, TITLE, ATTRIBUTNAME, ATTRIBUTWERT, ZIELKLASSE, LINKID FROM XEP_QUERYOBJECTS OBJ, XEP_REFQUERYOBJECTS REFOBJ WHERE REFOBJ.QUERYOBJECTID = OBJ.ID AND (REFOBJ.ID = @id)";
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue("@id", doc.Id);
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            decimal id = GetReaderDecimal(reader, "ID") ?? 0;
+                            string title = reader.GetString(reader.GetOrdinal("TITLE"));
+                            string attributName = reader.GetString(reader.GetOrdinal("ATTRIBUTNAME"));
+                            string zielKlasse = reader.GetString(reader.GetOrdinal("ZIELKLASSE"));
+                            string text = reader.GetString(reader.GetOrdinal("LINKID"));
+                            string attributWert = reader.GetString(reader.GetOrdinal("ATTRIBUTWERT"));
+                            if (!string.IsNullOrEmpty(text) && text.Contains(","))
+                            {
+                                string[] array = text.Split(',');
+                                foreach (string linkId in array)
+                                {
+                                    XEP_QUERYOBJECTSEX xEP_QUERYOBJECTSEX = new XEP_QUERYOBJECTSEX();
+                                    xEP_QUERYOBJECTSEX.AttributName = attributName;
+                                    xEP_QUERYOBJECTSEX.AttributWert = attributWert;
+                                    xEP_QUERYOBJECTSEX.Id = id;
+                                    xEP_QUERYOBJECTSEX.LinkId = linkId;
+                                    xEP_QUERYOBJECTSEX.Title = title;
+                                    xEP_QUERYOBJECTSEX.ZielKlasse = zielKlasse;
+                                    collection.Add(xEP_QUERYOBJECTSEX);
+                                }
+                            }
+                            else
+                            {
+                                XEP_QUERYOBJECTSEX xEP_QUERYOBJECTSEX2 = new XEP_QUERYOBJECTSEX();
+                                xEP_QUERYOBJECTSEX2.AttributName = attributName;
+                                xEP_QUERYOBJECTSEX2.AttributWert = attributWert;
+                                xEP_QUERYOBJECTSEX2.Id = id;
+                                xEP_QUERYOBJECTSEX2.LinkId = text;
+                                xEP_QUERYOBJECTSEX2.Title = title;
+                                xEP_QUERYOBJECTSEX2.ZielKlasse = zielKlasse;
+                                collection.Add(xEP_QUERYOBJECTSEX2);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetLinksSvg Exception: '{0}'", e.Message);
                 return null;
             }
 
