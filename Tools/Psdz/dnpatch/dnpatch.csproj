@@ -19,6 +19,6 @@
         <Reference Include="System.Net.Http" />
     </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="dnlib" Version="4.5.0" />
+    <PackageReference Include="dnlib" Version="5.0.0" />
   </ItemGroup>
 </Project>
