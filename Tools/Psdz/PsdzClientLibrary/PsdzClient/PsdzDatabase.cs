@@ -4682,8 +4682,20 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 decimal value = xep.ControlId.Value;
                 decimal id = 0;
                 decimal xepIoContentsId = 0;
-                string attributeLanguageExtension = DatabaseUtil.GetAttributeLanguageExtension(ClientContext.GetLanguage(vehicle));
-                string sql = "SELECT ID, NODECLASS, VERSIONNUMBER, CREATEDATE, EXPIRYDATE, CHANGEDATE, LAUNCHDATE, HINWEISID, HINWEIS_DEDE, HINWEIS_ENGB, HINWEIS_ENUS,\r\n                                HINWEIS_FR, HINWEIS_TH, HINWEIS_SV, HINWEIS_IT, HINWEIS_ES, HINWEIS_ID, HINWEIS_KO, HINWEIS_EL, HINWEIS_TR, HINWEIS_ZHCN, HINWEIS_RU,\r\n                                HINWEIS_NL, HINWEIS_PT, HINWEIS_ZHTW, HINWEIS_JA, HINWEIS_PLPL, HINWEIS_CSCZ, INFORMATIONSTYP, INFORMATIONSFORMAT, WURZELELEMENT,\r\n                                CONTENTID, CONTENT_DEDE, CONTENT_ENGB, CONTENT_ENUS, CONTENT_FR, CONTENT_TH, CONTENT_SV, CONTENT_IT, CONTENT_ES, CONTENT_ID, CONTENT_KO,\r\n                                CONTENT_EL, CONTENT_TR, CONTENT_ZHCN, CONTENT_RU, CONTENT_NL, CONTENT_PT, CONTENT_ZHTW, CONTENT_JA, CONTENT_PLPL, CONTENT_CSCZ,\r\n                                TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV,\r\n                                TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO, TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA,\r\n                                TITLE_PLPL, TITLE_CSCZ, GRAFIKNUMMER, CONTROLID\r\n                   FROM XEP_IOCONTENTS\r\n                   WHERE (CONTROLID = (SELECT CONTENTCONTROLID FROM XEP_REFCONTENTS WHERE (ID = @id)))";
+                string language = ClientContext.GetLanguage(vehicle);
+                string attributeLanguageExtension = !string.IsNullOrEmpty(language) ?
+                    EcuTranslation.GetDbLanguage(language) : DatabaseUtil.GetDefaultAttributeLanguageExtension();
+                string sql = @"
+                    SELECT ID, NODECLASS, VERSIONNUMBER, CREATEDATE, EXPIRYDATE, CHANGEDATE, LAUNCHDATE, HINWEISID, HINWEIS_DEDE, HINWEIS_ENGB, HINWEIS_ENUS,
+                        HINWEIS_FR, HINWEIS_TH, HINWEIS_SV, HINWEIS_IT, HINWEIS_ES, HINWEIS_ID, HINWEIS_KO, HINWEIS_EL, HINWEIS_TR, HINWEIS_ZHCN, HINWEIS_RU,
+                        HINWEIS_NL, HINWEIS_PT, HINWEIS_ZHTW, HINWEIS_JA, HINWEIS_PLPL, HINWEIS_CSCZ, INFORMATIONSTYP, INFORMATIONSFORMAT, WURZELELEMENT,
+                        CONTENTID, CONTENT_DEDE, CONTENT_ENGB, CONTENT_ENUS, CONTENT_FR, CONTENT_TH, CONTENT_SV, CONTENT_IT, CONTENT_ES, CONTENT_ID, CONTENT_KO,
+                        CONTENT_EL, CONTENT_TR, CONTENT_ZHCN, CONTENT_RU, CONTENT_NL, CONTENT_PT, CONTENT_ZHTW, CONTENT_JA, CONTENT_PLPL, CONTENT_CSCZ,
+                        TITLEID, TITLE_DEDE, TITLE_ENGB, TITLE_ENUS, TITLE_FR, TITLE_TH, TITLE_SV,
+                        TITLE_IT, TITLE_ES, TITLE_ID, TITLE_KO, TITLE_EL, TITLE_TR, TITLE_ZHCN, TITLE_RU, TITLE_NL, TITLE_PT, TITLE_ZHTW, TITLE_JA,
+                        TITLE_PLPL, TITLE_CSCZ, GRAFIKNUMMER, CONTROLID
+                    FROM XEP_IOCONTENTS
+                    WHERE (CONTROLID = (SELECT CONTENTCONTROLID FROM XEP_REFCONTENTS WHERE (ID = @id)))";
                 using (SqliteCommand command = _mDbConnection.CreateCommand())
                 {
                     command.CommandText = sql;
