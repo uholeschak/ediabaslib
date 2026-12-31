@@ -4731,6 +4731,7 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 IInfoObjectContent additionalDocumentInformation = GetAdditionalDocumentInformation(xep, vehicle, ffmDynamicResolver);
                 infoObjectContent.ListSvgLinks = additionalDocumentInformation.ListSvgLinks;
                 infoObjectContent.ListLinks = additionalDocumentInformation.ListLinks;
+                infoObjectContent.ListIncludes = GetIncludes(xep, vehicle, ffmDynamicResolver);
             }
             catch (Exception e)
             {
@@ -5020,6 +5021,51 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             catch (Exception e)
             {
                 log.ErrorFormat("GetReferenceLinks Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            return collection;
+        }
+
+        private ICollection<string> GetIncludes(IXepInfoObject doc, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
+        {
+            if (doc == null)
+            {
+                log.ErrorFormat("GetIncludes: doc is null");
+                return null;
+            }
+
+            ICollection<string> collection = new Collection<string>();
+            try
+            {
+                string sql = string.Format(CultureInfo.InvariantCulture, "SELECT INCLUDED_VALIDITY, RULE FROM XEP_RULES_INCLUDE WHERE (ID = {0})", doc.Id);
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            decimal infoObjectId = GetReaderDecimal(reader, "INCLUDED_VALIDITY") ?? 0;
+                            if (IsInfoObjectValid(infoObjectId.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver))
+                            {
+                                byte[] ruleBytes = GetReaderBytes(reader, "RULE");
+                                using (MemoryStream ms = new MemoryStream(ruleBytes))
+                                {
+                                    RuleExpression exp = RuleExpression.Deserialize(ms, new NugetLogger(), vehicle);
+                                    if (RuleExpression.Evaluate(vehicle, exp, ffmDynamicResolver))
+                                    {
+                                        collection.Add(infoObjectId.ToString(CultureInfo.InvariantCulture));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetIncludes Exception: '{0}'", e.Message);
                 return null;
             }
 
