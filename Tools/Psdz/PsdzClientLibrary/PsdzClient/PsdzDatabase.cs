@@ -4849,11 +4849,11 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                         while (reader.Read())
                         {
                             decimal id = GetReaderDecimal(reader, "ID") ?? 0;
-                            string title = reader.GetString(reader.GetOrdinal("TITLE"));
-                            string attributName = reader.GetString(reader.GetOrdinal("ATTRIBUTNAME"));
-                            string zielKlasse = reader.GetString(reader.GetOrdinal("ZIELKLASSE"));
-                            string text = reader.GetString(reader.GetOrdinal("LINKID"));
-                            string attributWert = reader.GetString(reader.GetOrdinal("ATTRIBUTWERT"));
+                            string title = GetReaderString(reader, "TITLE");
+                            string attributName = GetReaderString(reader, "ATTRIBUTNAME");
+                            string zielKlasse = GetReaderString(reader, "ZIELKLASSE");
+                            string text = GetReaderString(reader, "LINKID");
+                            string attributWert = GetReaderString(reader, "ATTRIBUTWERT");
                             if (!string.IsNullOrEmpty(text) && text.Contains(","))
                             {
                                 string[] array = text.Split(',');
