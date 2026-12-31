@@ -4817,7 +4817,7 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 else
                 {
                     infoObjectContent.ListLinks.AddRange(GetHotSpotLinks(doc, vechicle, ffmDynamicResolver));
-                    //infoObjectContent.ListLinks.AddRange(GetReferenceLinks(doc, vechicle, ffmDynamicResolver));
+                    infoObjectContent.ListLinks.AddRange(GetReferenceLinks(doc, vechicle, ffmDynamicResolver));
                 }
             }
             return infoObjectContent;
@@ -4962,6 +4962,67 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 log.ErrorFormat("GetLinksSvg Exception: '{0}'", e.Message);
                 return null;
             }
+            return collection;
+        }
+
+        private ICollection<LinkType> GetReferenceLinks(IXepInfoObject doc, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
+        {
+            if (doc == null)
+            {
+                log.ErrorFormat("GetReferenceLinks: doc is null");
+                return null;
+            }
+
+            ICollection<LinkType> collection = new Collection<LinkType>();
+            try
+            {
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    string sql = string.Format(CultureInfo.InvariantCulture,
+                        "SELECT XEP_REFQUERYOBJECTS.LINKID, XEP_QUERYOBJECTS.ATTRIBUTNAME, XEP_QUERYOBJECTS.ATTRIBUTWERT, XEP_QUERYOBJECTS.ZIELKLASSE FROM XEP_REFQUERYOBJECTS INNER JOIN XEP_QUERYOBJECTS ON XEP_REFQUERYOBJECTS.QUERYOBJECTID = XEP_QUERYOBJECTS.ID WHERE XEP_REFQUERYOBJECTS.ID = {0}", doc.Id);
+                    command.CommandText = sql;
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string text = GetReaderString(reader, "LINKID");
+                            string arg = GetReaderString(reader, "ATTRIBUTWERT");
+                            string arg2 = GetReaderString(reader, "ZIELKLASSE");
+                            using (SqliteCommand command2 = _mDbConnection.CreateCommand())
+                            {
+                                string sql2 = string.Format(CultureInfo.InvariantCulture,
+                                    "SELECT ID, CONTROLID, SWZNUMMER, INFORMATIONSTYP FROM XEP_INFOOBJECTS WHERE INFORMATIONSTYP = '{0}' AND SWZNUMMER = '{1}'", arg2, arg);
+                                command2.CommandText = sql2;
+                                using (SqliteDataReader reader2 = command2.ExecuteReader())
+                                {
+                                    while (reader2.Read())
+                                    {
+                                        decimal infoObjectId = GetReaderDecimal(reader2, "ID") ?? 0;
+                                        decimal infoObjectControlId = GetReaderDecimal(reader2, "CONTROLID") ?? 0;
+                                        if (IsInfoObjectValid(infoObjectId.ToString(CultureInfo.InvariantCulture), vehicle, ffmDynamicResolver) && !string.IsNullOrEmpty(text))
+                                        {
+                                            string[] array = text.Split(',');
+                                            foreach (string text2 in array)
+                                            {
+                                                LinkType linkType = new LinkType();
+                                                linkType.InfoObjectControlId = infoObjectControlId;
+                                                linkType.LinkId = text2.Trim();
+                                                collection.Add(linkType);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetReferenceLinks Exception: '{0}'", e.Message);
+                return null;
+            }
+
             return collection;
         }
 
