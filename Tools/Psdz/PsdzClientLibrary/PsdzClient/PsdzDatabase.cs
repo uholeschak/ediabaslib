@@ -4816,7 +4816,7 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 }
                 else
                 {
-                    //infoObjectContent.ListLinks.AddRange(GetHotSpotLinks(doc, vechicle, ffmDynamicResolver));
+                    infoObjectContent.ListLinks.AddRange(GetHotSpotLinks(doc, vechicle, ffmDynamicResolver));
                     //infoObjectContent.ListLinks.AddRange(GetReferenceLinks(doc, vechicle, ffmDynamicResolver));
                 }
             }
@@ -4827,6 +4827,7 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
         {
             if (doc == null)
             {
+                log.ErrorFormat("GetLinksSvg: doc is null");
                 return null;
             }
 
@@ -4884,6 +4885,83 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                 return null;
             }
 
+            return collection;
+        }
+
+        private ICollection<LinkType> GetHotSpotLinks(IXepInfoObject doc, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver)
+        {
+            if (doc == null)
+            {
+                log.ErrorFormat("GetHotSpotLinks: doc is null");
+                return null;
+            }
+
+            ICollection<LinkType> collection = new Collection<LinkType>();
+            try
+            {
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    string sql = "SELECT ID, LINKID, INFOOBJECTCONTROLID FROM XEP_REFDOCUMENTS WHERE (ID = @id)";
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue("@id", doc.Id);
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string text = GetReaderString(reader, "LINKID");
+                            decimal num = GetReaderDecimal(reader, "INFOOBJECTCONTROLID") ?? 0;
+                            bool flag = true;
+                            using (SqliteCommand command2 = _mDbConnection.CreateCommand())
+                            {
+                                string sql2 = "SELECT ID FROM XEP_INFOOBJECTS WHERE CONTROLID = @controlid";
+                                command2.CommandText = sql2;
+                                command2.Parameters.AddWithValue("@controlid", num);
+                                using (SqliteDataReader reader2 = command2.ExecuteReader())
+                                {
+                                    while (reader2.Read())
+                                    {
+                                        decimal num2 = GetReaderDecimal(reader2, "ID") ?? 0;
+                                        decimal value = GetReaderDecimal(reader2, "ControlId") ?? num2;
+                                        if (!doc.IsNews && !EvaluateXepRulesById(num2.ToString(CultureInfo.InvariantCulture), vehicle,
+                                                ffmDynamicResolver, value.ToString(CultureInfo.InvariantCulture)))
+                                        {
+                                            flag = false;
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (!flag)
+                            {
+                                continue;
+                            }
+                            if (!string.IsNullOrEmpty(text) && text.Contains(","))
+                            {
+                                string[] array = text.Split(',');
+                                foreach (string linkId in array)
+                                {
+                                    LinkType linkType = new LinkType();
+                                    linkType.InfoObjectControlId = num;
+                                    linkType.LinkId = linkId;
+                                    collection.Add(linkType);
+                                }
+                            }
+                            else
+                            {
+                                LinkType linkType2 = new LinkType();
+                                linkType2.InfoObjectControlId = num;
+                                linkType2.LinkId = text;
+                                collection.Add(linkType2);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetLinksSvg Exception: '{0}'", e.Message);
+                return null;
+            }
             return collection;
         }
 
