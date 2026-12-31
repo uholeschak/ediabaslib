@@ -4835,7 +4835,11 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             ICollection<XEP_QUERYOBJECTSEX> collection = new Collection<XEP_QUERYOBJECTSEX>();
             try
             {
-                string sql = "SELECT OBJ.ID ID, TITLE, ATTRIBUTNAME, ATTRIBUTWERT, ZIELKLASSE, LINKID FROM XEP_QUERYOBJECTS OBJ, XEP_REFQUERYOBJECTS REFOBJ WHERE REFOBJ.QUERYOBJECTID = OBJ.ID AND (REFOBJ.ID = @id)";
+                string sql = @"
+                    SELECT OBJ.ID ID, TITLE, ATTRIBUTNAME, ATTRIBUTWERT, ZIELKLASSE, LINKID
+                    FROM XEP_QUERYOBJECTS OBJ, XEP_REFQUERYOBJECTS REFOBJ
+                    WHERE REFOBJ.QUERYOBJECTID = OBJ.ID
+                        AND (REFOBJ.ID = @id)";
                 using (SqliteCommand command = _mDbConnection.CreateCommand())
                 {
                     command.CommandText = sql;
