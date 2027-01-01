@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="14dp"
+    android:background="@drawable/pro_card_bg"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+    <ImageView android:id="@+id/proItemIcon" style="@style/ProIconBox" android:contentDescription="@null" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/proItemTitle" style="@style/ProText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/proItemTag" style="@style/ProTag" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" />
+        </LinearLayout>
+        <TextView android:id="@+id/proItemSub" style="@style/ProMuted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+    </LinearLayout>
+    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="8dp" android:src="@drawable/pro_ic_chevron" android:tint="@color/pro_faint" android:contentDescription="@null" />
+</LinearLayout>

@@ -10,7 +10,17 @@
         android:id="@+id/buttonConnect"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="150dp"
-        android:textOn="@string/button_connected"
-        android:textOff="@string/button_disconnected" />
+        android:minWidth="130dp"
+        android:minHeight="36dp"
+        android:layout_marginEnd="4dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:textSize="13sp"
+        android:fontFamily="sans-serif-medium"
+        android:background="@drawable/pro_connect_bg"
+        android:textColor="@color/pro_connect_text"
+        android:stateListAnimator="@null"
+        android:textAllCaps="false"
+        android:textOn="@string/pro_connected"
+        android:textOff="@string/pro_connect" />
 </LinearLayout>

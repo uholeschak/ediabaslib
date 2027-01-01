@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Pro light palette, the dark one is in values-night -->
+  <color name="pro_bg">#FFF4F5F7</color>
+  <color name="pro_surface">#FFFFFFFF</color>
+  <color name="pro_surface2">#FFEEF0F3</color>
+  <color name="pro_border">#FFE1E4E8</color>
+  <color name="pro_text">#FF14171C</color>
+  <color name="pro_muted">#FF5F6873</color>
+  <color name="pro_faint">#FF9AA1AA</color>
+  <color name="pro_accent">#FFB26A00</color>
+  <color name="pro_accent_soft">#FFFCEFD9</color>
+  <color name="pro_on_accent">#FFFFFFFF</color>
+  <color name="pro_ok">#FF1E9E5E</color>
+  <color name="pro_ok_text">#FF137A47</color>
+  <color name="pro_ok_bg">#FFE6F6EE</color>
+  <color name="pro_danger">#FFD93A2B</color>
+  <color name="pro_danger_text">#FFB3261E</color>
+  <color name="pro_danger_bg">#FFFDECEA</color>
+  <color name="pro_warn_bg">#FFFDF3E1</color>
+</resources>

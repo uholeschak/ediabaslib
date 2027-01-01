@@ -687,6 +687,12 @@ namespace BmwDeepObd
             return isDarkModeOn;
         }
 
+        public bool IsSystemDarkModeOn()
+        {
+            Android.Content.Res.Configuration configuration = Android.App.Application.Context?.Resources?.Configuration ?? Resources.Configuration;
+            return (configuration.UiMode & UiMode.NightMask) == UiMode.NightYes;
+        }
+
         public void SetTheme(bool configChange = false)
         {
             int? themeId = null;
@@ -708,9 +714,25 @@ namespace BmwDeepObd
                 }
             }
 
+            int nightMode = AndroidX.AppCompat.App.AppCompatDelegate.ModeNightFollowSystem;
+            if (themeId == Resource.Style.MyTheme)
+            {
+                nightMode = AndroidX.AppCompat.App.AppCompatDelegate.ModeNightYes;
+            }
+            else if (themeId == Resource.Style.MyThemeLight)
+            {
+                nightMode = AndroidX.AppCompat.App.AppCompatDelegate.ModeNightNo;
+            }
+
+            // the Pro colors (values / values-night) follow the selected theme, not only the system setting
+            if (Delegate.LocalNightMode != nightMode)
+            {
+                Delegate.SetLocalNightMode(nightMode);
+            }
+
             if (themeId == null)
             {
-                if (IsDarkModeOn())
+                if (IsSystemDarkModeOn())
                 {
                     themeId = Resource.Style.MyTheme;
                 }
@@ -768,8 +790,10 @@ namespace BmwDeepObd
                 else
                 {
                     controller.SystemBarsBehavior = WindowInsetsControllerCompat.BehaviorDefault;
-                    controller.AppearanceLightNavigationBars = false;
-                    controller.AppearanceLightStatusBars = false;
+                    // dark icons on the light theme bars
+                    bool lightBars = _currentThemeId == Resource.Style.MyThemeLight;
+                    controller.AppearanceLightNavigationBars = lightBars;
+                    controller.AppearanceLightStatusBars = lightBars;
 
                     controller.Show(WindowInsetsCompat.Type.SystemBars());
                 }

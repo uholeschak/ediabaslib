@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:width="40dp" android:height="40dp">
+    <shape android:shape="rectangle"><solid android:color="@color/pro_surface" /><corners android:radius="12dp" /></shape>
+  </item>
+  <item android:width="20dp" android:height="20dp" android:gravity="center" android:drawable="@drawable/pro_ic_chevron_left" />
+</layer-list>

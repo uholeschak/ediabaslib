@@ -17,7 +17,11 @@
         <LinearLayout
             android:orientation="horizontal"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
             <TextView
                 android:id="@+id/ListText1"
                 android:layout_width="match_parent"
@@ -26,6 +30,7 @@
                 android:layout_gravity="center_vertical" />
             <TextView
                 android:id="@+id/ListText2"
+                android:fontFamily="monospace"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_weight="3"
@@ -36,5 +41,5 @@
         android:id="@+id/ViewSeparator"
         android:layout_width="match_parent"
         android:layout_height="1px"
-        android:background="#635D63" />
+        android:background="?android:attr/listDivider" />
 </LinearLayout>

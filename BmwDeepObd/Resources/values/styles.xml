@@ -1,30 +1,106 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <resources>
   <style name="MyTheme" parent="Theme.AppCompat">
+    <!-- Pro dark palette, shared with the dashboard and service screens -->
+    <item name="colorPrimary">@color/pro_bg</item>
+    <item name="colorPrimaryDark">@color/pro_bg</item>
+    <item name="colorAccent">@color/pro_accent</item>
+    <item name="colorControlNormal">@color/pro_muted</item>
+    <item name="colorControlActivated">@color/pro_accent</item>
+    <item name="colorControlHighlight">#22FFFFFF</item>
+    <item name="colorButtonNormal">@color/pro_surface2</item>
+    <item name="android:colorBackground">@color/pro_bg</item>
+    <item name="android:windowBackground">@color/pro_bg</item>
+    <item name="colorBackgroundFloating">@color/pro_surface</item>
+    <item name="android:textColorPrimary">@color/pro_text_primary</item>
+    <item name="android:textColorSecondary">@color/pro_muted</item>
+    <item name="android:statusBarColor">@color/pro_bg</item>
+    <item name="android:navigationBarColor">@color/pro_bg</item>
+    <item name="actionBarStyle">@style/ProActionBar</item>
+    <item name="homeAsUpIndicator">@drawable/pro_up_indicator</item>
+    <item name="actionBarPopupTheme">@style/ProPopup</item>
+    <item name="alertDialogTheme">@style/ProAlertDialog</item>
     <item name="dropDownListViewStyle">@style/SpinnerDividerStyle</item>
     <item name="android:dropDownListViewStyle">@style/SpinnerDividerStyle</item>
-    <item name="captionBackgroundColor">@color/colorCaptionBackground</item>
-    <item name="captionTextColor">@color/colorCaptionText</item>
+    <item name="captionBackgroundColor">@color/pro_bg</item>
+    <item name="captionTextColor">@color/pro_accent</item>
     <item name="balloonBackgroundColor">@color/colorBalloonBackground</item>
     <item name="balloonTextColor">@color/colorBalloonText</item>
-    <item name="dragBackgroundColor">@color/colorBackgroundDrag</item>
-    <item name="gaugePointStartColor">@color/colorGaugePoint</item>
-    <item name="gaugePointEndColor">@color/colorGaugePoint</item>
-    <item name="gaugeStrokeColor">@color/colorGaugeStroke</item>
+    <item name="dragBackgroundColor">@color/pro_surface2</item>
+    <item name="gaugePointStartColor">@color/pro_accent</item>
+    <item name="gaugePointEndColor">@color/pro_accent</item>
+    <item name="gaugeStrokeColor">@color/pro_border</item>
     <item name="gaugeDividerColor">@color/colorGaugeDivider</item>
   </style>
   <style name="MyThemeLight" parent="Theme.AppCompat.Light">
+    <!-- Pro light palette, shared with the dashboard and service screens -->
+    <item name="colorPrimary">@color/pro_bg</item>
+    <item name="colorPrimaryDark">@color/pro_bg</item>
+    <item name="colorAccent">@color/pro_accent</item>
+    <item name="colorControlNormal">@color/pro_muted</item>
+    <item name="colorControlActivated">@color/pro_accent</item>
+    <item name="colorControlHighlight">#1F000000</item>
+    <item name="colorButtonNormal">@color/pro_surface2</item>
+    <item name="android:colorBackground">@color/pro_bg</item>
+    <item name="android:windowBackground">@color/pro_bg</item>
+    <item name="colorBackgroundFloating">@color/pro_surface</item>
+    <item name="android:textColorPrimary">@color/pro_text_primary</item>
+    <item name="android:textColorSecondary">@color/pro_muted</item>
+    <item name="android:statusBarColor">@color/pro_bg</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:navigationBarColor">@color/pro_bg</item>
+    <item name="actionBarStyle">@style/ProActionBar</item>
+    <item name="homeAsUpIndicator">@drawable/pro_up_indicator</item>
+    <item name="actionBarPopupTheme">@style/ProPopupLight</item>
+    <item name="alertDialogTheme">@style/ProAlertDialogLight</item>
     <item name="dropDownListViewStyle">@style/SpinnerDividerStyle</item>
     <item name="android:dropDownListViewStyle">@style/SpinnerDividerStyle</item>
-    <item name="captionBackgroundColor">@color/colorCaptionBackgroundLight</item>
-    <item name="captionTextColor">@color/colorCaptionTextLight</item>
+    <item name="captionBackgroundColor">@color/pro_bg</item>
+    <item name="captionTextColor">@color/pro_accent</item>
     <item name="balloonBackgroundColor">@color/colorBalloonBackgroundLight</item>
     <item name="balloonTextColor">@color/colorBalloonTextLight</item>
-    <item name="dragBackgroundColor">@color/colorBackgroundDragLight</item>
-    <item name="gaugePointStartColor">@color/colorGaugePointLight</item>
-    <item name="gaugePointEndColor">@color/colorGaugePointLight</item>
-    <item name="gaugeStrokeColor">@color/colorGaugeStrokeLight</item>
+    <item name="dragBackgroundColor">@color/pro_surface2</item>
+    <item name="gaugePointStartColor">@color/pro_accent</item>
+    <item name="gaugePointEndColor">@color/pro_accent</item>
+    <item name="gaugeStrokeColor">@color/pro_border</item>
     <item name="gaugeDividerColor">@color/colorGaugeDividerLight</item>
+  </style>
+  <style name="ProActionBar" parent="Widget.AppCompat.ActionBar.Solid">
+    <item name="background">@color/pro_bg</item>
+    <item name="elevation">0dp</item>
+    <item name="titleTextStyle">@style/ProActionBarTitle</item>
+  </style>
+  <style name="ProActionBarTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+    <item name="android:textColor">@color/pro_text</item>
+    <item name="android:fontFamily">sans-serif</item>
+    <item name="android:textStyle">bold</item>
+    <item name="android:textSize">20sp</item>
+  </style>
+  <style name="ProPopup" parent="ThemeOverlay.AppCompat.Dark">
+    <item name="android:colorBackground">@color/pro_surface</item>
+    <item name="colorBackgroundFloating">@color/pro_surface</item>
+    <item name="android:textColorPrimary">@color/pro_text_primary</item>
+    <item name="colorAccent">@color/pro_accent</item>
+  </style>
+  <style name="ProAlertDialog" parent="Theme.AppCompat.Dialog.Alert">
+    <item name="android:background">@color/pro_surface</item>
+    <item name="colorAccent">@color/pro_accent</item>
+    <item name="android:textColorPrimary">@color/pro_text_primary</item>
+    <item name="android:textColorSecondary">@color/pro_muted</item>
+    <item name="colorControlActivated">@color/pro_accent</item>
+  </style>
+  <style name="ProPopupLight" parent="ThemeOverlay.AppCompat.Light">
+    <item name="android:colorBackground">@color/pro_surface</item>
+    <item name="colorBackgroundFloating">@color/pro_surface</item>
+    <item name="android:textColorPrimary">@color/pro_text_primary</item>
+    <item name="colorAccent">@color/pro_accent</item>
+  </style>
+  <style name="ProAlertDialogLight" parent="Theme.AppCompat.Light.Dialog.Alert">
+    <item name="android:background">@color/pro_surface</item>
+    <item name="colorAccent">@color/pro_accent</item>
+    <item name="android:textColorPrimary">@color/pro_text_primary</item>
+    <item name="android:textColorSecondary">@color/pro_muted</item>
+    <item name="colorControlActivated">@color/pro_accent</item>
   </style>
   <style name="SpinnerDividerStyle" parent="Widget.AppCompat.ListView.DropDown">
     <item name="android:divider">?attr/dividerHorizontal</item>
@@ -37,6 +113,12 @@
   <style name="TextViewInnerCaption" parent="TextAppearance.AppCompat">
     <item name="android:background">?attr/captionBackgroundColor</item>
     <item name="android:textColor">?attr/captionTextColor</item>
+    <item name="android:paddingStart">12dp</item>
+    <item name="android:paddingEnd">12dp</item>
+    <item name="android:paddingTop">12dp</item>
+    <item name="android:paddingBottom">4dp</item>
+    <item name="android:textSize">13sp</item>
+    <item name="android:fontFamily">sans-serif-medium</item>
   </style>
   <style name="TextViewListCaption" parent="TextAppearance.AppCompat">
     <item name="android:textColor">?attr/captionTextColor</item>

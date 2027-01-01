@@ -176,6 +176,11 @@ namespace BmwDeepObd
             SupportActionBar.SetDisplayShowHomeEnabled(true);
             SupportActionBar.SetDisplayHomeAsUpEnabled(true);
             SetContentView(Resource.Layout.global_settings);
+            if (FindViewById<ViewGroup>(Android.Resource.Id.Content)?.GetChildAt(0) is ScrollView settingsScroll &&
+                settingsScroll.GetChildAt(0) is LinearLayout settingsRoot)
+            {
+                Pro.ProStyler.ApplyCardSections(this, settingsRoot);
+            }
 
             SetResult(Android.App.Result.Canceled);
             _vagDir = Intent.GetStringExtra(ExtraVagDir);
