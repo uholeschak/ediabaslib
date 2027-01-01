@@ -1093,15 +1093,15 @@ namespace BMW.Rheingold.CoreFramework
 
             if (string.IsNullOrEmpty(sysName))
             {
-                //[-] XEP_DIAGNOSISOBJECTSEX xEP_DIAGNOSISOBJECTSEX = SelectDiagParent(callingMethod);
-                //[-] if (xEP_DIAGNOSISOBJECTSEX == null)
+                XEP_DIAGNOSISOBJECTSEX xEP_DIAGNOSISOBJECTSEX = SelectDiagParent(callingMethod);
+                if (xEP_DIAGNOSISOBJECTSEX == null)
                 {
                     Log.Warning("ISTAModule.ExecuteCommandIndirectDocument()", "No Diag parent found, returning empty document list.");
                     return list;
                 }
 
-                //[-] sysName = xEP_DIAGNOSISOBJECTSEX.Name;
-                //[-] decimal id = xEP_DIAGNOSISOBJECTSEX.Id;
+                sysName = xEP_DIAGNOSISOBJECTSEX.Name;
+                decimal id = xEP_DIAGNOSISOBJECTSEX.Id;
                 if (string.IsNullOrEmpty(sysName))
                 {
                     foreach (string item in BuildInfoType(infoType))

@@ -5087,6 +5087,12 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             return hashSet;
         }
 
+        public ICollection<IXepInfoObject> GetIndirectDocument(Vehicle vehicle, string filterValue, string nodeClassName, string informationsTyp, IFFMDynamicResolver ffmResolver, bool getHidden, bool searchByGrobzeichenInsteadTitle = false)
+        {
+            HashSet<IXepInfoObject> hashSet = new HashSet<IXepInfoObject>();
+            return hashSet;
+        }
+
         public SwiInfoObj GetInfoObjectById(string infoObjectId, string linkTypeId, bool contextHddUpdate = false)
         {
             if (string.IsNullOrEmpty(infoObjectId))
