@@ -1106,12 +1106,12 @@ namespace BMW.Rheingold.CoreFramework
                 {
                     foreach (string item in BuildInfoType(infoType))
                     {
-                    //[-] list.AddRange(logic.Factory.GetIndirectDocument(Vehicle, id, heading, item, FFMResolver, getHidden: true));
+                        list.AddRange(logic.Factory.GetIndirectDocument(Vehicle, id, heading, item, FFMResolver, getHidden: true));
                     }
 
                     if (!list.Any())
                     {
-                    //[-] Log.Warning("ISTAModule.ExecuteCommandIndirectDocument()", "No document found for DiagObj: id={0}, sysName=\"{1}\", heading=\"{2}\"", id, sysName, heading);
+                        Log.Warning("ISTAModule.ExecuteCommandIndirectDocument()", "No document found for DiagObj: id={0}, sysName=\"{1}\", heading=\"{2}\"", id, sysName, heading);
                     }
                     else
                     {
@@ -1124,7 +1124,7 @@ namespace BMW.Rheingold.CoreFramework
             {
                 foreach (string item2 in BuildInfoType(infoType))
                 {
-                //[-] list.AddRange(logic.Factory.GetIndirectDocument(Vehicle, sysName, heading, item2, FFMResolver, getHidden: true));
+                    list.AddRange(logic.Factory.GetIndirectDocument(Vehicle, sysName, heading, item2, FFMResolver, getHidden: true));
                 }
 
                 if (!list.Any())

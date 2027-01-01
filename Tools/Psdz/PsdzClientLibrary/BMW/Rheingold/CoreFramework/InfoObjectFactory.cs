@@ -111,9 +111,7 @@ namespace BMW.Rheingold.CoreFramework
         public ICollection<InfoObject> GetIndirectDocument(Vehicle vehicle, decimal diagObjId, string nodeClassName, string informationsTyp, IFFMDynamicResolver ffmResolver, bool getHidden)
         {
             Log.Info("InfoObjectFactory.GetIndirectDocument()", "Called with diagObjId {0}, node class name {1},information typ {2}, getHidden{0} ", diagObjId, nodeClassName, informationsTyp, getHidden);
-            //[-] ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, diagObjId, nodeClassName, informationsTyp, ffmResolver, getHidden);
-            //[+] ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
-            ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
+            ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, diagObjId, nodeClassName, informationsTyp, ffmResolver, getHidden);
             ICollection <InfoObject> collection = new Collection<InfoObject>();
             foreach (IXepInfoObject item in indirectDocument)
             {
@@ -132,9 +130,7 @@ namespace BMW.Rheingold.CoreFramework
         public ICollection<InfoObject> GetIndirectDocument(Vehicle vehicle, string title, string nodeClassName, string informationsTyp, IFFMDynamicResolver ffmResolver, bool getHidden)
         {
             Log.Info("InfoObjectFactory.GetIndirectDocument()", "Called with Title {0}, node class name {1},information typ {2}, getHidden{3} ", title, nodeClassName, informationsTyp, getHidden);
-            //[-] ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, title, nodeClassName, informationsTyp, ffmResolver, getHidden);
-            //[+] ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
-            ICollection<IXepInfoObject> indirectDocument = new List<IXepInfoObject>();
+            ICollection<IXepInfoObject> indirectDocument = database.GetIndirectDocument(vehicle, title, nodeClassName, informationsTyp, ffmResolver, getHidden);
             ICollection<InfoObject> collection = new Collection<InfoObject>();
             foreach (IXepInfoObject item in indirectDocument)
             {

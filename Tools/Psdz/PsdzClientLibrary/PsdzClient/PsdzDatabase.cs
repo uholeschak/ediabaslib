@@ -5076,6 +5076,17 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             return collection;
         }
 
+        public ICollection<IXepInfoObject> GetIndirectDocument(Vehicle vehicle, decimal diagObjId, string nodeClassName, string informationsTyp, IFFMDynamicResolver ffmResolver, bool getHidden)
+        {
+            XEP_DIAGNOSISOBJECTSEX diagObjectById = GetDiagObjectById(diagObjId, vehicle, ffmResolver, getHidden: true);
+            HashSet<IXepInfoObject> hashSet = new HashSet<IXepInfoObject>();
+            if (diagObjectById != null)
+            {
+
+            }
+            return hashSet;
+        }
+
         public SwiInfoObj GetInfoObjectById(string infoObjectId, string linkTypeId, bool contextHddUpdate = false)
         {
             if (string.IsNullOrEmpty(infoObjectId))
