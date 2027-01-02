@@ -5082,7 +5082,211 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             HashSet<IXepInfoObject> hashSet = new HashSet<IXepInfoObject>();
             if (diagObjectById != null)
             {
-
+                foreach (IXepInfoObject item in GetInfoObjectsForDiagObject(diagObjectById, vehicle, ffmResolver, getHidden))
+                {
+                    if (string.IsNullOrEmpty(nodeClassName))
+                    {
+                        hashSet.AddIfNotContains(item);
+                    }
+                    else
+                    {
+                        using (List<string>.Enumerator enumerator2 = nodeClassName.Split('|').ToList().GetEnumerator())
+                        {
+                            while (enumerator2.MoveNext())
+                            {
+                                switch (enumerator2.Current)
+                                {
+                                    case "Einbauort":
+                                    case "EinbauortLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName18 = GetXepNodeClassIdByName("Einbauort");
+                                            decimal xepNodeClassIdByName19 = GetXepNodeClassIdByName("EinbauortLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName18;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName19;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "Steckeransicht":
+                                    case "SteckeransichtLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName6 = GetXepNodeClassIdByName("Steckeransicht");
+                                            decimal xepNodeClassIdByName7 = GetXepNodeClassIdByName("SteckeransichtLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName6;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName7;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "Schaltplan":
+                                    case "SchaltplanLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName2 = GetXepNodeClassIdByName("Schaltplan");
+                                            decimal xepNodeClassIdByName3 = GetXepNodeClassIdByName("SchaltplanLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName2;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName3;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "Vektorgrafik":
+                                    case "VektorgrafikLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName14 = GetXepNodeClassIdByName("Vektorgrafik");
+                                            decimal xepNodeClassIdByName15 = GetXepNodeClassIdByName("VektorgrafikLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName14;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName15;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "XMLFragment":
+                                    case "XMLFragmentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName12 = GetXepNodeClassIdByName("XMLFragment");
+                                            decimal xepNodeClassIdByName13 = GetXepNodeClassIdByName("XMLFragmentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName12;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName13;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "StdXMLFragment":
+                                    case "StdXMLFragmentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName8 = GetXepNodeClassIdByName("StdXMLFragment");
+                                            decimal xepNodeClassIdByName9 = GetXepNodeClassIdByName("StdXMLFragmentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName8;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName9;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "XMLDocument":
+                                    case "XMLDocumentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName16 = GetXepNodeClassIdByName("XMLDocument");
+                                            decimal xepNodeClassIdByName17 = GetXepNodeClassIdByName("XMLDocumentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName16;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName17;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "PDFDocument":
+                                    case "PDFDocumentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName10 = GetXepNodeClassIdByName("PDFDocument");
+                                            decimal xepNodeClassIdByName11 = GetXepNodeClassIdByName("PDFDocumentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName10;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName11;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "SVGDocument":
+                                    case "SVGDocumentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName4 = GetXepNodeClassIdByName("SVGDocument");
+                                            decimal xepNodeClassIdByName5 = GetXepNodeClassIdByName("SVGDocumentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName4;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName5;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    default:
+                                        {
+                                            decimal xepNodeClassIdByName = GetXepNodeClassIdByName(nodeClassName);
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName;
+                                            if ((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue)
+                                            {
+                                                hashSet.AddIfNotContains(item);
+                                            }
+                                            break;
+                                        }
+                                }
+                            }
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(informationsTyp) && item.InformationsTyp != null && !item.InformationsTyp.ToUpperInvariant().Equals(informationsTyp.ToUpperInvariant()))
+                    {
+                        hashSet.Remove(item);
+                    }
+                }
             }
             return hashSet;
         }
