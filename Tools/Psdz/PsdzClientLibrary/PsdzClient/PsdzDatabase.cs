@@ -5293,7 +5293,221 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
 
         public ICollection<IXepInfoObject> GetIndirectDocument(Vehicle vehicle, string filterValue, string nodeClassName, string informationsTyp, IFFMDynamicResolver ffmResolver, bool getHidden, bool searchByGrobzeichenInsteadTitle = false)
         {
+            ICollection<XEP_DIAGNOSISOBJECTSEX> collection = XepConverter.Convert(((!searchByGrobzeichenInsteadTitle) ? GetDiagObjectsByName(filterValue, vehicle, ffmResolver, getHidden: true) : GetDiagObjectsByGrobzeichen(filterValue, vehicle, ffmResolver, getHidden: true)));
             HashSet<IXepInfoObject> hashSet = new HashSet<IXepInfoObject>();
+            if (collection.Count > 0)
+            {
+                XEP_DIAGNOSISOBJECTSEX xEP_DIAGNOSISOBJECTSEX = collection.First();
+                if (collection.Count > 1)
+                {
+                    Log.Warning("ConWoyDataProvider.GetIndirectDocument()", "Following diagnostic objects {0} which belong to the filter value {1} are valid. \nOnly the info objects from the diagnostic object {2} will be returned. searchByGrobzeichenInsteadTitle: {3}", DatabaseUtil.CreateInClause(collection), filterValue, xEP_DIAGNOSISOBJECTSEX.Id, searchByGrobzeichenInsteadTitle);
+                }
+                foreach (IXepInfoObject item in GetInfoObjectsForDiagObject(xEP_DIAGNOSISOBJECTSEX, vehicle, ffmResolver, getHidden))
+                {
+                    if (string.IsNullOrEmpty(nodeClassName))
+                    {
+                        hashSet.AddIfNotContains(item);
+                    }
+                    else
+                    {
+                        using (List<string>.Enumerator enumerator2 = nodeClassName.Split('|').ToList().GetEnumerator())
+                        {
+                            while (enumerator2.MoveNext())
+                            {
+                                switch (enumerator2.Current)
+                                {
+                                    case "Einbauort":
+                                    case "EinbauortLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName18 = GetXepNodeClassIdByName("Einbauort");
+                                            decimal xepNodeClassIdByName19 = GetXepNodeClassIdByName("EinbauortLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName18;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName19;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "Steckeransicht":
+                                    case "SteckeransichtLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName6 = GetXepNodeClassIdByName("Steckeransicht");
+                                            decimal xepNodeClassIdByName7 = GetXepNodeClassIdByName("SteckeransichtLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName6;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName7;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "Schaltplan":
+                                    case "SchaltplanLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName2 = GetXepNodeClassIdByName("Schaltplan");
+                                            decimal xepNodeClassIdByName3 = GetXepNodeClassIdByName("SchaltplanLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName2;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName3;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "Vektorgrafik":
+                                    case "VektorgrafikLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName14 = GetXepNodeClassIdByName("Vektorgrafik");
+                                            decimal xepNodeClassIdByName15 = GetXepNodeClassIdByName("VektorgrafikLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName14;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName15;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "XMLFragment":
+                                    case "XMLFragmentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName12 = GetXepNodeClassIdByName("XMLFragment");
+                                            decimal xepNodeClassIdByName13 = GetXepNodeClassIdByName("XMLFragmentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName12;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName13;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "StdXMLFragment":
+                                    case "StdXMLFragmentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName8 = GetXepNodeClassIdByName("StdXMLFragment");
+                                            decimal xepNodeClassIdByName9 = GetXepNodeClassIdByName("StdXMLFragmentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName8;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName9;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "XMLDocument":
+                                    case "XMLDocumentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName16 = GetXepNodeClassIdByName("XMLDocument");
+                                            decimal xepNodeClassIdByName17 = GetXepNodeClassIdByName("XMLDocumentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName16;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName17;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "PDFDocument":
+                                    case "PDFDocumentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName10 = GetXepNodeClassIdByName("PDFDocument");
+                                            decimal xepNodeClassIdByName11 = GetXepNodeClassIdByName("PDFDocumentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName10;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName11;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    case "SVGDocument":
+                                    case "SVGDocumentLanguage":
+                                        {
+                                            decimal xepNodeClassIdByName4 = GetXepNodeClassIdByName("SVGDocument");
+                                            decimal xepNodeClassIdByName5 = GetXepNodeClassIdByName("SVGDocumentLanguage");
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName4;
+                                            if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                            {
+                                                nodeclass = item.Nodeclass;
+                                                num = xepNodeClassIdByName5;
+                                                if (!((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue))
+                                                {
+                                                    break;
+                                                }
+                                            }
+                                            hashSet.AddIfNotContains(item);
+                                            break;
+                                        }
+                                    default:
+                                        {
+                                            decimal xepNodeClassIdByName = GetXepNodeClassIdByName(nodeClassName);
+                                            decimal? nodeclass = item.Nodeclass;
+                                            decimal num = xepNodeClassIdByName;
+                                            if ((nodeclass.GetValueOrDefault() == num) & nodeclass.HasValue)
+                                            {
+                                                hashSet.AddIfNotContains(item);
+                                            }
+                                            break;
+                                        }
+                                }
+                            }
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(informationsTyp) && item.InformationsTyp != null && !item.InformationsTyp.ToUpperInvariant().Equals(informationsTyp.ToUpperInvariant()))
+                    {
+                        hashSet.Remove(item);
+                    }
+                }
+            }
             return hashSet;
         }
 
@@ -6038,13 +6252,13 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                     hiddenRule = " AND VERSTECKT = 0";
                 }
 
-                string sql = string.Format(CultureInfo.InvariantCulture,
-                    @"SELECT " + DiagObjectItems +
-                    @" FROM XEP_DIAGNOSISOBJECTS WHERE (NAME = {0}{1} COLLATE UTF8CI)",
-                    name, hiddenRule);
+                string sql = @"SELECT " + DiagObjectItems + @"
+                    FROM XEP_DIAGNOSISOBJECTS
+                    WHERE (NAME = @name COLLATE UTF8CI)" + hiddenRule;
                 using (SqliteCommand command = _mDbConnection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.Parameters.AddWithValue("@name", name);
                     using (SqliteDataReader reader = command.ExecuteReader())
                     {
                         while (reader.Read())
@@ -6074,14 +6288,14 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
             return swiDiagObjs;
         }
 
-        public List<SwiDiagObj> GetDiagObjectsByControlId(string controlId, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
+        public List<SwiDiagObj> GetDiagObjectsByGrobzeichen(string grobzeichen, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
         {
-            if (string.IsNullOrEmpty(controlId))
+            if (string.IsNullOrEmpty(grobzeichen))
             {
                 return null;
             }
 
-            log.InfoFormat("GetDiagObjectsByControlId Id: {0}, Hidden: {1}", controlId, getHidden);
+            log.InfoFormat("GetDiagObjectsByGrobzeichen Grobzeichen: {0}, Hidden: {1}", grobzeichen, getHidden);
             List<SwiDiagObj> swiDiagObjs = new List<SwiDiagObj>();
             try
             {
@@ -6091,13 +6305,72 @@ WHERE XEP_INFOOBJECTS.GENERELL = 0 AND XEP_INFOOBJECTS.ID = {0}{1}",
                     hiddenRule = " AND VERSTECKT = 0";
                 }
 
-                string sql = string.Format(CultureInfo.InvariantCulture,
-                    @"SELECT " + DiagObjectItems +
-                    @" FROM XEP_DIAGNOSISOBJECTS WHERE (CONTROLID = {0}{1})",
-                    controlId, hiddenRule);
+                string sql = @"SELECT " + DiagObjectItems + @"
+                    FROM XEP_DIAGNOSISOBJECTS
+                    WHERE (GROBZEICHEN = @grobzeichen COLLATE UTF8CI)" + hiddenRule;
                 using (SqliteCommand command = _mDbConnection.CreateCommand())
                 {
                     command.CommandText = sql;
+                    command.Parameters.AddWithValue("@grobzeichen", grobzeichen);
+                    using (SqliteDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            SwiDiagObj swiDiagObj = ReadXepSwiDiagObj(reader);
+                            if (vehicle != null)
+                            {
+                                if (IsDiagObjectValid(swiDiagObj.Id, vehicle, ffmDynamicResolver))
+                                {
+                                    swiDiagObjs.Add(swiDiagObj);
+                                }
+                            }
+                            else
+                            {
+                                swiDiagObjs.Add(swiDiagObj);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("GetDiagObjectsByGrobzeichen Exception: '{0}'", e.Message);
+                return null;
+            }
+
+            return swiDiagObjs;
+        }
+
+        public List<SwiDiagObj> GetDiagObjectsByControlId(string controlId, Vehicle vehicle, IFFMDynamicResolver ffmDynamicResolver, bool getHidden)
+        {
+            if (string.IsNullOrEmpty(controlId))
+            {
+                return null;
+            }
+
+            log.InfoFormat("GetDiagObjectsByControlId Id: {0}, Hidden: {1}", controlId, getHidden);
+            List<SwiDiagObj> swiDiagObjs = new List<SwiDiagObj>();
+            if (!decimal.TryParse(controlId, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal controlIdValue))
+            {
+                log.ErrorFormat("GetDiagObjectsByControlId Invalid control id: '{0}'", controlId);
+                return swiDiagObjs;
+            }
+
+            try
+            {
+                string hiddenRule = string.Empty;
+                if (!getHidden)
+                {
+                    hiddenRule = " AND VERSTECKT = 0";
+                }
+
+                string sql = @"SELECT " + DiagObjectItems + @"
+                    FROM XEP_DIAGNOSISOBJECTS
+                    WHERE (CONTROLID = @controlId)" + hiddenRule;
+                using (SqliteCommand command = _mDbConnection.CreateCommand())
+                {
+                    command.CommandText = sql;
+                    command.Parameters.AddWithValue("@controlId", controlIdValue);
                     using (SqliteDataReader reader = command.ExecuteReader())
                     {
                         while (reader.Read())
